@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Bach Messenger</title>
-<link rel="manifest" href="./manifest.json?v=4">
+<link rel="manifest" href="./manifest.json?v=5">
 <meta name="theme-color" content="#1e152a">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <style>
@@ -37,7 +37,6 @@
   button { cursor: pointer; border: none; background: none; color: inherit; font-size: 15px; }
   input, textarea { outline: none; border: 1px solid var(--border); background: var(--bg-input); color: var(--text-main); border-radius: 12px; padding: 10px 14px; font-size: 15px; width: 100%; }
 
-  /* Auth Screen */
   #auth-screen { position: fixed; inset: 0; background: var(--bg-main); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 16px; overflow-y: auto; }
   .auth-box { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 24px; padding: 28px 22px; width: 100%; max-width: 400px; text-align: center; box-shadow: 0 12px 40px rgba(0,0,0,0.4); }
   .auth-logo { width: 76px; height: 76px; border-radius: 20px; margin-bottom: 12px; object-fit: cover; }
@@ -49,7 +48,6 @@
   .btn-primary { background: var(--accent-grad); color: #fff; font-weight: 600; padding: 13px; border-radius: 14px; width: 100%; margin-top: 6px; font-size: 16px; }
   .policy-link { display: inline-block; margin-top: 14px; font-size: 12px; color: var(--text-muted); text-decoration: underline; }
 
-  /* Main Layout */
   #app-container { display: none; flex: 1; height: 100%; overflow: hidden; }
   .sidebar { width: 340px; background: var(--bg-panel); border-right: 1px solid var(--border); display: flex; flex-direction: column; height: 100%; }
   .chat-area { flex: 1; display: flex; flex-direction: column; height: 100%; background: var(--bg-main); position: relative; }
@@ -60,16 +58,14 @@
     .chat-area.active { display: flex; }
   }
 
-  /* Sidebar Header & Search */
   .sb-header { padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); }
   .sb-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 19px; }
   .sb-brand img { width: 32px; height: 32px; border-radius: 9px; }
   .sb-actions { display: flex; gap: 8px; }
-  .icon-btn { background: var(--bg-card); padding: 8px 10px; border-radius: 12px; font-size: 15px; display: inline-flex; align-items: center; gap: 4px; }
+  .icon-btn { background: var(--bg-card); padding: 8px 10px; border-radius: 12px; font-size: 14px; display: inline-flex; align-items: center; gap: 4px; }
   .sb-search { padding: 8px 12px; border-bottom: 1px solid var(--border); }
   .sb-search input { padding: 8px 12px; font-size: 14px; border-radius: 10px; }
 
-  /* Stories Bar */
   .stories-bar { display: flex; gap: 12px; padding: 10px 14px; overflow-x: auto; border-bottom: 1px solid var(--border); scrollbar-width: none; }
   .story-item { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 58px; cursor: pointer; }
   .story-ring { width: 52px; height: 52px; border-radius: 50%; padding: 2px; background: var(--accent-grad); display: flex; align-items: center; justify-content: center; }
@@ -77,12 +73,10 @@
   .story-inner img { width: 100%; height: 100%; object-fit: cover; }
   .story-name { font-size: 11px; color: var(--text-muted); max-width: 60px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-  /* Folder Tabs */
   .tabs { display: flex; padding: 8px 12px; gap: 6px; border-bottom: 1px solid var(--border); }
   .tab { flex: 1; text-align: center; padding: 6px; border-radius: 10px; font-size: 13px; color: var(--text-muted); }
   .tab.active { background: var(--accent-grad); color: #fff; font-weight: 600; }
 
-  /* Chat List */
   .chat-list { flex: 1; overflow-y: auto; padding: 6px; }
   .chat-item { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; cursor: pointer; transition: 0.15s; }
   .chat-item:hover, .chat-item.selected { background: var(--bg-card); }
@@ -94,13 +88,11 @@
   .chat-time { font-size: 11px; color: var(--text-muted); }
   .chat-preview { font-size: 13px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-  /* Chat Header & Pinned */
   .chat-header { padding: 10px 16px; background: var(--bg-panel); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; }
   .back-btn { display: none; font-size: 20px; padding: 4px 8px; }
   @media (max-width: 768px) { .back-btn { display: inline-block; } }
   .pinned-bar { background: var(--bg-card); padding: 7px 16px; font-size: 13px; border-bottom: 1px solid var(--border); display: none; justify-content: space-between; align-items: center; }
 
-  /* Messages */
   .messages-box { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
   .msg { max-width: 78%; padding: 10px 14px; border-radius: 18px; position: relative; word-wrap: break-word; cursor: pointer; }
   .msg.out { align-self: flex-end; background: var(--msg-out); color: #fff; border-bottom-right-radius: 4px; }
@@ -112,7 +104,6 @@
   .msg-reactions { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
   .react-badge { background: rgba(0,0,0,0.25); padding: 2px 7px; border-radius: 10px; font-size: 12px; }
 
-  /* Input Area & Stickers */
   .sticker-drawer { background: var(--bg-panel); border-top: 1px solid var(--border); padding: 10px; display: none; grid-template-columns: repeat(5, 1fr); gap: 8px; max-height: 170px; overflow-y: auto; }
   .sticker-btn { font-size: 30px; padding: 6px; border-radius: 12px; text-align: center; }
   .sticker-btn:hover { background: var(--bg-card); }
@@ -120,7 +111,6 @@
   .tool-btn { font-size: 20px; padding: 6px; border-radius: 10px; flex-shrink: 0; }
   .send-btn { background: var(--accent-grad); color: #fff; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 18px; }
 
-  /* Modals */
   .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 900; display: none; align-items: center; justify-content: center; padding: 16px; }
   .modal { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 22px; padding: 22px; width: 100%; max-width: 430px; max-height: 88vh; overflow-y: auto; }
   .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
@@ -137,7 +127,6 @@
 </head>
 <body>
 
-<!-- ЭКРАН РЕГИСТРАЦИИ -->
 <div id="auth-screen">
   <div class="auth-box">
     <img src="./icon-192.png" alt="Bach" class="auth-logo" onerror="this.style.display='none'">
@@ -150,7 +139,7 @@
         <input type="file" id="reg-avatar-input" accept="image/*" hidden>
       </label>
       <input type="text" id="reg-name" placeholder="Ваше имя или @никнейм *">
-      <input type="tel" id="reg-phone" placeholder="Номер телефона (например, +79991234567) *">
+      <input type="tel" id="reg-phone" placeholder="Номер телефона (+79991234567) *">
       <input type="password" id="reg-pass" placeholder="Секретный пароль для входа *">
       <input type="text" id="reg-bio" placeholder="О себе (необязательно)">
       <button class="btn-primary" id="reg-submit">Зарегистрироваться и войти</button>
@@ -159,7 +148,6 @@
   </div>
 </div>
 
-<!-- ОСНОВНОЙ ИНТЕРФЕЙС -->
 <div id="app-container">
   <div class="sidebar">
     <div class="sb-header">
@@ -168,8 +156,8 @@
         <span>Bach</span>
       </div>
       <div class="sb-actions">
-        <button class="icon-btn" onclick="openNewChatModal()" title="Поиск по телефону и новые чаты">🔍 + Чат</button>
-        <button class="icon-btn" onclick="openSettingsModal()" title="Настройки">⚙️</button>
+        <button class="icon-btn" onclick="openNewChatModal()">🔍 + Чат</button>
+        <button class="icon-btn" onclick="openSettingsModal()">⚙️</button>
       </div>
     </div>
 
@@ -208,17 +196,16 @@
     <div class="sticker-drawer" id="sticker-drawer"></div>
 
     <div class="chat-input-bar">
-      <button class="tool-btn" onclick="toggleStickers()" title="Стикеры">🦋</button>
-      <label class="tool-btn" title="Снять фото">📸<input type="file" accept="image/*" capture="environment" hidden onchange="handleFileUpload(this, 'image')"></label>
-      <label class="tool-btn" title="Записать видео">🎥<input type="file" accept="video/*" capture="environment" hidden onchange="handleFileUpload(this, 'video')"></label>
-      <label class="tool-btn" title="Прикрепить файл или фото">📎<input type="file" hidden onchange="handleFileUpload(this, 'auto')"></label>
+      <button class="tool-btn" onclick="toggleStickers()">🦋</button>
+      <label class="tool-btn">📸<input type="file" accept="image/*" capture="environment" hidden onchange="handleFileUpload(this)"></label>
+      <label class="tool-btn">🎥<input type="file" accept="video/*" capture="environment" hidden onchange="handleFileUpload(this)"></label>
+      <label class="tool-btn">📎<input type="file" hidden onchange="handleFileUpload(this)"></label>
       <input type="text" id="msg-input" placeholder="Написать сообщение..." onkeydown="if(event.key==='Enter') sendMessage()">
       <button class="send-btn" onclick="sendMessage()">➤</button>
     </div>
   </div>
 </div>
 
-<!-- МОДАЛЬНОЕ ОКНО: ПОИСК ПО НОМЕРУ, ТЕЛЕФОННАЯ КНИГА И НОВЫЙ ЧАТ -->
 <div class="modal-bg" id="newchat-modal">
   <div class="modal">
     <div class="modal-head">
@@ -234,12 +221,14 @@
       <button class="icon-btn" style="flex:1; justify-content:center;" onclick="createNewChannel()">📢 Создать канал</button>
     </div>
     <div id="contacts-book-area" style="margin-bottom:12px;"></div>
-    <label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:6px;">Зарегистрированные участники Bach:</label>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+      <label style="font-size:12px; color:var(--text-muted);">Зарегистрированные участники Bach:</label>
+      <button style="font-size:12px; color:#ff6b8b;" onclick="syncFromCloud(true)">🔄 Обновить</button>
+    </div>
     <div id="directory-list"></div>
   </div>
 </div>
 
-<!-- МОДАЛЬНОЕ ОКНО: НАСТРОЙКИ -->
 <div class="modal-bg" id="settings-modal">
   <div class="modal">
     <div class="modal-head">
@@ -285,7 +274,6 @@
   </div>
 </div>
 
-<!-- МОДАЛЬНОЕ ОКНО: СТАТУС -->
 <div class="modal-bg" id="status-modal">
   <div class="modal">
     <div class="modal-head">
@@ -293,19 +281,18 @@
       <button onclick="closeModal('status-modal')">✕</button>
     </div>
     <div class="field-group">
-      <input type="text" id="status-text" placeholder="Что нового? Напишите текст статуса...">
+      <input type="text" id="status-text" placeholder="Напишите текст статуса...">
     </div>
     <div style="display:flex; gap:8px; margin-bottom:12px;">
-      <label class="icon-btn" style="flex:1; justify-content:center;">📸 Фото<input type="file" accept="image/*" capture="environment" hidden onchange="attachStatusMedia(this, 'image')"></label>
-      <label class="icon-btn" style="flex:1; justify-content:center;">🎥 Видео<input type="file" accept="video/*" capture="environment" hidden onchange="attachStatusMedia(this, 'video')"></label>
-      <label class="icon-btn" style="flex:1; justify-content:center;">🖼️ Галерея<input type="file" accept="image/*,video/*" hidden onchange="attachStatusMedia(this, 'auto')"></label>
+      <label class="icon-btn" style="flex:1; justify-content:center;">📸 Фото<input type="file" accept="image/*" capture="environment" hidden onchange="attachStatusMedia(this)"></label>
+      <label class="icon-btn" style="flex:1; justify-content:center;">🎥 Видео<input type="file" accept="video/*" capture="environment" hidden onchange="attachStatusMedia(this)"></label>
+      <label class="icon-btn" style="flex:1; justify-content:center;">🖼️ Галерея<input type="file" accept="image/*,video/*" hidden onchange="attachStatusMedia(this)"></label>
     </div>
     <div id="status-media-label" style="font-size:12px; color:var(--text-muted); margin-bottom:10px;"></div>
     <button class="btn-primary" onclick="publishStatus()">Опубликовать статус</button>
   </div>
 </div>
 
-<!-- МОДАЛЬНОЕ ОКНО: ПРОСМОТР СТАТУСА -->
 <div class="modal-bg" id="view-status-modal">
   <div class="modal" style="text-align:center;">
     <div class="modal-head">
@@ -317,7 +304,6 @@
   </div>
 </div>
 
-<!-- МОДАЛЬНОЕ ОКНО: ДЕЙСТВИЯ С СООБЩЕНИЕМ -->
 <div class="modal-bg" id="msg-action-modal">
   <div class="modal">
     <div class="modal-head">
@@ -340,7 +326,6 @@
   </div>
 </div>
 
-<!-- МОДАЛЬНОЕ ОКНО: ПОЛИТИКА КОНФИДЕНЦИАЛЬНОСТИ -->
 <div class="modal-bg" id="policy-modal">
   <div class="modal">
     <div class="modal-head">
@@ -348,17 +333,19 @@
       <button onclick="closeModal('policy-modal')">✕</button>
     </div>
     <div style="font-size:13px; line-height:1.5; color:var(--text-muted); display:flex; flex-direction:column; gap:10px;">
-      <p><strong>1. Какие данные обрабатываются:</strong> имя пользователя, номер телефона (по желанию владельца), фото профиля, текстовые сообщения и медиафайлы, добровольно загружаемые при общении.</p>
-      <p><strong>2. Поиск по номеру телефона:</strong> ваш номер используется исключительно для поиска вашего профиля знакомыми. Вы можете в любой момент скрыть поиск по номеру в разделе «Настройки Bach».</p>
-      <p><strong>3. Доступ к телефонной книге:</strong> список контактов с устройства запрашивается только по вашему прямому нажатию кнопки и не передаётся третьим лицам.</p>
-      <p><strong>4. Управление сообщениями:</strong> пользователь вправе редактировать свои сообщения или удалить их как локально на своём устройстве, так и для всех участников переписки.</p>
+      <p><strong>1. Обрабатываемые данные:</strong> имя пользователя, номер телефона (по желанию), фото профиля, сообщения и файлы, загружаемые при общении.</p>
+      <p><strong>2. Поиск по номеру:</strong> используется только для поиска профиля знакомыми. Поиск по номеру можно отключить в настройках.</p>
+      <p><strong>3. Контакты устройства:</strong> запрашиваются только по вашему нажатию кнопки и хранятся локально в браузере.</p>
+      <p><strong>4. Управление перепиской:</strong> доступно редактирование сообщений, удаление локально у себя или удаление у всех участников.</p>
     </div>
   </div>
 </div>
 
 <script>
-  const CLOUD_ROOM = 'bach_live_community_v4_2026';
-  const CLOUD_URL = 'https://kvdb.io/A2x8kP9mN4qR7vL1wZ5yB/' + CLOUD_ROOM;
+  const CLOUD_ENDPOINTS = [
+    'https://jsonblob.com/api/jsonBlob/0195a8f2-7c4d-7e11-9b3a-4f8c2d1e9a01',
+    'https://kvdb.io/A2x8kP9mN4qR7vL1wZ5yB/bach_live_community_v5_2026'
+  ];
   const STICKERS = ['🦋','💖','✨','🌸','🥰','🔥','🎉','👑','🌷','💫','🫶','😍','🥳','💌','🌈'];
 
   let currentUser = JSON.parse(localStorage.getItem('bach_user') || 'null');
@@ -380,42 +367,82 @@
     pinned: {}
   };
 
-  function normalizePhone(p) {
-    return (p || '').replace(/\D/g, '').replace(/^8(\d{10})$/, '7$1');
+  function phoneKey(p) {
+    const digits = String(p || '').replace(/\D/g, '');
+    return digits.length >= 10 ? digits.slice(-10) : digits;
   }
 
-  async function syncFromCloud() {
-    try {
-      const res = await fetch(CLOUD_URL);
-      if (res.ok) {
-        const data = await res.json();
-        if (data && Array.isArray(data.messages)) {
-          cloudState = Object.assign(cloudState, data);
+  function mergeStates(remote) {
+    if (!remote || typeof remote !== 'object') return;
+    const userMap = new Map();
+    [...(remote.users || []), ...(cloudState.users || [])].forEach(u => {
+      const k = phoneKey(u.phone);
+      if (k) {
+        u.normPhone = k;
+        userMap.set(k, u);
+      }
+    });
+    if (currentUser) {
+      currentUser.normPhone = phoneKey(currentUser.phone);
+      userMap.set(currentUser.normPhone, currentUser);
+    }
+    cloudState.users = Array.from(userMap.values());
+
+    const chMap = new Map();
+    [...(cloudState.channels || []), ...(remote.channels || [])].forEach(c => chMap.set(c.id, c));
+    cloudState.channels = Array.from(chMap.values());
+
+    const msgMap = new Map();
+    [...(remote.messages || []), ...(cloudState.messages || [])].forEach(m => msgMap.set(m.id, m));
+    cloudState.messages = Array.from(msgMap.values()).sort((a, b) => a.ts - b.ts).slice(-250);
+
+    const stMap = new Map();
+    [...(remote.statuses || []), ...(cloudState.statuses || [])].forEach(s => stMap.set(s.id, s));
+    cloudState.statuses = Array.from(stMap.values()).sort((a, b) => b.ts - a.ts).slice(0, 40);
+
+    cloudState.pinned = Object.assign({}, remote.pinned || {}, cloudState.pinned || {});
+  }
+
+  async function syncFromCloud(manual = false) {
+    for (const url of CLOUD_ENDPOINTS) {
+      try {
+        const res = await fetch(url, { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          mergeStates(data);
           localStorage.setItem('bach_cloud_cache', JSON.stringify(cloudState));
           renderAll();
+          if (document.getElementById('newchat-modal').style.display === 'flex') renderDirectory();
+          return;
         }
-      }
-    } catch (e) {
-      const cached = localStorage.getItem('bach_cloud_cache');
-      if (cached) cloudState = Object.assign(cloudState, JSON.parse(cached));
+      } catch (e) {}
     }
+    if (manual) renderDirectory();
   }
 
   async function pushToCloud() {
+    if (currentUser) {
+      currentUser.normPhone = phoneKey(currentUser.phone);
+      cloudState.users = cloudState.users.filter(u => phoneKey(u.phone) !== currentUser.normPhone);
+      cloudState.users.push(currentUser);
+    }
     localStorage.setItem('bach_cloud_cache', JSON.stringify(cloudState));
-    try {
-      await fetch(CLOUD_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(cloudState)
-      });
-    } catch (e) {}
+    const payload = JSON.stringify(cloudState);
+    for (const url of CLOUD_ENDPOINTS) {
+      try {
+        const method = url.includes('jsonblob') ? 'PUT' : 'POST';
+        await fetch(url, {
+          method,
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: payload
+        });
+      } catch (e) {}
+    }
   }
 
-  // Init
   window.addEventListener('DOMContentLoaded', () => {
     const cached = localStorage.getItem('bach_cloud_cache');
-    if (cached) cloudState = Object.assign(cloudState, JSON.parse(cached));
+    if (cached) mergeStates(JSON.parse(cached));
 
     if (localStorage.getItem('bach_light') === '1') {
       document.body.classList.add('light-theme');
@@ -432,17 +459,18 @@
     });
 
     if (currentUser) {
+      currentUser.normPhone = phoneKey(currentUser.phone);
       startApp();
+      pushToCloud();
     }
     syncFromCloud();
-    setInterval(syncFromCloud, 4500);
+    setInterval(syncFromCloud, 4000);
   });
 
-  // Registration
   let regAvatarData = '';
   document.getElementById('reg-avatar-input').addEventListener('change', function() {
     if (this.files[0]) {
-      compressImage(this.files[0], 160, (url) => {
+      compressImage(this.files[0], 140, (url) => {
         regAvatarData = url;
         const img = document.getElementById('reg-avatar-preview');
         img.src = url;
@@ -456,17 +484,18 @@
     const phone = document.getElementById('reg-phone').value.trim();
     const pass = document.getElementById('reg-pass').value.trim();
     const bio = document.getElementById('reg-bio').value.trim();
+    const pk = phoneKey(phone);
 
-    if (!name || !phone || !pass) {
-      alert('Пожалуйста, заполните имя, номер телефона и пароль.');
+    if (!name || pk.length < 10 || !pass) {
+      alert('Введите имя, корректный 10-значный номер телефона и пароль.');
       return;
     }
 
     currentUser = {
-      id: 'u_' + normalizePhone(phone) + '_' + Date.now().toString().slice(-4),
+      id: 'u_' + pk,
       name,
       phone,
-      normPhone: normalizePhone(phone),
+      normPhone: pk,
       bio,
       avatar: regAvatarData,
       findByPhone: true,
@@ -475,8 +504,6 @@
 
     localStorage.setItem('bach_user', JSON.stringify(currentUser));
     await syncFromCloud();
-    cloudState.users = cloudState.users.filter(u => u.normPhone !== currentUser.normPhone);
-    cloudState.users.push(currentUser);
     await pushToCloud();
     startApp();
   });
@@ -493,7 +520,6 @@
     renderMessages();
   }
 
-  // Stories
   function renderStories() {
     const bar = document.getElementById('stories-bar');
     bar.innerHTML = '';
@@ -508,26 +534,26 @@
     valid.forEach(st => {
       const el = document.createElement('div');
       el.className = 'story-item';
-      const inner = st.avatar ? `<img src="${st.avatar}">` : (st.author[0] || '🦋');
+      const inner = st.avatar ? `<img src="${st.avatar}">` : esc(st.author[0] || '🦋');
       el.innerHTML = `<div class="story-ring"><div class="story-inner">${inner}</div></div><div class="story-name">${esc(st.author)}</div>`;
       el.onclick = () => viewStatus(st);
       bar.appendChild(el);
     });
   }
 
-  function attachStatusMedia(input, type) {
+  function attachStatusMedia(input) {
     const f = input.files[0];
     if (!f) return;
     if (f.type.startsWith('image/')) {
-      compressImage(f, 600, (url) => {
+      compressImage(f, 560, (url) => {
         pendingStatusMedia = { type: 'image', url };
-        document.getElementById('status-media-label').textContent = 'Прикреплено фото: ' + f.name;
+        document.getElementById('status-media-label').textContent = 'Фото прикреплено: ' + f.name;
       });
     } else {
       const reader = new FileReader();
       reader.onload = (e) => {
         pendingStatusMedia = { type: 'video', url: e.target.result };
-        document.getElementById('status-media-label').textContent = 'Прикреплено видео: ' + f.name;
+        document.getElementById('status-media-label').textContent = 'Видео прикреплено: ' + f.name;
       };
       reader.readAsDataURL(f);
     }
@@ -562,7 +588,6 @@
     openModal('view-status-modal');
   }
 
-  // Folders & Chat List
   function setFolder(folder, btn) {
     activeFolder = folder;
     document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
@@ -570,14 +595,14 @@
     renderChatList();
   }
 
-  function getDirectChatId(u1, u2) {
-    return 'dm_' + [u1, u2].sort().join('_');
+  function getDirectChatId(p1, p2) {
+    return 'dm_' + [phoneKey(p1), phoneKey(p2)].sort().join('_');
   }
 
   function renderChatList() {
     const list = document.getElementById('chat-list');
     const q = document.getElementById('quick-search').value.trim().toLowerCase();
-    const qDigits = normalizePhone(q);
+    const qDigits = phoneKey(q);
     list.innerHTML = '';
 
     const items = [];
@@ -588,14 +613,15 @@
     });
 
     (cloudState.users || []).forEach(u => {
-      if (u.id === currentUser.id) return;
-      const dmId = getDirectChatId(currentUser.id, u.id);
+      const uk = phoneKey(u.phone);
+      if (!uk || uk === phoneKey(currentUser.phone)) return;
+      const dmId = getDirectChatId(currentUser.phone, uk);
       const phoneLabel = u.findByPhone !== false ? u.phone : 'Скрытый номер';
       items.push({
         id: dmId,
         title: u.name,
         sub: phoneLabel,
-        phone: u.normPhone,
+        phone: uk,
         findByPhone: u.findByPhone !== false,
         avatarImg: u.avatar,
         avatar: u.name[0] || '👤',
@@ -648,7 +674,6 @@
     document.getElementById('chat-area').classList.remove('active');
   }
 
-  // Messages
   function renderMessages() {
     const box = document.getElementById('messages-box');
     box.innerHTML = '';
@@ -669,7 +694,7 @@
 
     const msgs = cloudState.messages.filter(m => m.chatId === activeChatId && !hiddenMsgs.includes(m.id));
     msgs.forEach(m => {
-      const isOut = m.senderId === currentUser.id;
+      const isOut = phoneKey(m.senderPhone || m.senderId) === phoneKey(currentUser.phone);
       const div = document.createElement('div');
       div.className = 'msg ' + (isOut ? 'out' : 'in');
       div.onclick = () => openMsgActions(m.id);
@@ -708,6 +733,7 @@
       id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2,6),
       chatId: activeChatId,
       senderId: currentUser.id,
+      senderPhone: phoneKey(currentUser.phone),
       senderName: currentUser.name,
       text,
       media: mediaObj,
@@ -731,11 +757,11 @@
     d.style.display = d.style.display === 'grid' ? 'none' : 'grid';
   }
 
-  function handleFileUpload(input, mode) {
+  function handleFileUpload(input) {
     const f = input.files[0];
     if (!f) return;
     if (f.type.startsWith('image/')) {
-      compressImage(f, 720, (url) => sendMessage({ type: 'image', url, name: f.name }));
+      compressImage(f, 700, (url) => sendMessage({ type: 'image', url, name: f.name }));
     } else if (f.type.startsWith('video/')) {
       if (f.size > 4 * 1024 * 1024) {
         alert('Для быстрой доставки выберите видео размером до 4 МБ.');
@@ -756,12 +782,12 @@
     input.value = '';
   }
 
-  // Message Actions (Edit, Delete for me, Delete for all, Reactions, Pin)
   function openMsgActions(msgId) {
     selectedMsgId = msgId;
     const m = cloudState.messages.find(x => x.id === msgId);
     if (!m) return;
-    document.getElementById('btn-edit-msg').style.display = (m.senderId === currentUser.id && m.text) ? 'block' : 'none';
+    const isMine = phoneKey(m.senderPhone || m.senderId) === phoneKey(currentUser.phone);
+    document.getElementById('btn-edit-msg').style.display = (isMine && m.text) ? 'block' : 'none';
     openModal('msg-action-modal');
   }
 
@@ -792,7 +818,7 @@
   async function editSelectedMessage() {
     const m = cloudState.messages.find(x => x.id === selectedMsgId);
     closeModal('msg-action-modal');
-    if (!m || m.senderId !== currentUser.id) return;
+    if (!m) return;
     const next = prompt('Редактировать сообщение:', m.text);
     if (next !== null && next.trim() !== '') {
       m.text = next.trim();
@@ -822,11 +848,11 @@
     await pushToCloud();
   }
 
-  // Phone Search & Contacts
-  function openNewChatModal() {
+  async function openNewChatModal() {
     document.getElementById('directory-search').value = '';
-    renderDirectory();
     openModal('newchat-modal');
+    renderDirectory();
+    await syncFromCloud(true);
   }
 
   async function importDeviceContacts() {
@@ -836,22 +862,23 @@
         picked.forEach(c => {
           const cname = (c.name && c.name[0]) || 'Контакт';
           const ctel = (c.tel && c.tel[0]) || '';
-          if (ctel) {
-            deviceContacts = deviceContacts.filter(x => x.normPhone !== normalizePhone(ctel));
-            deviceContacts.push({ name: cname, phone: ctel, normPhone: normalizePhone(ctel) });
+          const pk = phoneKey(ctel);
+          if (pk.length >= 10) {
+            deviceContacts = deviceContacts.filter(x => phoneKey(x.phone) !== pk);
+            deviceContacts.push({ name: cname, phone: ctel, normPhone: pk });
           }
         });
         localStorage.setItem('bach_device_contacts', JSON.stringify(deviceContacts));
         renderDirectory();
-      } catch (e) {
-        alert('Выбор контактов отменён.');
-      }
+      } catch (e) {}
     } else {
-      const manualName = prompt('Ваш браузер не поддерживает прямой импорт книги. Введите имя контакта для добавления в список:');
+      const manualName = prompt('Введите имя контакта из телефонной книги:');
       if (!manualName) return;
-      const manualPhone = prompt('Введите номер телефона контакта (например, +79991234567):');
-      if (!manualPhone) return;
-      deviceContacts.push({ name: manualName.trim(), phone: manualPhone.trim(), normPhone: normalizePhone(manualPhone) });
+      const manualPhone = prompt('Введите номер телефона контакта (+7... или 8...):');
+      const pk = phoneKey(manualPhone);
+      if (pk.length < 10) { alert('Введите корректный номер телефона.'); return; }
+      deviceContacts = deviceContacts.filter(x => phoneKey(x.phone) !== pk);
+      deviceContacts.push({ name: manualName.trim(), phone: manualPhone.trim(), normPhone: pk });
       localStorage.setItem('bach_device_contacts', JSON.stringify(deviceContacts));
       renderDirectory();
     }
@@ -859,32 +886,34 @@
 
   function renderDirectory() {
     const q = document.getElementById('directory-search').value.trim().toLowerCase();
-    const qDigits = normalizePhone(q);
+    const qDigits = phoneKey(q);
+    const myKey = phoneKey(currentUser.phone);
 
     const bookBox = document.getElementById('contacts-book-area');
     bookBox.innerHTML = '';
     const matchedContacts = deviceContacts.filter(c => {
       if (!q) return true;
-      return c.name.toLowerCase().includes(q) || (qDigits.length >= 3 && c.normPhone.includes(qDigits));
+      return c.name.toLowerCase().includes(q) || (qDigits.length >= 3 && phoneKey(c.phone).includes(qDigits));
     });
 
     if (matchedContacts.length > 0) {
       bookBox.innerHTML = `<label style="font-size:12px; color:var(--text-muted); display:block; margin-bottom:6px;">Из вашей телефонной книги:</label>`;
       matchedContacts.forEach(c => {
-        const regUser = cloudState.users.find(u => u.normPhone === c.normPhone && u.findByPhone !== false);
+        const ck = phoneKey(c.phone);
+        const regUser = cloudState.users.find(u => phoneKey(u.phone) === ck && u.findByPhone !== false);
         const card = document.createElement('div');
         card.className = 'user-card';
         card.innerHTML = `
           <div>
             <strong>${esc(c.name)}</strong>
-            <div style="font-size:12px; color:var(--text-muted);">${esc(c.phone)} ${regUser ? '• В Bach!' : '• Ещё не в Bach'}</div>
+            <div style="font-size:12px; color:var(--text-muted);">${esc(c.phone)} ${regUser ? '• В Bach (' + esc(regUser.name) + ')' : '• Ещё не в Bach'}</div>
           </div>
           <button class="icon-btn">${regUser ? 'Написать' : 'Пригласить'}</button>
         `;
         card.querySelector('button').onclick = () => {
           closeModal('newchat-modal');
           if (regUser) {
-            selectChat({ id: getDirectChatId(currentUser.id, regUser.id), title: regUser.name, sub: regUser.phone, avatarImg: regUser.avatar, avatar: regUser.name[0] });
+            selectChat({ id: getDirectChatId(myKey, ck), title: regUser.name, sub: regUser.phone, avatarImg: regUser.avatar, avatar: regUser.name[0] });
           } else {
             alert('Отправьте контакту ссылку для регистрации: https://bachlive.github.io/bach/');
           }
@@ -896,19 +925,21 @@
     const dir = document.getElementById('directory-list');
     dir.innerHTML = '';
     const users = (cloudState.users || []).filter(u => {
-      if (u.id === currentUser.id) return false;
+      const uk = phoneKey(u.phone);
+      if (!uk || uk === myKey) return false;
       if (!q) return true;
       const byName = u.name.toLowerCase().includes(q);
-      const byPhone = (u.findByPhone !== false) && qDigits.length >= 3 && (u.normPhone || '').includes(qDigits);
+      const byPhone = (u.findByPhone !== false) && qDigits.length >= 3 && uk.includes(qDigits);
       return byName || byPhone;
     });
 
     if (users.length === 0) {
-      dir.innerHTML = `<div style="font-size:13px; color:var(--text-muted); padding:8px;">Пользователи не найдены.</div>`;
+      dir.innerHTML = `<div style="font-size:13px; color:var(--text-muted); padding:8px;">Пользователи не найдены. Нажмите «🔄 Обновить» или попросите собеседника сохранить настройки в Bach.</div>`;
       return;
     }
 
     users.forEach(u => {
+      const uk = phoneKey(u.phone);
       const card = document.createElement('div');
       card.className = 'user-card';
       const phoneText = u.findByPhone !== false ? u.phone : 'Номер скрыт настройками приватности';
@@ -917,11 +948,11 @@
           <strong>${esc(u.name)}</strong>
           <div style="font-size:12px; color:var(--text-muted);">${esc(phoneText)}</div>
         </div>
-        <button class="icon-btn">Чат</button>
+        <button class="icon-btn">Написать</button>
       `;
       card.querySelector('button').onclick = () => {
         closeModal('newchat-modal');
-        selectChat({ id: getDirectChatId(currentUser.id, u.id), title: u.name, sub: phoneText, avatarImg: u.avatar, avatar: u.name[0] });
+        selectChat({ id: getDirectChatId(myKey, uk), title: u.name, sub: phoneText, avatarImg: u.avatar, avatar: u.name[0] });
       };
       dir.appendChild(card);
     });
@@ -945,11 +976,10 @@
     await pushToCloud();
   }
 
-  // Settings
   let setAvatarData = '';
   document.getElementById('set-avatar-input').addEventListener('change', function() {
     if (this.files[0]) {
-      compressImage(this.files[0], 160, (url) => {
+      compressImage(this.files[0], 140, (url) => {
         setAvatarData = url;
         const img = document.getElementById('set-avatar-preview');
         img.src = url;
@@ -974,21 +1004,21 @@
   async function saveSettings() {
     const name = document.getElementById('set-name').value.trim();
     const phone = document.getElementById('set-phone').value.trim();
-    if (!name || !phone) { alert('Имя и телефон не могут быть пустыми.'); return; }
+    const pk = phoneKey(phone);
+    if (!name || pk.length < 10) { alert('Введите корректное имя и 10-значный номер телефона.'); return; }
     currentUser.name = name;
     currentUser.phone = phone;
-    currentUser.normPhone = normalizePhone(phone);
+    currentUser.normPhone = pk;
     currentUser.bio = document.getElementById('set-bio').value.trim();
     currentUser.findByPhone = document.getElementById('set-find-phone').checked;
     currentUser.showOnline = document.getElementById('set-online').checked;
     currentUser.avatar = setAvatarData;
 
     localStorage.setItem('bach_user', JSON.stringify(currentUser));
-    cloudState.users = cloudState.users.filter(u => u.id !== currentUser.id);
-    cloudState.users.push(currentUser);
     closeModal('settings-modal');
-    renderAll();
+    await syncFromCloud();
     await pushToCloud();
+    renderAll();
   }
 
   function toggleTheme(isLight) {
@@ -1001,7 +1031,6 @@
     location.reload();
   }
 
-  // Helpers
   function openModal(id) { document.getElementById(id).style.display = 'flex'; }
   function closeModal(id) { document.getElementById(id).style.display = 'none'; }
   function esc(str) {
@@ -1017,7 +1046,7 @@
         canvas.width = img.width * scale;
         canvas.height = img.height * scale;
         canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-        cb(canvas.toDataURL('image/jpeg', 0.78));
+        cb(canvas.toDataURL('image/jpeg', 0.75));
       };
       img.src = e.target.result;
     };
