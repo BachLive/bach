@@ -503,7 +503,6 @@ async function syncUserToCloud() {
     });
   } catch (err) {}
 }
-}
 
 async function loadAllData() {
   try {
@@ -853,27 +852,64 @@ function renderDirectory() {
   const q = document.getElementById('modal-user-search').value.trim().toLowerCase();
   const q10 = normPhone10(q);
   const box = document.getElementById('directory-list');
-  let html = '';
+  box.innerHTML = '';
+
   const filteredUsers = users.filter(u => {
     if (me && u.id === me.id) return false;
     const u10 = u.phone10 || normPhone10(u.phone);
     if (!q) return true;
     return (u.name || '').toLowerCase().includes(q) || (q10.length >= 4 && u.allow_phone !== false && u10.includes(q10));
   });
+
   if (filteredUsers.length) {
-    html += '<div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Зарегистрированы в Bach:</div>';
-    filteredUsers.forEach(u => { html += `<div class="user-row"><div><div style="font-weight:600;">${esc(u.name)}</div><div style="font-size:12px;color:var(--muted);">${u.allow_phone !== false ? esc(u.phone || '') : 'Номер скрыт'}</div></div><button class="btn-primary" style="width:auto;padding:7px 14px;" onclick='startDirect(${JSON.stringify(u).replace(/'/g, "&#39;")})'>Написать</button></div>`; });
-  }
-  const filteredPb = phonebookContacts.filter(c => !q || c.name.toLowerCase().includes(q) || (q10.length >= 4 && c.phone10.includes(q10)));
-  if (filteredPb.length) {
-    html += '<div style="font-size:12px;color:var(--muted);margin:10px 0 6px;">Из телефонной книги:</div>';
-    filteredPb.forEach(c => {
-      const found = users.find(u => u.allow_phone !== false && (u.phone10 || normPhone10(u.phone)) === c.phone10);
-      if (found) html += `<div class="user-row"><div><div style="font-weight:600;">${esc(c.name)} (${esc(found.name)})</div><div style="font-size:12px;color:#ec4899;">Уже в Bach</div></div><button class="btn-primary" style="width:auto;padding:7px 14px;" onclick='startDirect(${JSON.stringify(found).replace(/'/g, "&#39;")})'>Написать</button></div>`;
-      else html += `<div class="user-row"><div><div style="font-weight:600;">${esc(c.name)}</div><div style="font-size:12px;color:var(--muted);">${esc(c.phone)} • Ещё не в Bach</div></div><button class="btn-secondary" style="padding:7px 12px;" onclick="inviteFriend()">Пригласить</button></div>`;
+    const lbl = document.createElement('div');
+    lbl.style.cssText = 'font-size:12px;color:var(--muted);margin-bottom:6px;';
+    lbl.textContent = 'Зарегистрированы в Bach:';
+    box.appendChild(lbl);
+
+    filteredUsers.forEach(u => {
+      const row = document.createElement('div');
+      row.className = 'user-row';
+      row.innerHTML = '<div><div style="font-weight:600;">' + esc(u.name) + '</div><div style="font-size:12px;color:var(--muted);">' + (u.allow_phone !== false ? esc(u.phone || '') : 'Номер скрыт') + '</div></div>';
+      const btn = document.createElement('button');
+      btn.className = 'btn-primary';
+      btn.style.cssText = 'width:auto;padding:7px 14px;';
+      btn.textContent = 'Написать';
+      btn.onclick = () => startDirect(u);
+      row.appendChild(btn);
+      box.appendChild(row);
     });
   }
-  box.innerHTML = html || '<p style="text-align:center;color:var(--muted);font-size:13px;padding:16px;">Никого не найдено. Введите номер телефона или пригласите друзей по ссылке!</p>';
+
+  const filteredPb = phonebookContacts.filter(c => !q || c.name.toLowerCase().includes(q) || (q10.length >= 4 && c.phone10.includes(q10)));
+  if (filteredPb.length) {
+    const lbl2 = document.createElement('div');
+    lbl2.style.cssText = 'font-size:12px;color:var(--muted);margin:10px 0 6px;';
+    lbl2.textContent = 'Из телефонной книги:';
+    box.appendChild(lbl2);
+
+    filteredPb.forEach(c => {
+      const found = users.find(u => u.allow_phone !== false && (u.phone10 || normPhone10(u.phone)) === c.phone10);
+      const row = document.createElement('div');
+      row.className = 'user-row';
+      if (found) {
+        row.innerHTML = '<div><div style="font-weight:600;">' + esc(c.name) + ' (' + esc(found.name) + ')</div><div style="font-size:12px;color:#ec4899;">Уже в Bach</div></div>';
+        const btn = document.createElement('button');
+        btn.className = 'btn-primary';
+        btn.style.cssText = 'width:auto;padding:7px 14px;';
+        btn.textContent = 'Написать';
+        btn.onclick = () => startDirect(found);
+        row.appendChild(btn);
+      } else {
+        row.innerHTML = '<div><div style="font-weight:600;">' + esc(c.name) + '</div><div style="font-size:12px;color:var(--muted);">' + esc(c.phone) + ' • Ещё не в Bach</div></div><button class="btn-secondary" style="padding:7px 12px;" onclick="inviteFriend()">Пригласить</button>';
+      }
+      box.appendChild(row);
+    });
+  }
+
+  if (!box.innerHTML) {
+    box.innerHTML = '<p style="text-align:center;color:var(--muted);font-size:13px;padding:16px;">Никого не найдено. Введите номер телефона или пригласите друзей по ссылке!</p>';
+  }
 }
 
 function inviteFriend() {
