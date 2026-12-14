@@ -950,8 +950,23 @@ function selectStickerPack(packKey, btnEl) {
   const list = SVG_STICKERS[packKey] || SVG_STICKERS.bach;
   document.getElementById('sticker-grid').innerHTML = list.map(s => `<button class="sticker-cell" onclick="sendSticker('${s.id}')">${s.svg}</button>`).join('');
 }
-let peerConnection = null, localStream = null, activeCallId = null, activeCallChatId = null, activeCallPeerId = null, activeCallIsVideo = false, incomingOfferPayload = null, callTimerInterval = null, isMuted = false, isCamOff = false, facingMode = 'user';
-const RTC_CONFIG = { iceServers: [{ urls: 'stun:stun.l.' + 'google.com:19302' }, { urls: 'stun:stun1.l.' + 'google.com:19302' }] };
+let peerConnection = null, localStream = null, activeCallId = null, activeCallChatId = null, activeCallPeerId = null, activeCallIsVideo = false, incomingOfferPayload = null, pendingIceCandidates = [], callTimerInterval = null, isMuted = false, isCamOff = false, facingMode = 'user';
+
+const RTC_CONFIG = {
+  iceServers: [
+    { urls: 'stun:stun.l.' + 'google.com:19302' },
+    { urls: 'stun:free.' + 'expressturn.com:3478' },
+    {
+      urls: [
+       'turn:free.' + 'expressturn.com:3478',
+        'turn:free.' + 'expressturn' + '.com:3478?transport=tcp'
+
+      ],
+      username: '000000002112699201',
+      credential: 'PnrpOA5AVgXHI9Jm4kxcRajXskY='
+    }
+  ]
+};
 
 async function sendCallSignal(chatId, signalObj) {
   if (!realtimeChannel) return;
@@ -967,6 +982,7 @@ async function startCall(isVideo) {
   if (!currentChat || currentChat.type !== 'private') return;
   initAudio();
   facingMode = 'user';
+  pendingIceCandidates = [];
   try {
     localStream = await navigator.mediaDevices.getUserMedia({
       audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
@@ -992,7 +1008,9 @@ async function startCall(isVideo) {
 
 function createPeerConnection() {
   peerConnection = new RTCPeerConnection(RTC_CONFIG);
-  peerConnection.onicecandidate = (e) => { if (e.candidate && activeCallChatId) sendCallSignal(activeCallChatId, { type: 'ice', callId: activeCallId, candidate: e.candidate }); };
+  peerConnection.onicecandidate = (e) => {
+    if (e.candidate && activeCallChatId) sendCallSignal(activeCallChatId, { type: 'ice', callId: activeCallId, candidate: e.candidate });
+  };
   peerConnection.ontrack = (e) => {
     const rv = document.getElementById('remote-video');
     if (rv.srcObject !== e.streams[0]) { rv.srcObject = e.streams[0]; rv.muted = false; rv.play().catch(() => {}); }
@@ -1009,17 +1027,24 @@ async function handleIncomingSignalData(chatId, data) {
   if (!me || !data) return;
   if (data.type === 'offer') {
     if (activeCallId) return;
-    activeCallId = data.callId; activeCallChatId = chatId; activeCallPeerId = data.callerId; activeCallIsVideo = !!data.isVideo; incomingOfferPayload = data;
+    activeCallId = data.callId; activeCallChatId = chatId; activeCallPeerId = data.callerId; activeCallIsVideo = !!data.isVideo; incomingOfferPayload = data; pendingIceCandidates = [];
     setupCallUI(data.callerName || 'Входящий вызов', data.callerAvatar || '🦋', !!data.callerAvatar, activeCallIsVideo, true);
     document.getElementById('call-status').textContent = activeCallIsVideo ? 'Входящий видеозвонок...' : 'Входящий аудиозвонок...';
     startRingSound('incoming');
-showSysNotification('Входящий звонок Bach 📞', (data.callerName || 'Собеседник') + ' вызывает вас');
+    showSysNotification('Входящий звонок Bach 📞', (data.callerName || 'Собеседник') + ' вызывает вас');
   } else if (data.type === 'answer' && data.callId === activeCallId && peerConnection) {
     stopRingSound();
     await peerConnection.setRemoteDescription(new RTCSessionDescription(data.sdp));
+    while (pendingIceCandidates.length) {
+      try { await peerConnection.addIceCandidate(new RTCIceCandidate(pendingIceCandidates.shift())); } catch (e) {}
+    }
     startCallTimer();
-  } else if (data.type === 'ice' && data.callId === activeCallId && peerConnection && data.candidate) {
-    try { await peerConnection.addIceCandidate(new RTCIceCandidate(data.candidate)); } catch (e) {}
+  } else if (data.type === 'ice' && data.callId === activeCallId && data.candidate) {
+    if (peerConnection && peerConnection.remoteDescription) {
+      try { await peerConnection.addIceCandidate(new RTCIceCandidate(data.candidate)); } catch (e) {}
+    } else {
+      pendingIceCandidates.push(data.candidate);
+    }
   } else if (data.type === 'hangup' && data.callId === activeCallId) {
     endCall(false);
   }
@@ -1044,6 +1069,9 @@ async function acceptIncomingCall() {
   createPeerConnection();
   localStream.getTracks().forEach(track => peerConnection.addTrack(track, localStream));
   await peerConnection.setRemoteDescription(new RTCSessionDescription(incomingOfferPayload.sdp));
+  while (pendingIceCandidates.length) {
+    try { await peerConnection.addIceCandidate(new RTCIceCandidate(pendingIceCandidates.shift())); } catch (e) {}
+  }
   const answer = await peerConnection.createAnswer();
   await peerConnection.setLocalDescription(answer);
   await sendCallSignal(activeCallChatId, { type: 'answer', callId: activeCallId, sdp: answer });
@@ -1105,7 +1133,7 @@ async function endCall(notifyPeer) {
   if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
   document.getElementById('remote-video').srcObject = null; document.getElementById('local-video').srcObject = null;
   document.getElementById('call-overlay').classList.add('hidden');
-  activeCallId = null; activeCallChatId = null; activeCallPeerId = null; incomingOfferPayload = null;
+  activeCallId = null; activeCallChatId = null; activeCallPeerId = null; incomingOfferPayload = null; pendingIceCandidates = [];
 }
 function openMsgActions(msgId) {
   selectedMsg = messages.find(m => m.id === msgId);
