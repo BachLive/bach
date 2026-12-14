@@ -173,6 +173,13 @@
     <button class="icon-btn" onclick="openSettingsModal()">⚙️</button>
   </div>
 </header>
+<div id="install-banner" class="hidden" style="background:linear-gradient(135deg,rgba(236,72,153,0.2),rgba(139,92,246,0.2));border-bottom:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0;">
+  <div style="font-size:13px;"><strong>📲 Установить Bach</strong><br><span style="color:var(--muted);font-size:11px;">Работает как приложение без браузера</span></div>
+  <div style="display:flex;gap:6px;">
+    <button class="btn-primary" style="width:auto;padding:7px 14px;font-size:12px;" onclick="installPWA()">Установить</button>
+    <button onclick="document.getElementById('install-banner').classList.add('hidden')" style="color:var(--muted);padding:4px 8px;">✕</button>
+  </div>
+</div>
 
 <div class="stories-bar" id="stories-bar"></div>
 <div class="search-wrap"><input type="text" id="global-search" placeholder="Поиск чатов или людей по номеру..." oninput="renderChatList()"></div>
@@ -290,6 +297,9 @@
     <div class="switch-row"><span>Находить меня по номеру</span><input type="checkbox" id="set-allow-phone" style="width:20px;height:20px;" checked></div>
     <div class="switch-row"><span>Светлая розовая тема</span><input type="checkbox" id="set-light-theme" style="width:20px;height:20px;" onchange="toggleTheme(this.checked)"></div>
     <button class="btn-primary" onclick="saveSettings()" style="margin-bottom:10px;">Сохранить</button>
+<button class="btn-secondary" style="width:100%;margin-bottom:10px;" onclick="requestSysNotifications()">🔔 Включить системные уведомления</button>
+<button class="btn-secondary" style="width:100%;margin-bottom:10px;" onclick="inviteFriend()">🎁 Поделиться ссылкой на Bach</button>
+
     <button class="btn-secondary" style="width:100%;margin-bottom:10px;" onclick="openModal('privacy-modal')">📜 Политика конфиденциальности</button>
     <button class="btn-secondary" style="width:100%;color:#f43f5e;" onclick="logout()">Выйти из аккаунта</button>
   </div>
@@ -644,6 +654,7 @@ function initRealtime() {
       messages.push(m);
       if (me && m.sender_id !== me.id && (m.chat_id.startsWith('ch_') || m.chat_id.includes(me.id))) {
         playMsgSound();
+showSysNotification(m.sender_name || 'Новое сообщение в Bach', m.media_type === 'sticker' ? '🦋 Стикер' : (m.text || '📎 Вложение'));
       }
       renderChatList();
       if (currentChat && currentChat.id === m.chat_id) renderMessages();
@@ -1002,6 +1013,7 @@ async function handleIncomingSignalData(chatId, data) {
     setupCallUI(data.callerName || 'Входящий вызов', data.callerAvatar || '🦋', !!data.callerAvatar, activeCallIsVideo, true);
     document.getElementById('call-status').textContent = activeCallIsVideo ? 'Входящий видеозвонок...' : 'Входящий аудиозвонок...';
     startRingSound('incoming');
+showSysNotification('Входящий звонок Bach 📞', (data.callerName || 'Собеседник') + ' вызывает вас');
   } else if (data.type === 'answer' && data.callId === activeCallId && peerConnection) {
     stopRingSound();
     await peerConnection.setRemoteDescription(new RTCSessionDescription(data.sdp));
@@ -1246,6 +1258,52 @@ function openModal(id) { document.getElementById(id).classList.remove('hidden');
 function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 function esc(s) { const d = document.createElement('div'); d.textContent = String(s || ''); return d.innerHTML; }
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/bach/sw.js').catch(() => {});
+let deferredPrompt = null;
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+  if (!isStandalone) document.getElementById('install-banner').classList.remove('hidden');
+});
+
+async function installPWA() {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    if (outcome === 'accepted') document.getElementById('install-banner').classList.add('hidden');
+    deferredPrompt = null;
+  } else {
+    alert('Чтобы установить Bach на экран:\n• На iPhone (Safari): нажмите «Поделиться» → «На экран „Домой“».\n• На Android (Chrome): нажмите три точки ⋮ справа вверху → «Установить приложение».');
+  }
+}
+
+async function requestSysNotifications() {
+  if (!('Notification' in window)) return alert('Ваш браузер не поддерживает системные уведомления.');
+  const perm = await Notification.requestPermission();
+  if (perm === 'granted') {
+    showSysNotification('Bach Messenger 🦋', 'Системные уведомления успешно включены!');
+  } else {
+    alert('Уведомления заблокированы. Разрешите их в настройках сайта в браузере.');
+  }
+}
+
+function showSysNotification(title, body) {
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  if (document.visibilityState === 'visible' && currentChat) return;
+  if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+    navigator.serviceWorker.ready.then((reg) => {
+      reg.showNotification(title, {
+        body,
+        icon: '/bach/icon-192.png',
+        badge: '/bach/icon-192.png',
+        vibrate: [200, 100, 200]
+      });
+    });
+  } else {
+    new Notification(title, { body, icon: '/bach/icon-192.png' });
+  }
+}
 
 (async function init() {
   const loggedFromEmail = await handleAuthCallback();
