@@ -438,7 +438,7 @@ document.getElementById('auth-send-link').addEventListener('click', async () => 
   const btn = document.getElementById('auth-send-link');
   btn.disabled = true; btn.textContent = 'Отправляем письмо...';
   try {
-    await sbAuthFetch('otp', { email, create_user: true, options: { emailRedirectTo: window.location.origin + '/bach/' } });
+    await sbAuthFetch('otp?redirect_to=' + encodeURIComponent(window.location.origin + '/bach/'), { email, create_user: true });
 
     document.getElementById('auth-step-1').classList.add('hidden');
     document.getElementById('auth-step-2').classList.remove('hidden');
