@@ -918,8 +918,11 @@ function toggleTheme(isLight) { document.body.classList.toggle('light', isLight)
 function logout() { localStorage.removeItem('bach_me'); localStorage.removeItem('bach_session'); location.reload(); }
 function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
 function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
-function esc(s) { return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-
+function esc(s) {
+  const d = document.createElement('div');
+  d.textContent = String(s || '');
+  return d.innerHTML;
+}
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/bach/sw.js').catch(() => {});
 
 (async function init() {
