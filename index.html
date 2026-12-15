@@ -682,7 +682,15 @@ function initRealtime() {
 
   realtimeChannel.on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'bach_messages' }, (payload) => {
     const m = payload.new;
-    if (!m || isCallSignalMsg(m)) return;
+        if (!m) return;
+    if (isCallSignalMsg(m)) {
+      if (!knownMsgIds.has(m.id) && me && m.sender_id !== me.id && m.chat_id && m.chat_id.includes(me.id) && (Date.now() - (m.created_at || 0)) < 35000) {
+        knownMsgIds.add(m.id);
+        try { handleIncomingSignalData(m.chat_id, JSON.parse(m.text)); } catch (e) {}
+      }
+      return;
+    }
+
     if (!knownMsgIds.has(m.id)) {
       knownMsgIds.add(m.id);
       messages.push(m);
@@ -892,22 +900,29 @@ async function handleSendOrVoice() {
 async function startVoiceRec() {
   if (!currentChat) return;
   initAudio();
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    return alert('Ваш браузер не поддерживает запись голоса.');
+  }
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     voiceCanceled = false;
     audioChunks = [];
-    mediaRecorder = new MediaRecorder(stream);
-    mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) audioChunks.push(e.data); };
+    const mimeType = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : (MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : '');
+    const ext = mimeType.includes('mp4') ? 'm4a' : 'webm';
+    mediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+    mediaRecorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) audioChunks.push(e.data); };
     mediaRecorder.onstop = async () => {
       stream.getTracks().forEach(t => t.stop());
       if (voiceCanceled || !audioChunks.length) return;
-      const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+      const blob = new Blob(audioChunks, { type: mimeType || 'audio/webm' });
       try {
-        const publicUrl = await uploadToStorage(blob, 'webm');
-        await pushMessage({ text: '', media: publicUrl, media_type: 'audio', file_name: 'voice.webm' });
-      } catch (err) { alert('Не удалось отправить голосовое: ' + err.message); }
+        const publicUrl = await uploadToStorage(blob, ext);
+        await pushMessage({ text: '', media: publicUrl, media_type: 'audio', file_name: 'voice.' + ext });
+      } catch (err) {
+        alert('Не удалось отправить голосовое: ' + err.message);
+      }
     };
-    mediaRecorder.start();
+    mediaRecorder.start(250);
     isRecording = true;
     document.getElementById('msg-input').classList.add('hidden');
     document.getElementById('rec-bar').classList.remove('hidden');
@@ -915,12 +930,17 @@ async function startVoiceRec() {
     btn.classList.add('recording'); btn.textContent = '➤';
     let sec = 0; document.getElementById('rec-timer').textContent = '00:00';
     recTimerInt = setInterval(() => {
-      sec++;
+        sec++;
+      document.getElementById('rec-timer').textContent = String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
+
       document.getElementById('rec-timer').textContent = String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
       if (sec >= 120) stopAndSendVoice();
     }, 1000);
-  } catch (err) { alert('Нет доступа к микрофону для записи голосового.'); }
+  } catch (err) {
+    alert('Нет доступа к микрофону: ' + err.message);
+  }
 }
+
 
 function stopAndSendVoice() {
   if (!isRecording) return;
@@ -1007,25 +1027,46 @@ const RTC_CONFIG = {
 
 async function sendCallSignal(chatId, signalObj) {
   initRealtime();
-  let tries = 0;
-  while ((!realtimeChannel || !realtimeReady) && tries < 15) {
-    await new Promise(r => setTimeout(r, 200));
-    tries++;
-  }
-  if (!realtimeChannel) return alert('Нет соединения с сервером звонков. Обновите страницу.');
   const peerId = activeCallPeerId || chatId.replace('dm_', '').replace(me.id, '').replace('__', '');
-  await realtimeChannel.send({
-    type: 'broadcast',
-    event: 'call_signal',
-    payload: { targetUserId: peerId, chatId, signal: signalObj }
-  });
+  if (realtimeChannel && realtimeReady) {
+    realtimeChannel.send({
+      type: 'broadcast',
+      event: 'call_signal',
+      payload: { targetUserId: peerId, chatId, signal: signalObj }
+    }).catch(() => {});
+  }
+  if (signalObj.type === 'offer' || signalObj.type === 'hangup') {
+    const sigMsg = {
+      id: 'sig_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      chat_id: chatId,
+      sender_id: me.id,
+      sender_name: me.name,
+      sender_avatar: me.avatar || '',
+      text: JSON.stringify(signalObj),
+      media: '',
+      media_type: 'call_signal',
+      file_name: '',
+      time: '',
+      edited: false,
+      reactions: {},
+      created_at: Date.now()
+    };
+    knownMsgIds.add(sigMsg.id);
+    sbFetch('bach_messages', { method: 'POST', body: JSON.stringify(sigMsg) }).catch(() => {});
+  }
 }
+
+let callWasConnected = false, callLogChatId = null, callLogIsVideo = false, isOutgoingCall = false;
 
 async function startCall(isVideo) {
   if (!currentChat || currentChat.type !== 'private') return;
   initAudio();
   facingMode = 'user';
   pendingIceCandidates = [];
+  callWasConnected = false;
+  isOutgoingCall = true;
+  callLogChatId = currentChat.id;
+  callLogIsVideo = isVideo;
   try {
     localStream = await navigator.mediaDevices.getUserMedia({
       audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
@@ -1051,6 +1092,7 @@ async function startCall(isVideo) {
 
 function createPeerConnection() {
   peerConnection = new RTCPeerConnection(RTC_CONFIG);
+
   peerConnection.onicecandidate = (e) => {
     if (e.candidate && activeCallChatId) sendCallSignal(activeCallChatId, { type: 'ice', callId: activeCallId, candidate: e.candidate });
   };
@@ -1144,6 +1186,8 @@ function setupCallUI(name, avatar, isImg, isVideo, isIncoming) {
 
 function startCallTimer() {
   if (callTimerInterval) return;
+callWasConnected = true;
+
   let sec = 0; document.getElementById('call-status').textContent = '00:00';
   callTimerInterval = setInterval(() => { sec++; document.getElementById('call-status').textContent = String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0'); }, 1000);
 }
@@ -1170,14 +1214,51 @@ async function flipCamera() {
 
 async function endCall(notifyPeer) {
   stopRingSound();
-  if (notifyPeer && activeCallChatId && activeCallId) sendCallSignal(activeCallChatId, { type: 'hangup', callId: activeCallId }).catch(() => {});
+  const savedChatId = callLogChatId || activeCallChatId;
+  const wasOut = isOutgoingCall;
+  const wasConn = callWasConnected;
+  const wasVid = callLogIsVideo || activeCallIsVideo;
+
+  if (notifyPeer && activeCallChatId && activeCallId) {
+    sendCallSignal(activeCallChatId, { type: 'hangup', callId: activeCallId }).catch(() => {});
+  }
+  if (wasOut && savedChatId && activeCallId) {
+    const now = new Date();
+    const time = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+    const logText = wasConn
+      ? (wasVid ? '📹 Видеозвонок завершён' : '📞 Аудиозвонок завершён')
+      : (wasVid ? '📵 Пропущенный видеозвонок' : '📵 Пропущенный аудиозвонок');
+    const logMsg = {
+      id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      chat_id: savedChatId,
+      sender_id: me.id,
+      sender_name: me.name,
+      sender_avatar: me.avatar || '',
+      text: logText,
+      media: '',
+      media_type: '',
+      file_name: '',
+      time,
+      edited: false,
+      reactions: {},
+      created_at: Date.now()
+    };
+    knownMsgIds.add(logMsg.id);
+    messages.push(logMsg);
+    if (currentChat && currentChat.id === savedChatId) renderMessages();
+    renderChatList();
+    sbFetch('bach_messages', { method: 'POST', body: JSON.stringify(logMsg) }).catch(() => {});
+  }
+
   clearInterval(callTimerInterval); callTimerInterval = null;
   if (peerConnection) { peerConnection.close(); peerConnection = null; }
   if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
   document.getElementById('remote-video').srcObject = null; document.getElementById('local-video').srcObject = null;
   document.getElementById('call-overlay').classList.add('hidden');
   activeCallId = null; activeCallChatId = null; activeCallPeerId = null; incomingOfferPayload = null; pendingIceCandidates = [];
+  callWasConnected = false; isOutgoingCall = false; callLogChatId = null;
 }
+
 function openMsgActions(msgId) {
   selectedMsg = messages.find(m => m.id === msgId);
   if (!selectedMsg) return;
