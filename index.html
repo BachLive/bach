@@ -368,24 +368,50 @@ function playMsgSound() {
   playTone(880.00, 0.22, 'sine', 0.12, 0.15);
 }
 
+let ringAudioEl = null;
+
+function createRingWavUrl(isIncoming) {
+  const sampleRate = 8000, duration = isIncoming ? 1.2 : 1.0;
+  const numSamples = sampleRate * duration;
+  const buffer = new ArrayBuffer(44 + numSamples);
+  const view = new DataView(buffer);
+  const writeStr = (o, s) => { for (let i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i)); };
+  writeStr(0, 'RIFF'); view.setUint32(4, 36 + numSamples, true); writeStr(8, 'WAVE');
+  writeStr(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true); view.setUint32(24, sampleRate, true); view.setUint32(28, sampleRate, true);
+  view.setUint16(32, 1, true); view.setUint16(34, 8, true); writeStr(36, 'data');
+  view.setUint32(40, numSamples, true);
+  for (let i = 0; i < numSamples; i++) {
+    const t = i / sampleRate;
+    let freq = 425;
+    if (isIncoming) freq = t < 0.2 ? 523 : (t < 0.4 ? 659 : (t < 0.6 ? 784 : 1046));
+    const active = isIncoming ? (t < 0.85) : (t < 0.7);
+    const val = active ? Math.sin(2 * Math.PI * freq * t) * 90 + 128 : 128;
+    view.setUint8(44 + i, val);
+  }
+  return URL.createObjectURL(new Blob([buffer], { type: 'audio/wav' }));
+}
+
 function startRingSound(mode) {
   stopRingSound();
-  const playPattern = () => {
-    if (mode === 'outgoing') {
-      playTone(425, 0.9, 'sine', 0, 0.12);
-    } else if (mode === 'incoming') {
-      playTone(523.25, 0.18, 'triangle', 0, 0.18);
-      playTone(659.25, 0.18, 'triangle', 0.18, 0.18);
-      playTone(783.99, 0.18, 'triangle', 0.36, 0.18);
-      playTone(1046.50, 0.35, 'triangle', 0.54, 0.2);
-    }
-  };
-  playPattern();
-  ringInterval = setInterval(playPattern, mode === 'outgoing' ? 3200 : 2200);
+  try {
+    ringAudioEl = new Audio(createRingWavUrl(mode === 'incoming'));
+    ringAudioEl.loop = true;
+    ringAudioEl.play().catch(() => {});
+  } catch (e) {}
+  if (navigator.vibrate && mode === 'incoming') {
+    navigator.vibrate([400, 200, 400, 200, 400]);
+  }
 }
 
 function stopRingSound() {
+  if (ringAudioEl) {
+    ringAudioEl.pause();
+    ringAudioEl.src = '';
+    ringAudioEl = null;
+  }
   if (ringInterval) { clearInterval(ringInterval); ringInterval = null; }
+  if (navigator.vibrate) navigator.vibrate(0);
 }
 
 // ================= ЗАЩИТА ОТ 401 И ЗАПРОСЫ К БАЗЕ =================
