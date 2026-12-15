@@ -737,12 +737,18 @@ async function loadAllData() {
       cData.forEach(c => map.set(c.id, c));
       channels = Array.from(map.values());
     }
-    if (Array.isArray(mData)) {
+        if (Array.isArray(mData)) {
+      const freshSignals = mData.filter(m => isCallSignalMsg(m) && !knownMsgIds.has(m.id) && me && m.sender_id !== me.id && m.chat_id && m.chat_id.includes(me.id) && (Date.now() - (m.created_at || 0)) < 30000);
+      freshSignals.forEach(s => {
+        knownMsgIds.add(s.id);
+        try { handleIncomingSignalData(s.chat_id, JSON.parse(s.text)); } catch (e) {}
+      });
       const normalMsgs = mData.filter(m => !isCallSignalMsg(m));
       normalMsgs.forEach(m => knownMsgIds.add(m.id));
       isFirstLoad = false;
       messages = normalMsgs;
     }
+
     if (Array.isArray(sData)) {
       const dayAgo = Date.now() - 86400000;
       statuses = sData.filter(s => (s.created_at || 0) > dayAgo);
@@ -933,7 +939,6 @@ async function startVoiceRec() {
         sec++;
       document.getElementById('rec-timer').textContent = String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
 
-      document.getElementById('rec-timer').textContent = String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
       if (sec >= 120) stopAndSendVoice();
     }, 1000);
   } catch (err) {
@@ -1035,7 +1040,8 @@ async function sendCallSignal(chatId, signalObj) {
       payload: { targetUserId: peerId, chatId, signal: signalObj }
     }).catch(() => {});
   }
-  if (signalObj.type === 'offer' || signalObj.type === 'hangup') {
+  if (['offer', 'answer', 'ice', 'hangup'].includes(signalObj.type)) {
+
     const sigMsg = {
       id: 'sig_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
       chat_id: chatId,
@@ -1466,7 +1472,11 @@ function showSysNotification(title, body) {
     await syncUserToCloud();
     initRealtime();
     await loadAllData();
-    setInterval(loadAllData, 15000);
+    setInterval(() => {
+      if (!realtimeReady) { sbClient = null; initRealtime(); }
+      loadAllData();
+    }, 3000);
+
   }
 })();
 </script>
