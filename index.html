@@ -541,12 +541,16 @@ function fileToBase64(file, maxW = 240) {
 async function uploadToStorage(blobOrFile, ext = 'bin') {
   const fileName = `${me.id}/${Date.now()}_${Math.random().toString(36).slice(2, 7)}.${ext}`;
   const token = getAuthToken();
+  const cleanMime = (blobOrFile.type || 'application/octet-stream').split(';')[0].trim();
   const res = await fetch(`${SB_URL}/storage/v1/object/bach_media/${fileName}`, {
     method: 'POST',
-    headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + token, 'Content-Type': blobOrFile.type || 'application/octet-stream' },
+    headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + token, 'Content-Type': cleanMime },
     body: blobOrFile
   });
-  if (!res.ok) throw new Error('Ошибка загрузки файла в облако');
+  if (!res.ok) {
+    const errTxt = await res.text();
+    throw new Error('Ошибка облака (' + res.status + '): ' + errTxt);
+  }
   return `${SB_URL}/storage/v1/object/public/bach_media/${fileName}`;
 }
 
@@ -660,16 +664,20 @@ async function syncUserToCloud() {
     });
   } catch (err) {}
 }
-let sbClient = null, realtimeChannel = null;
+let sbClient = null, realtimeChannel = null, realtimeReady = false;
 
 function initRealtime() {
-  if (!window.supabase || sbClient) return;
+  if (sbClient) return;
+  if (!window.supabase) {
+    setTimeout(initRealtime, 300);
+    return;
+  }
   sbClient = window.supabase.createClient(SB_URL, SB_KEY, {
     global: { headers: { Authorization: 'Bearer ' + getAuthToken() } }
   });
 
   realtimeChannel = sbClient.channel('bach_live_room', {
-    config: { broadcast: { self: false } }
+    config: { broadcast: { self: false, ack: true } }
   });
 
   realtimeChannel.on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'bach_messages' }, (payload) => {
@@ -680,7 +688,7 @@ function initRealtime() {
       messages.push(m);
       if (me && m.sender_id !== me.id && (m.chat_id.startsWith('ch_') || m.chat_id.includes(me.id))) {
         playMsgSound();
-showSysNotification(m.sender_name || 'Новое сообщение в Bach', m.media_type === 'sticker' ? '🦋 Стикер' : (m.text || '📎 Вложение'));
+        showSysNotification(m.sender_name || 'Новое сообщение в Bach', m.media_type === 'sticker' ? '🦋 Стикер' : (m.text || '📎 Вложение'));
       }
       renderChatList();
       if (currentChat && currentChat.id === m.chat_id) renderMessages();
@@ -688,13 +696,16 @@ showSysNotification(m.sender_name || 'Новое сообщение в Bach', m.
   });
 
   realtimeChannel.on('broadcast', { event: 'call_signal' }, ({ payload }) => {
-    if (payload && payload.targetUserId === me.id) {
+    if (payload && me && payload.targetUserId === me.id) {
       handleIncomingSignalData(payload.chatId, payload.signal);
     }
   });
 
-  realtimeChannel.subscribe();
+  realtimeChannel.subscribe((status) => {
+    realtimeReady = (status === 'SUBSCRIBED');
+  });
 }
+
 
 function isCallSignalMsg(m) {
   return m.media_type === 'call_signal' || (m.text && (m.text.includes('"callId":') || m.text.startsWith('{"type":"')));
@@ -995,7 +1006,13 @@ const RTC_CONFIG = {
 };
 
 async function sendCallSignal(chatId, signalObj) {
-  if (!realtimeChannel) return;
+  initRealtime();
+  let tries = 0;
+  while ((!realtimeChannel || !realtimeReady) && tries < 15) {
+    await new Promise(r => setTimeout(r, 200));
+    tries++;
+  }
+  if (!realtimeChannel) return alert('Нет соединения с сервером звонков. Обновите страницу.');
   const peerId = activeCallPeerId || chatId.replace('dm_', '').replace(me.id, '').replace('__', '');
   await realtimeChannel.send({
     type: 'broadcast',
