@@ -803,12 +803,14 @@ function isCallSignalMsg(m) {
 
 async function loadAllData() {
   try {
-    const [uData, cData, mData, sData] = await Promise.all([
-      sbFetch('bach_users?select=*&order=updated_at.desc'),
-      sbFetch('bach_channels?select=*&order=created_at.asc'),
-      sbFetch('bach_messages?select=*&order=created_at.asc&limit=350'),
-      sbFetch('bach_statuses?select=*&order=created_at.desc&limit=50')
+        const [uData, cData, mData, sData] = await Promise.all([
+      sbFetch('bach_users?select=id,name,phone,phone10,bio,avatar,allow_phone,updated_at&order=updated_at.desc&limit=100'),
+      sbFetch('bach_channels?select=*&order=created_at.asc&limit=50'),
+      sbFetch('bach_messages?select=*&order=created_at.desc&limit=120'),
+      sbFetch('bach_statuses?select=*&order=created_at.desc&limit=30')
     ]);
+    if (Array.isArray(mData)) mData.reverse();
+
     if (Array.isArray(uData)) users = uData;
     if (Array.isArray(cData)) {
       const defaults = [
@@ -836,11 +838,19 @@ async function loadAllData() {
       statuses = sData.filter(s => (s.created_at || 0) > dayAgo);
     }
   } catch (e) {}
+   try {
+    localStorage.setItem('bach_cache_v1', JSON.stringify({
+      users: users.slice(0, 60),
+      channels: channels.slice(0, 40),
+      messages: messages.slice(-80)
+    }));
+  } catch (e) {}
   renderStories();
   renderChatList();
   if (currentChat) renderMessages();
   if (!document.getElementById('newchat-modal').classList.contains('hidden')) renderDirectory();
 }
+
 
 function getPrivateChatId(id1, id2) { return 'dm_' + [id1, id2].sort().join('__'); }
 
@@ -1677,14 +1687,19 @@ function showSysNotification(title, body) {
   if (!me || (!sess && !loggedFromEmail)) {
     document.getElementById('auth-screen').classList.remove('hidden');
     } else {
-     await syncUserToCloud();
+         try {
+      const cached = JSON.parse(localStorage.getItem('bach_cache_v1') || 'null');
+      if (cached) { users = cached.users || []; channels = cached.channels || channels; messages = cached.messages || []; renderChatList(); }
+    } catch (e) {}
+    syncUserToCloud();
     initRealtime();
     bindOneSignalUser();
-    await loadAllData();
+    loadAllData();
     setInterval(() => {
       if (!realtimeReady) { sbClient = null; initRealtime(); }
       loadAllData();
-    }, 3000);
+    }, 8000);
+
 
   }
 })();
