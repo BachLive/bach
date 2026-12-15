@@ -991,14 +991,24 @@ async function startVoiceRec() {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     voiceCanceled = false;
     audioChunks = [];
-    const mimeType = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : (MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : '');
+    const mimeType = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
+      ? 'audio/webm;codecs=opus'
+      : (MediaRecorder.isTypeSupported('audio/webm')
+        ? 'audio/webm'
+        : (MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : ''));
     const ext = mimeType.includes('mp4') ? 'm4a' : 'webm';
     mediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
-    mediaRecorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) audioChunks.push(e.data); };
+    mediaRecorder.ondataavailable = (e) => {
+      if (e.data && e.data.size > 0) audioChunks.push(e.data);
+    };
     mediaRecorder.onstop = async () => {
       stream.getTracks().forEach(t => t.stop());
-      if (voiceCanceled || !audioChunks.length) return;
-      const blob = new Blob(audioChunks, { type: mimeType || 'audio/webm' });
+      if (voiceCanceled) return;
+      await new Promise(r => setTimeout(r, 150));
+      if (!audioChunks.length) return alert('Запись получилась пустой. Удерживайте или говорите чуть дольше.');
+      const finalMime = (mediaRecorder.mimeType || mimeType || 'audio/webm').split(';')[0];
+      const blob = new Blob(audioChunks, { type: finalMime });
+      if (blob.size < 600) return alert('Слишком короткая запись.');
       try {
         const publicUrl = await uploadToStorage(blob, ext);
         await pushMessage({ text: '', media: publicUrl, media_type: 'audio', file_name: 'voice.' + ext });
@@ -1006,7 +1016,7 @@ async function startVoiceRec() {
         alert('Не удалось отправить голосовое: ' + err.message);
       }
     };
-    mediaRecorder.start(250);
+    mediaRecorder.start();
     isRecording = true;
     document.getElementById('msg-input').classList.add('hidden');
     document.getElementById('rec-bar').classList.remove('hidden');
@@ -1014,16 +1024,14 @@ async function startVoiceRec() {
     btn.classList.add('recording'); btn.textContent = '➤';
     let sec = 0; document.getElementById('rec-timer').textContent = '00:00';
     recTimerInt = setInterval(() => {
-        sec++;
+      sec++;
       document.getElementById('rec-timer').textContent = String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
-
       if (sec >= 120) stopAndSendVoice();
     }, 1000);
   } catch (err) {
     alert('Нет доступа к микрофону: ' + err.message);
   }
 }
-
 
 function stopAndSendVoice() {
   if (!isRecording) return;
@@ -1032,7 +1040,10 @@ function stopAndSendVoice() {
   document.getElementById('msg-input').classList.remove('hidden');
   const btn = document.getElementById('main-action-btn');
   btn.classList.remove('recording'); updateActionBtn();
-  if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+  if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+    try { mediaRecorder.requestData(); } catch (e) {}
+    mediaRecorder.stop();
+  }
 }
 
 function cancelVoiceRec() { if (!isRecording) return; voiceCanceled = true; stopAndSendVoice(); }
