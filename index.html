@@ -103,6 +103,10 @@
   .emoji-grid { flex: 1; overflow-y: auto; padding: 10px 14px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; place-items: center; }
   .emoji-cell { font-size: 26px; padding: 4px; border-radius: 10px; transition: transform 0.1s; }
   .emoji-cell:active { transform: scale(1.25); background: var(--panel2); }
+  .custom-sticker-msg { width: 132px; height: 132px; object-fit: contain; border-radius: 18px; border: 3px solid #fff; box-shadow: 0 6px 16px rgba(0,0,0,0.45); display: block; background: rgba(255,255,255,0.06); }
+  .custom-sticker-cell { width: 64px; height: 64px; border-radius: 14px; overflow: hidden; border: 2px solid #fff; box-shadow: 0 3px 8px rgba(0,0,0,0.3); }
+  .custom-sticker-cell img { width: 100%; height: 100%; object-fit: cover; }
+
 
   .msg-sender { font-size: 11px; font-weight: 700; color: #f472b6; margin-bottom: 3px; }
   .msg.me .msg-sender { display: none; }
@@ -198,8 +202,10 @@
 <div class="tabs">
   <button class="tab active" onclick="setTab('all', this)">Все</button>
   <button class="tab" onclick="setTab('private', this)">Личные</button>
+  <button class="tab" onclick="setTab('groups', this)">Группы</button>
   <button class="tab" onclick="setTab('channels', this)">Каналы</button>
 </div>
+
 <div id="chat-list"></div>
 
 <div id="chat-view" class="hidden">
@@ -220,12 +226,17 @@
   <div id="pinned-bar" class="pinned-bar hidden"><span id="pinned-text">📌 Закреплённое сообщение</span><button onclick="unpinMsg()" style="font-size:12px;color:#ec4899;">✕</button></div>
   <div id="messages"></div>
   <div id="sticker-drawer" class="sticker-drawer hidden">
-        <div class="sticker-tabs">
+       <div class="sticker-tabs">
       <button class="sticker-tab active" onclick="selectStickerPack('emoji', this)">😀 Эмодзи</button>
+      <button class="sticker-tab" onclick="selectStickerPack('my', this)">🌟 Мои</button>
       <button class="sticker-tab" onclick="selectStickerPack('bach', this)">🦋 Bach</button>
       <button class="sticker-tab" onclick="selectStickerPack('love', this)">💖 Любовь</button>
+      <button class="sticker-tab" onclick="selectStickerPack('fun', this)">🎉 Праздник</button>
+      <button class="sticker-tab" onclick="selectStickerPack('pets', this)">🐾 Зверята</button>
       <button class="sticker-tab" onclick="selectStickerPack('magic', this)">✨ Магия</button>
     </div>
+    <input type="file" id="custom-sticker-input" accept="image/*" class="hidden" onchange="createStickerFromPhoto(event)">
+
 
     <div class="sticker-grid" id="sticker-grid"></div>
   </div>
@@ -274,12 +285,20 @@
 
 <div id="channel-modal" class="modal-bg hidden" onclick="if(event.target===this)closeModal('channel-modal')">
   <div class="modal">
-    <div class="modal-head"><h3>Создать канал</h3><button onclick="closeModal('channel-modal')">✕</button></div>
-    <div class="field"><label>Название канала *</label><input type="text" id="ch-title" placeholder="История жизни"></div>
-    <div class="field"><label>Описание</label><input type="text" id="ch-bio" placeholder="О чём этот канал"></div>
-    <button class="btn-primary" onclick="createChannel()">Создать канал</button>
+    <div class="modal-head"><h3>Создать группу или канал</h3><button onclick="closeModal('channel-modal')">✕</button></div>
+    <div class="field">
+      <label>Тип сообщества *</label>
+      <div style="display:flex;gap:8px;">
+        <button type="button" id="type-group-btn" class="btn-primary" style="flex:1;padding:9px;" onclick="selectCommunityType('group')">👥 Группа (пишут все)</button>
+        <button type="button" id="type-channel-btn" class="btn-secondary" style="flex:1;padding:9px;" onclick="selectCommunityType('channel')">📢 Канал (пишу только я)</button>
+      </div>
+    </div>
+    <div class="field"><label>Название *</label><input type="text" id="ch-title" placeholder="Например: Друзья или Мой блог"></div>
+    <div class="field"><label>Описание</label><input type="text" id="ch-bio" placeholder="О чём эта группа или канал"></div>
+    <button class="btn-primary" onclick="createChannel()">Создать</button>
   </div>
 </div>
+
 
 <div id="story-modal" class="modal-bg hidden" onclick="if(event.target===this)closeModal('story-modal')">
   <div class="modal">
@@ -519,13 +538,33 @@ const SVG_STICKERS = {
     { id: 'l1', svg: '<svg viewBox="0 0 100 100"><g class="anim-pulse"><path d="M50 86 C15 62, 10 34, 30 22 C42 15, 50 28, 50 34 C50 28, 58 15, 70 22 C90 34, 85 62, 50 86 Z" fill="#ec4899"/><path d="M50 74 C28 58, 25 40, 37 33 C44 29, 50 37, 50 41 C50 37, 56 29, 63 33 C75 40, 72 58, 50 74 Z" fill="#fbcfe8"/></g></svg>' },
     { id: 'l2', svg: '<svg viewBox="0 0 100 100"><g class="anim-wiggle"><circle cx="50" cy="50" r="38" fill="#fb7185"/><path d="M30 42 C30 35, 38 35, 38 42 C38 35, 46 35, 46 42 C46 48, 38 54, 38 54 C38 54, 30 48, 30 42 Z" fill="#fff"/><path d="M54 42 C54 35, 62 35, 62 42 C62 35, 70 35, 70 42 C70 48, 62 54, 62 54 C62 54, 54 48, 54 42 Z" fill="#fff"/><path d="M36 64 Q50 76 64 64" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></g></svg>' },
     { id: 'l3', svg: '<svg viewBox="0 0 100 100"><g class="anim-float"><rect x="16" y="28" width="68" height="46" rx="8" fill="#f472b6"/><polyline points="16,30 50,55 84,30" fill="none" stroke="#fff" stroke-width="4"/><path d="M50 64 C42 58, 40 50, 45 47 C48 45, 50 48, 50 50 C50 48, 52 45, 55 47 C60 50, 58 58, 50 64 Z" fill="#be185d"/></g></svg>' },
-    { id: 'l4', svg: '<svg viewBox="0 0 100 100"><g class="anim-wiggle"><circle cx="50" cy="40" r="22" fill="#e11d48"/><path d="M50 62 L50 88 M50 74 L36 66 M50 78 L64 70" stroke="#22c55e" stroke-width="5" stroke-linecap="round"/></g></svg>' }
+    { id: 'l4', svg: '<svg viewBox="0 0 100 100"><g class="anim-wiggle"><circle cx="50" cy="40" r="22" fill="#e11d48"/><path d="M50 62 L50 88 M50 74 L36 66 M50 78 L64 70" stroke="#22c55e" stroke-width="5" stroke-linecap="round"/></g></svg>' },
+    { id: 'l5', svg: '<svg viewBox="0 0 100 100"><g class="anim-pulse"><circle cx="38" cy="54" r="22" fill="#f43f5e"/><circle cx="62" cy="54" r="22" fill="#ec4899" opacity="0.85"/><text x="50" y="60" font-size="22" font-weight="bold" fill="#fff" text-anchor="middle">LOVE</text></g></svg>' },
+    { id: 'l6', svg: '<svg viewBox="0 0 100 100"><g class="anim-float"><path d="M25 60 Q50 20 75 60 Q50 85 25 60 Z" fill="#fb7185"/><circle cx="42" cy="50" r="4" fill="#fff"/><circle cx="58" cy="50" r="4" fill="#fff"/></g></svg>' }
+  ],
+  fun: [
+    { id: 'f1', svg: '<svg viewBox="0 0 100 100"><g class="anim-wiggle"><polygon points="22,82 44,24 78,58" fill="#f59e0b"/><circle cx="68" cy="24" r="6" fill="#ec4899"/><circle cx="82" cy="38" r="5" fill="#38bdf8"/><circle cx="52" cy="16" r="5" fill="#4ade80"/></g></svg>' },
+    { id: 'f2', svg: '<svg viewBox="0 0 100 100"><g class="anim-float"><rect x="24" y="42" width="52" height="40" rx="6" fill="#ec4899"/><rect x="20" y="32" width="60" height="12" rx="4" fill="#f472b6"/><rect x="46" y="32" width="8" height="50" fill="#fde047"/></g></svg>' },
+    { id: 'f3', svg: '<svg viewBox="0 0 100 100"><g class="anim-pulse"><circle cx="50" cy="50" r="38" fill="#fbbf24"/><rect x="26" y="38" width="20" height="12" rx="3" fill="#1e1b4b"/><rect x="54" y="38" width="20" height="12" rx="3" fill="#1e1b4b"/><line x1="46" y1="42" x2="54" y2="42" stroke="#1e1b4b" stroke-width="4"/><path d="M36 64 Q50 74 64 64" stroke="#1e1b4b" stroke-width="5" fill="none" stroke-linecap="round"/></g></svg>' },
+    { id: 'f4', svg: '<svg viewBox="0 0 100 100"><g class="anim-wiggle"><path d="M30 78 L36 36 L64 36 L70 78 Z" fill="#fef08a"/><path d="M35 46 L65 46" stroke="#f59e0b" stroke-width="6"/><circle cx="50" cy="26" r="8" fill="#fff"/></g></svg>' },
+    { id: 'f5', svg: '<svg viewBox="0 0 100 100"><g class="anim-float"><circle cx="50" cy="42" r="24" fill="#ef4444"/><path d="M50 66 Q46 78 52 88" stroke="#fff" stroke-width="3" fill="none"/></g></svg>' },
+    { id: 'f6', svg: '<svg viewBox="0 0 100 100"><g class="anim-pulse"><rect x="18" y="32" width="64" height="40" rx="14" fill="#22c55e"/><text x="50" y="59" font-size="22" font-weight="bold" fill="#fff" text-anchor="middle">OK!</text></g></svg>' }
+  ],
+  pets: [
+    { id: 'p1', svg: '<svg viewBox="0 0 100 100"><g class="anim-wiggle"><circle cx="50" cy="56" r="30" fill="#fb923c"/><polygon points="24,44 22,18 42,32" fill="#fb923c"/><polygon points="76,44 78,18 58,32" fill="#fb923c"/><circle cx="40" cy="52" r="4" fill="#1e1b4b"/><circle cx="60" cy="52" r="4" fill="#1e1b4b"/><polygon points="46,60 54,60 50,65" fill="#ec4899"/></g></svg>' },
+    { id: 'p2', svg: '<svg viewBox="0 0 100 100"><g class="anim-float"><circle cx="50" cy="58" r="28" fill="#f8fafc"/><ellipse cx="38" cy="26" rx="7" ry="18" fill="#f8fafc"/><ellipse cx="62" cy="26" rx="7" ry="18" fill="#f8fafc"/><ellipse cx="38" cy="26" rx="3" ry="12" fill="#f472b6"/><ellipse cx="62" cy="26" rx="3" ry="12" fill="#f472b6"/><circle cx="41" cy="54" r="4" fill="#1e1b4b"/><circle cx="59" cy="54" r="4" fill="#1e1b4b"/></g></svg>' },
+    { id: 'p3', svg: '<svg viewBox="0 0 100 100"><g class="anim-wiggle"><circle cx="30" cy="34" r="12" fill="#92400e"/><circle cx="70" cy="34" r="12" fill="#92400e"/><circle cx="50" cy="56" r="30" fill="#b45309"/><circle cx="50" cy="63" r="12" fill="#fde68a"/><circle cx="40" cy="50" r="4" fill="#1e1b4b"/><circle cx="60" cy="50" r="4" fill="#1e1b4b"/><circle cx="50" cy="59" r="4" fill="#1e1b4b"/></g></svg>' },
+    { id: 'p4', svg: '<svg viewBox="0 0 100 100"><g class="anim-pulse"><circle cx="32" cy="34" r="11" fill="#1e1b4b"/><circle cx="68" cy="34" r="11" fill="#1e1b4b"/><circle cx="50" cy="56" r="30" fill="#fff"/><ellipse cx="39" cy="52" rx="7" ry="9" fill="#1e1b4b"/><ellipse cx="61" cy="52" rx="7" ry="9" fill="#1e1b4b"/><circle cx="39" cy="50" r="3" fill="#fff"/><circle cx="61" cy="50" r="3" fill="#fff"/></g></svg>' },
+    { id: 'p5', svg: '<svg viewBox="0 0 100 100"><g class="anim-float"><polygon points="50,82 22,42 36,20 50,36 64,20 78,42" fill="#f97316"/><polygon points="50,82 32,54 68,54" fill="#fff"/><circle cx="40" cy="48" r="4" fill="#1e1b4b"/><circle cx="60" cy="48" r="4" fill="#1e1b4b"/></g></svg>' },
+    { id: 'p6', svg: '<svg viewBox="0 0 100 100"><g class="anim-wiggle"><ellipse cx="50" cy="58" rx="32" ry="26" fill="#4ade80"/><circle cx="36" cy="34" r="11" fill="#4ade80"/><circle cx="64" cy="34" r="11" fill="#4ade80"/><circle cx="36" cy="34" r="5" fill="#1e1b4b"/><circle cx="64" cy="34" r="5" fill="#1e1b4b"/><path d="M36 62 Q50 72 64 62" stroke="#1e1b4b" stroke-width="4" fill="none"/></g></svg>' }
   ],
   magic: [
     { id: 'm1', svg: '<svg viewBox="0 0 100 100"><g class="anim-pulse"><path d="M50 10 L58 42 L90 50 L58 58 L50 90 L42 58 L10 50 L42 42 Z" fill="#e879f9"/><circle cx="76" cy="24" r="6" fill="#fde047"/><circle cx="24" cy="76" r="5" fill="#38bdf8"/></g></svg>' },
     { id: 'm2', svg: '<svg viewBox="0 0 100 100"><g class="anim-float"><path d="M50 18 C68 32, 72 56, 66 72 L34 72 C28 56, 32 32, 50 18 Z" fill="#f43f5e"/><circle cx="50" cy="46" r="9" fill="#e0f2fe"/><polygon points="34,62 20,76 34,74" fill="#8b5cf6"/><polygon points="66,62 80,76 66,74" fill="#8b5cf6"/></g></svg>' },
     { id: 'm3', svg: '<svg viewBox="0 0 100 100"><g class="anim-pulse"><circle cx="50" cy="50" r="36" fill="#8b5cf6"/><path d="M32 52 L45 65 L70 36" stroke="#4ade80" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g></svg>' },
-    { id: 'm4', svg: '<svg viewBox="0 0 100 100"><g class="anim-wiggle"><path d="M50 16 C65 34, 76 48, 72 68 C69 80, 58 86, 50 86 C42 86, 31 80, 28 68 C24 48, 35 34, 50 16 Z" fill="#f97316"/><path d="M50 42 C58 52, 62 62, 58 74 C55 80, 45 80, 42 74 C38 62, 42 52, 50 42 Z" fill="#fde047"/></g></svg>' }
+    { id: 'm4', svg: '<svg viewBox="0 0 100 100"><g class="anim-wiggle"><path d="M50 16 C65 34, 76 48, 72 68 C69 80, 58 86, 50 86 C42 86, 31 80, 28 68 C24 48, 35 34, 50 16 Z" fill="#f97316"/><path d="M50 42 C58 52, 62 62, 58 74 C55 80, 45 80, 42 74 C38 62, 42 52, 50 42 Z" fill="#fde047"/></g></svg>' },
+    { id: 'm5', svg: '<svg viewBox="0 0 100 100"><g class="anim-spin"><circle cx="50" cy="50" r="32" fill="none" stroke="#c084fc" stroke-width="8" stroke-dasharray="16 8"/><circle cx="50" cy="50" r="14" fill="#f472b6"/></g></svg>' },
+    { id: 'm6', svg: '<svg viewBox="0 0 100 100"><g class="anim-float"><polygon points="50,14 84,50 50,86 16,50" fill="#a855f7"/><polygon points="50,28 70,50 50,72 30,50" fill="#f0abfc"/></g></svg>' }
   ]
 };
 
@@ -536,6 +575,8 @@ function getStickerSvg(id) {
   }
   return SVG_STICKERS.bach[0].svg;
 }
+
+if (localStorage.getItem('bach_theme') === 'light') document.body.classList.add('light');
 
 if (localStorage.getItem('bach_theme') === 'light') document.body.classList.add('light');
 
@@ -833,9 +874,20 @@ function renderChatList() {
   if (activeTab === 'all' || activeTab === 'private') {
     items.push({ id: 'saved_' + (me ? me.id : 'me'), type: 'saved', title: 'Избранное', sub: 'Личные заметки и медиа', avatar: '⭐' });
   }
-  if (activeTab === 'all' || activeTab === 'channels') {
-    channels.forEach(ch => items.push({ id: ch.id, type: 'channel', title: ch.title, sub: ch.bio || 'Публичный канал', avatar: '📢' }));
-  }
+  channels.forEach(ch => {
+    const isGroup = ch.id.startsWith('grp_');
+    if (activeTab === 'all' || (isGroup && activeTab === 'groups') || (!isGroup && activeTab === 'channels')) {
+      items.push({
+        id: ch.id,
+        ownerId: ch.owner_id,
+        type: isGroup ? 'group' : 'channel',
+        title: ch.title,
+        sub: ch.bio || (isGroup ? 'Группа • пишут все' : 'Канал • пишет автор'),
+        avatar: isGroup ? '👥' : '📢'
+      });
+    }
+  });
+
   if (activeTab === 'all' || activeTab === 'private') {
     users.forEach(u => {
       if (!me || u.id === me.id) return;
@@ -871,6 +923,9 @@ function openChat(chatObj) {
   document.getElementById('cv-avatar').innerHTML = chatObj.isImg ? `<img src="${chatObj.avatar}">` : esc(chatObj.avatar);
   document.getElementById('cv-call-actions').classList.toggle('hidden', chatObj.type !== 'private');
   document.getElementById('chat-view').classList.remove('hidden');
+  const isReadOnlyChannel = (chatObj.type === 'channel' && chatObj.ownerId && chatObj.ownerId !== 'system' && me && chatObj.ownerId !== me.id);
+  document.querySelector('.composer').classList.toggle('hidden', isReadOnlyChannel);
+
   updateActionBtn();
   updatePinnedBar();
   renderMessages();
@@ -905,7 +960,9 @@ function renderMessages() {
     }
     const reacts = m.reactions && typeof m.reactions === 'object' ? Object.entries(m.reactions).filter(([,c]) => c > 0) : [];
     const reactHtml = reacts.length ? `<div class="reactions-row">${reacts.map(([e,c]) => `<span class="reaction-pill">${e} ${c}</span>`).join('')}</div>` : '';
-    return `<div class="msg ${isMe ? 'me' : ''} ${isSticker ? 'sticker-msg' : ''}" onclick='openMsgActions(${JSON.stringify(m.id)})'><div class="msg-sender">${esc(m.sender_name || 'Участник')}</div>${isSticker ? `<div class="sticker-svg-msg">${getStickerSvg(m.text)}</div>` : (m.text ? `<div>${esc(m.text)}</div>` : '')}${mediaHtml}${reactHtml}<div class="msg-meta">${m.edited ? '<span>изм.</span>' : ''}<span>${esc(m.time || '')}</span></div></div>`;
+      const stickerHtml = m.media ? `<img class="custom-sticker-msg" src="${m.media}">` : `<div class="sticker-svg-msg">${getStickerSvg(m.text)}</div>`;
+    return `<div class="msg ${isMe ? 'me' : ''} ${isSticker ? 'sticker-msg' : ''}" onclick='openMsgActions(${JSON.stringify(m.id)})'><div class="msg-sender">${esc(m.sender_name || 'Участник')}</div>${isSticker ? stickerHtml : (m.text ? `<div>${esc(m.text)}</div>` : '')}${mediaHtml}${reactHtml}<div class="msg-meta">${m.edited ? '<span>изм.</span>' : ''}<span>${esc(m.time || '')}</span></div></div>`;
+
   }).join('');
   box.scrollTop = box.scrollHeight;
 }
@@ -1033,6 +1090,29 @@ function insertEmoji(em) {
   updateActionBtn();
   inp.focus();
 }
+let myCustomStickers = JSON.parse(localStorage.getItem('bach_my_stickers') || '[]');
+
+async function createStickerFromPhoto(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    const blob = await compressImageToBlob(file, 360);
+    const url = await uploadToStorage(blob, 'jpg');
+    myCustomStickers.unshift(url);
+    localStorage.setItem('bach_my_stickers', JSON.stringify(myCustomStickers));
+    selectStickerPack('my', document.querySelectorAll('.sticker-tab')[1]);
+  } catch (err) {
+    alert('Не удалось создать стикер: ' + err.message);
+  } finally {
+    e.target.value = '';
+  }
+}
+
+async function sendCustomSticker(url) {
+  if (!currentChat) return;
+  document.getElementById('sticker-drawer').classList.add('hidden');
+  await pushMessage({ text: '', media: url, media_type: 'sticker' });
+}
 
 function selectStickerPack(packKey, btnEl) {
   document.querySelectorAll('.sticker-tab').forEach(t => t.classList.remove('active'));
@@ -1041,12 +1121,18 @@ function selectStickerPack(packKey, btnEl) {
   if (packKey === 'emoji') {
     grid.className = 'emoji-grid';
     grid.innerHTML = EMOJI_LIST.map(em => `<button class="emoji-cell" onclick="insertEmoji('${em}')">${em}</button>`).join('');
+  } else if (packKey === 'my') {
+    grid.className = 'sticker-grid';
+    const addBtn = `<button class="sticker-cell" style="border:2px dashed #ec4899;font-size:11px;font-weight:700;flex-direction:column;gap:2px;" onclick="document.getElementById('custom-sticker-input').click()"><span style="font-size:20px;">➕</span><span>Из фото</span></button>`;
+    const items = myCustomStickers.map(url => `<button class="custom-sticker-cell" onclick="sendCustomSticker('${url}')"><img src="${url}"></button>`).join('');
+    grid.innerHTML = addBtn + items;
   } else {
     grid.className = 'sticker-grid';
     const list = SVG_STICKERS[packKey] || SVG_STICKERS.bach;
     grid.innerHTML = list.map(s => `<button class="sticker-cell" onclick="sendSticker('${s.id}')">${s.svg}</button>`).join('');
   }
 }
+
 let peerConnection = null, localStream = null, activeCallId = null, activeCallChatId = null, activeCallPeerId = null, activeCallIsVideo = false, incomingOfferPayload = null, pendingIceCandidates = [], callTimerInterval = null, isMuted = false, isCamOff = false, facingMode = 'user';
 
 const RTC_CONFIG = {
@@ -1055,9 +1141,8 @@ const RTC_CONFIG = {
     { urls: 'stun:free.' + 'expressturn.com:3478' },
     {
       urls: [
-       'turn:free.' + 'expressturn.com:3478',
+        'turn:free.' + 'expressturn.com:3478',
         'turn:free.' + 'expressturn' + '.com:3478?transport=tcp'
-
       ],
       username: '000000002112699201',
       credential: 'PnrpOA5AVgXHI9Jm4kxcRajXskY='
@@ -1415,12 +1500,26 @@ function inviteFriend() {
 
 function startDirect(u) { closeModal('newchat-modal'); openChat({ id: getPrivateChatId(me.id, u.id), peerId: u.id, type: 'private', title: u.name, sub: u.bio || u.phone || 'Участник Bach', avatar: u.avatar || (u.name || '🦋')[0], isImg: !!u.avatar }); }
 
+let newCommunityType = 'group';
+
+function selectCommunityType(t) {
+  newCommunityType = t;
+  document.getElementById('type-group-btn').className = t === 'group' ? 'btn-primary' : 'btn-secondary';
+  document.getElementById('type-channel-btn').className = t === 'channel' ? 'btn-primary' : 'btn-secondary';
+}
+
 async function createChannel() {
   const title = document.getElementById('ch-title').value.trim();
-  const bio = document.getElementById('ch-bio').value.trim() || 'Публичный канал в Bach';
-  if (!title) return alert('Введите название канала');
-  const ch = { id: 'ch_' + Date.now(), title, bio, owner_id: me.id, created_at: Date.now() };
-  channels.push(ch); closeModal('channel-modal'); closeModal('newchat-modal'); renderChatList();
+  const bio = document.getElementById('ch-bio').value.trim() || (newCommunityType === 'group' ? 'Группа в Bach' : 'Авторский канал в Bach');
+  if (!title) return alert('Введите название');
+  const prefix = newCommunityType === 'group' ? 'grp_' : 'ch_';
+  const ch = { id: prefix + Date.now(), title, bio, owner_id: me.id, created_at: Date.now() };
+  channels.push(ch);
+  document.getElementById('ch-title').value = '';
+  document.getElementById('ch-bio').value = '';
+  closeModal('channel-modal');
+  closeModal('newchat-modal');
+  renderChatList();
   await sbFetch('bach_channels', { method: 'POST', body: JSON.stringify(ch) });
 }
 
