@@ -92,6 +92,18 @@
   .msg.me { background: var(--bubble-me); color: #fff; align-self: flex-end; border: none; }
   .msg.sticker-msg { background: transparent !important; border: none !important; padding: 4px 6px; box-shadow: none; }
   .sticker-svg-msg { width: 108px; height: 108px; display: block; filter: drop-shadow(0 6px 14px rgba(236,72,153,0.35)); }
+  @keyframes stFloat { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-6px) scale(1.06); } }
+  @keyframes stPulse { 0%, 100% { transform: scale(1); } 25% { transform: scale(1.14); } 50% { transform: scale(0.98); } 75% { transform: scale(1.1); } }
+  @keyframes stWiggle { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(-8deg); } 75% { transform: rotate(8deg); } }
+  @keyframes stSpinSlow { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+  .anim-float { animation: stFloat 2.4s ease-in-out infinite; transform-origin: center; }
+  .anim-pulse { animation: stPulse 1.6s ease-in-out infinite; transform-origin: center; }
+  .anim-wiggle { animation: stWiggle 1.8s ease-in-out infinite; transform-origin: center; }
+  .anim-spin { animation: stSpinSlow 7s linear infinite; transform-origin: center; }
+  .emoji-grid { flex: 1; overflow-y: auto; padding: 10px 14px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; place-items: center; }
+  .emoji-cell { font-size: 26px; padding: 4px; border-radius: 10px; transition: transform 0.1s; }
+  .emoji-cell:active { transform: scale(1.25); background: var(--panel2); }
+
   .msg-sender { font-size: 11px; font-weight: 700; color: #f472b6; margin-bottom: 3px; }
   .msg.me .msg-sender { display: none; }
   .msg-media { max-width: 100%; border-radius: 12px; margin-top: 6px; display: block; max-height: 280px; object-fit: cover; background: #000; }
@@ -208,11 +220,13 @@
   <div id="pinned-bar" class="pinned-bar hidden"><span id="pinned-text">📌 Закреплённое сообщение</span><button onclick="unpinMsg()" style="font-size:12px;color:#ec4899;">✕</button></div>
   <div id="messages"></div>
   <div id="sticker-drawer" class="sticker-drawer hidden">
-    <div class="sticker-tabs">
-      <button class="sticker-tab active" onclick="selectStickerPack('bach', this)">🦋 Bach</button>
+        <div class="sticker-tabs">
+      <button class="sticker-tab active" onclick="selectStickerPack('emoji', this)">😀 Эмодзи</button>
+      <button class="sticker-tab" onclick="selectStickerPack('bach', this)">🦋 Bach</button>
       <button class="sticker-tab" onclick="selectStickerPack('love', this)">💖 Любовь</button>
       <button class="sticker-tab" onclick="selectStickerPack('magic', this)">✨ Магия</button>
     </div>
+
     <div class="sticker-grid" id="sticker-grid"></div>
   </div>
   <div class="composer">
@@ -483,28 +497,35 @@ let messages = [], statuses = [];
 let hiddenMsgIds = JSON.parse(localStorage.getItem('bach_hidden_msgs') || '[]');
 let phonebookContacts = JSON.parse(localStorage.getItem('bach_pb') || '[]');
 let activeTab = 'all', currentChat = null, selectedMsg = null, tempAuthAvatar = '', tempSetAvatar = '';
+const EMOJI_LIST = [
+  '😀','😂','🤣','😊','😍','🥰','😘','🤩','🥳','😎','🤔','🤗','🤭','🤫','😴','🤤','😭','😢','😡','🤯','😱','🥶','🥵','🤢',
+  '❤️','🩷','🧡','💛','💚','💙','💜','🖤','🤍','💔','❣️','💕','💞','💓','💗','💖','💘','💝','🦋','🌸','🌹','🌷','🌺','✨',
+  '🔥','⭐','🌟','💫','🎉','🎊','🎁','🎈','🥂','🍾','☕','🍰','🍓','🍒','🍑','🍕','👑','💎','🚀','🌈','☀️','🌙','⚡','❄️',
+  '👍','👎','👏','🙌','🤝','🙏','💪','✌️','🤞','🤟','🤘','👌','👋','🫶','👀','💋','💯','✅','❌','🎵','🎶','📞','📹','💬'
+];
+
 const SVG_STICKERS = {
   bach: [
-    { id: 'b1', svg: '<svg viewBox="0 0 100 100"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f472b6"/><stop offset="100%" stop-color="#8b5cf6"/></linearGradient></defs><path d="M50 50 C20 15, 5 45, 30 60 C10 75, 30 95, 50 70 C70 95, 90 75, 70 60 C95 45, 80 15, 50 50 Z" fill="url(#g1)"/><circle cx="50" cy="55" r="4" fill="#fff"/></svg>' },
-    { id: 'b2', svg: '<svg viewBox="0 0 100 100"><defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fb7185"/><stop offset="100%" stop-color="#d946ef"/></linearGradient></defs><path d="M50 85 C20 65, 10 40, 28 25 C40 15, 50 28, 50 35 C50 28, 60 15, 72 25 C90 40, 80 65, 50 85 Z" fill="url(#g2)"/><path d="M32 32 Q38 26 42 34" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>' },
-    { id: 'b3', svg: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="#f472b6"/><circle cx="37" cy="43" r="5" fill="#1e1b4b"/><circle cx="63" cy="43" r="5" fill="#1e1b4b"/><path d="M35 60 Q50 75 65 60" stroke="#1e1b4b" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="28" cy="54" r="5" fill="#fbcfe8"/><circle cx="72" cy="54" r="5" fill="#fbcfe8"/></svg>' },
-    { id: 'b4', svg: '<svg viewBox="0 0 100 100"><polygon points="50,12 61,38 90,40 68,59 75,88 50,72 25,88 32,59 10,40 39,38" fill="#fbbf24" stroke="#f59e0b" stroke-width="3"/></svg>' },
-    { id: 'b5', svg: '<svg viewBox="0 0 100 100"><path d="M20 70 L28 32 L44 50 L50 24 L56 50 L72 32 L80 70 Z" fill="#f59e0b"/><rect x="20" y="73" width="60" height="9" rx="4" fill="#ec4899"/></svg>' },
-    { id: 'b6', svg: '<svg viewBox="0 0 100 100"><circle cx="50" cy="55" r="30" fill="#a855f7"/><polygon points="24,42 20,16 42,30" fill="#a855f7"/><polygon points="76,42 80,16 58,30" fill="#a855f7"/><circle cx="40" cy="52" r="4" fill="#fff"/><circle cx="60" cy="52" r="4" fill="#fff"/><path d="M45 63 Q50 68 55 63" stroke="#fff" stroke-width="3" fill="none"/></svg>' },
-    { id: 'b7', svg: '<svg viewBox="0 0 100 100"><path d="M55 18 A32 32 0 1 0 82 68 A26 26 0 1 1 55 18 Z" fill="#fde047"/><circle cx="72" cy="30" r="4" fill="#f472b6"/></svg>' },
-    { id: 'b8', svg: '<svg viewBox="0 0 100 100"><polygon points="50,15 82,42 50,88 18,42" fill="#38bdf8"/><polygon points="50,15 66,42 50,88 34,42" fill="#bae6fd" opacity="0.6"/></svg>' }
+    { id: 'b1', svg: '<svg viewBox="0 0 100 100"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f472b6"/><stop offset="100%" stop-color="#8b5cf6"/></linearGradient></defs><g class="anim-float"><path d="M50 50 C20 15, 5 45, 30 60 C10 75, 30 95, 50 70 C70 95, 90 75, 70 60 C95 45, 80 15, 50 50 Z" fill="url(#g1)"/><circle cx="50" cy="55" r="4" fill="#fff"/></g></svg>' },
+    { id: 'b2', svg: '<svg viewBox="0 0 100 100"><defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fb7185"/><stop offset="100%" stop-color="#d946ef"/></linearGradient></defs><g class="anim-pulse"><path d="M50 85 C20 65, 10 40, 28 25 C40 15, 50 28, 50 35 C50 28, 60 15, 72 25 C90 40, 80 65, 50 85 Z" fill="url(#g2)"/><path d="M32 32 Q38 26 42 34" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></g></svg>' },
+    { id: 'b3', svg: '<svg viewBox="0 0 100 100"><g class="anim-wiggle"><circle cx="50" cy="50" r="38" fill="#f472b6"/><circle cx="37" cy="43" r="5" fill="#1e1b4b"/><circle cx="63" cy="43" r="5" fill="#1e1b4b"/><path d="M35 60 Q50 75 65 60" stroke="#1e1b4b" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="28" cy="54" r="5" fill="#fbcfe8"/><circle cx="72" cy="54" r="5" fill="#fbcfe8"/></g></svg>' },
+    { id: 'b4', svg: '<svg viewBox="0 0 100 100"><g class="anim-spin"><polygon points="50,12 61,38 90,40 68,59 75,88 50,72 25,88 32,59 10,40 39,38" fill="#fbbf24" stroke="#f59e0b" stroke-width="3"/></g></svg>' },
+    { id: 'b5', svg: '<svg viewBox="0 0 100 100"><g class="anim-float"><path d="M20 70 L28 32 L44 50 L50 24 L56 50 L72 32 L80 70 Z" fill="#f59e0b"/><rect x="20" y="73" width="60" height="9" rx="4" fill="#ec4899"/></g></svg>' },
+    { id: 'b6', svg: '<svg viewBox="0 0 100 100"><g class="anim-wiggle"><circle cx="50" cy="55" r="30" fill="#a855f7"/><polygon points="24,42 20,16 42,30" fill="#a855f7"/><polygon points="76,42 80,16 58,30" fill="#a855f7"/><circle cx="40" cy="52" r="4" fill="#fff"/><circle cx="60" cy="52" r="4" fill="#fff"/><path d="M45 63 Q50 68 55 63" stroke="#fff" stroke-width="3" fill="none"/></g></svg>' },
+    { id: 'b7', svg: '<svg viewBox="0 0 100 100"><g class="anim-float"><path d="M55 18 A32 32 0 1 0 82 68 A26 26 0 1 1 55 18 Z" fill="#fde047"/><circle cx="72" cy="30" r="4" fill="#f472b6"/></g></svg>' },
+    { id: 'b8', svg: '<svg viewBox="0 0 100 100"><g class="anim-pulse"><polygon points="50,15 82,42 50,88 18,42" fill="#38bdf8"/><polygon points="50,15 66,42 50,88 34,42" fill="#bae6fd" opacity="0.6"/></g></svg>' }
   ],
   love: [
-    { id: 'l1', svg: '<svg viewBox="0 0 100 100"><path d="M50 86 C15 62, 10 34, 30 22 C42 15, 50 28, 50 34 C50 28, 58 15, 70 22 C90 34, 85 62, 50 86 Z" fill="#ec4899"/><path d="M50 74 C28 58, 25 40, 37 33 C44 29, 50 37, 50 41 C50 37, 56 29, 63 33 C75 40, 72 58, 50 74 Z" fill="#fbcfe8"/></svg>' },
-    { id: 'l2', svg: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="#fb7185"/><path d="M30 42 C30 35, 38 35, 38 42 C38 35, 46 35, 46 42 C46 48, 38 54, 38 54 C38 54, 30 48, 30 42 Z" fill="#fff"/><path d="M54 42 C54 35, 62 35, 62 42 C62 35, 70 35, 70 42 C70 48, 62 54, 62 54 C62 54, 54 48, 54 42 Z" fill="#fff"/><path d="M36 64 Q50 76 64 64" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></svg>' },
-    { id: 'l3', svg: '<svg viewBox="0 0 100 100"><rect x="16" y="28" width="68" height="46" rx="8" fill="#f472b6"/><polyline points="16,30 50,55 84,30" fill="none" stroke="#fff" stroke-width="4"/><path d="M50 64 C42 58, 40 50, 45 47 C48 45, 50 48, 50 50 C50 48, 52 45, 55 47 C60 50, 58 58, 50 64 Z" fill="#be185d"/></svg>' },
-    { id: 'l4', svg: '<svg viewBox="0 0 100 100"><circle cx="50" cy="40" r="22" fill="#e11d48"/><path d="M50 62 L50 88 M50 74 L36 66 M50 78 L64 70" stroke="#22c55e" stroke-width="5" stroke-linecap="round"/></svg>' }
+    { id: 'l1', svg: '<svg viewBox="0 0 100 100"><g class="anim-pulse"><path d="M50 86 C15 62, 10 34, 30 22 C42 15, 50 28, 50 34 C50 28, 58 15, 70 22 C90 34, 85 62, 50 86 Z" fill="#ec4899"/><path d="M50 74 C28 58, 25 40, 37 33 C44 29, 50 37, 50 41 C50 37, 56 29, 63 33 C75 40, 72 58, 50 74 Z" fill="#fbcfe8"/></g></svg>' },
+    { id: 'l2', svg: '<svg viewBox="0 0 100 100"><g class="anim-wiggle"><circle cx="50" cy="50" r="38" fill="#fb7185"/><path d="M30 42 C30 35, 38 35, 38 42 C38 35, 46 35, 46 42 C46 48, 38 54, 38 54 C38 54, 30 48, 30 42 Z" fill="#fff"/><path d="M54 42 C54 35, 62 35, 62 42 C62 35, 70 35, 70 42 C70 48, 62 54, 62 54 C62 54, 54 48, 54 42 Z" fill="#fff"/><path d="M36 64 Q50 76 64 64" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></g></svg>' },
+    { id: 'l3', svg: '<svg viewBox="0 0 100 100"><g class="anim-float"><rect x="16" y="28" width="68" height="46" rx="8" fill="#f472b6"/><polyline points="16,30 50,55 84,30" fill="none" stroke="#fff" stroke-width="4"/><path d="M50 64 C42 58, 40 50, 45 47 C48 45, 50 48, 50 50 C50 48, 52 45, 55 47 C60 50, 58 58, 50 64 Z" fill="#be185d"/></g></svg>' },
+    { id: 'l4', svg: '<svg viewBox="0 0 100 100"><g class="anim-wiggle"><circle cx="50" cy="40" r="22" fill="#e11d48"/><path d="M50 62 L50 88 M50 74 L36 66 M50 78 L64 70" stroke="#22c55e" stroke-width="5" stroke-linecap="round"/></g></svg>' }
   ],
   magic: [
-    { id: 'm1', svg: '<svg viewBox="0 0 100 100"><path d="M50 10 L58 42 L90 50 L58 58 L50 90 L42 58 L10 50 L42 42 Z" fill="#e879f9"/><circle cx="76" cy="24" r="6" fill="#fde047"/><circle cx="24" cy="76" r="5" fill="#38bdf8"/></svg>' },
-    { id: 'm2', svg: '<svg viewBox="0 0 100 100"><path d="M50 18 C68 32, 72 56, 66 72 L34 72 C28 56, 32 32, 50 18 Z" fill="#f43f5e"/><circle cx="50" cy="46" r="9" fill="#e0f2fe"/><polygon points="34,62 20,76 34,74" fill="#8b5cf6"/><polygon points="66,62 80,76 66,74" fill="#8b5cf6"/></svg>' },
-    { id: 'm3', svg: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="36" fill="#8b5cf6"/><path d="M32 52 L45 65 L70 36" stroke="#4ade80" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>' },
-    { id: 'm4', svg: '<svg viewBox="0 0 100 100"><path d="M50 16 C65 34, 76 48, 72 68 C69 80, 58 86, 50 86 C42 86, 31 80, 28 68 C24 48, 35 34, 50 16 Z" fill="#f97316"/><path d="M50 42 C58 52, 62 62, 58 74 C55 80, 45 80, 42 74 C38 62, 42 52, 50 42 Z" fill="#fde047"/></svg>' }
+    { id: 'm1', svg: '<svg viewBox="0 0 100 100"><g class="anim-pulse"><path d="M50 10 L58 42 L90 50 L58 58 L50 90 L42 58 L10 50 L42 42 Z" fill="#e879f9"/><circle cx="76" cy="24" r="6" fill="#fde047"/><circle cx="24" cy="76" r="5" fill="#38bdf8"/></g></svg>' },
+    { id: 'm2', svg: '<svg viewBox="0 0 100 100"><g class="anim-float"><path d="M50 18 C68 32, 72 56, 66 72 L34 72 C28 56, 32 32, 50 18 Z" fill="#f43f5e"/><circle cx="50" cy="46" r="9" fill="#e0f2fe"/><polygon points="34,62 20,76 34,74" fill="#8b5cf6"/><polygon points="66,62 80,76 66,74" fill="#8b5cf6"/></g></svg>' },
+    { id: 'm3', svg: '<svg viewBox="0 0 100 100"><g class="anim-pulse"><circle cx="50" cy="50" r="36" fill="#8b5cf6"/><path d="M32 52 L45 65 L70 36" stroke="#4ade80" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g></svg>' },
+    { id: 'm4', svg: '<svg viewBox="0 0 100 100"><g class="anim-wiggle"><path d="M50 16 C65 34, 76 48, 72 68 C69 80, 58 86, 50 86 C42 86, 31 80, 28 68 C24 48, 35 34, 50 16 Z" fill="#f97316"/><path d="M50 42 C58 52, 62 62, 58 74 C55 80, 45 80, 42 74 C38 62, 42 52, 50 42 Z" fill="#fde047"/></g></svg>' }
   ]
 };
 
@@ -1003,14 +1024,28 @@ async function pushMessage(payload) {
 function toggleStickers() {
   const drawer = document.getElementById('sticker-drawer');
   drawer.classList.toggle('hidden');
-  if (!drawer.classList.contains('hidden')) selectStickerPack('bach', document.querySelector('.sticker-tab'));
+  if (!drawer.classList.contains('hidden')) selectStickerPack('emoji', document.querySelector('.sticker-tab'));
+}
+
+function insertEmoji(em) {
+  const inp = document.getElementById('msg-input');
+  inp.value += em;
+  updateActionBtn();
+  inp.focus();
 }
 
 function selectStickerPack(packKey, btnEl) {
   document.querySelectorAll('.sticker-tab').forEach(t => t.classList.remove('active'));
   if (btnEl) btnEl.classList.add('active');
-  const list = SVG_STICKERS[packKey] || SVG_STICKERS.bach;
-  document.getElementById('sticker-grid').innerHTML = list.map(s => `<button class="sticker-cell" onclick="sendSticker('${s.id}')">${s.svg}</button>`).join('');
+  const grid = document.getElementById('sticker-grid');
+  if (packKey === 'emoji') {
+    grid.className = 'emoji-grid';
+    grid.innerHTML = EMOJI_LIST.map(em => `<button class="emoji-cell" onclick="insertEmoji('${em}')">${em}</button>`).join('');
+  } else {
+    grid.className = 'sticker-grid';
+    const list = SVG_STICKERS[packKey] || SVG_STICKERS.bach;
+    grid.innerHTML = list.map(s => `<button class="sticker-cell" onclick="sendSticker('${s.id}')">${s.svg}</button>`).join('');
+  }
 }
 let peerConnection = null, localStream = null, activeCallId = null, activeCallChatId = null, activeCallPeerId = null, activeCallIsVideo = false, incomingOfferPayload = null, pendingIceCandidates = [], callTimerInterval = null, isMuted = false, isCamOff = false, facingMode = 'user';
 
