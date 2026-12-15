@@ -8,6 +8,26 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Bach">
 <link rel="manifest" href="/bach/manifest.json?v=12">
+<script>
+  const osSdk = document.createElement('script');
+  osSdk.src = 'https://' + 'cdn.' + 'onesignal' + '.com/sdks/web/v16/OneSignalSDK.page.js';
+
+  osSdk.defer = true;
+  document.head.appendChild(osSdk);
+</script>
+
+<script>
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  OneSignalDeferred.push(async function(OneSignal) {
+    await OneSignal.init({
+      appId: "62440589-d1cf-4a73-8cf4-b8b1cc42708d",
+      serviceWorkerParam: { scope: "/bach/" },
+      serviceWorkerPath: "/bach/OneSignalSDKWorker.js"
+    });
+    if (window.me && window.me.id) await OneSignal.login(window.me.id);
+  });
+</script>
+
 <link rel="icon" type="image/png" href="/bach/icon-192.png">
 <link rel="apple-touch-icon" href="/bach/icon-192.png">
 <title>Bach Messenger</title>
@@ -1086,7 +1106,10 @@ async function pushMessage(payload) {
   const msg = { id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), chat_id: currentChat.id, sender_id: me.id, sender_name: me.name, sender_avatar: me.avatar || '', text: payload.text || '', media: payload.media || '', media_type: payload.media_type || '', file_name: payload.file_name || '', time, edited: false, reactions: {}, created_at: Date.now() };
   knownMsgIds.add(msg.id);
   if (payload.media_type !== 'call_signal') { messages.push(msg); renderMessages(); }
-  try { await sbFetch('bach_messages', { method: 'POST', body: JSON.stringify(msg) }); } catch (e) {}
+   try { await sbFetch('bach_messages', { method: 'POST', body: JSON.stringify(msg) }); } catch (e) {}
+  if (payload.media_type !== 'call_signal' && currentChat && currentChat.type === 'private' && currentChat.peerId) {
+    sendBackgroundPush(currentChat.peerId, me.name || 'Новое сообщение в Bach', payload.media_type === 'sticker' ? '🦋 Стикер' : (payload.text || '📎 Вложение'));
+  }
 }
 
 function toggleStickers() {
@@ -1224,8 +1247,10 @@ async function startCall(isVideo) {
   localStream.getTracks().forEach(track => peerConnection.addTrack(track, localStream));
   const offer = await peerConnection.createOffer();
   await peerConnection.setLocalDescription(offer);
-  await sendCallSignal(activeCallChatId, { type: 'offer', callId: activeCallId, isVideo, sdp: offer, callerId: me.id, callerName: me.name, callerAvatar: me.avatar || '' });
+   await sendCallSignal(activeCallChatId, { type: 'offer', callId: activeCallId, isVideo, sdp: offer, callerId: me.id, callerName: me.name, callerAvatar: me.avatar || '' });
+  sendBackgroundPush(activeCallPeerId, isVideo ? '📹 Входящий видеозвонок Bach' : '📞 Входящий звонок Bach', (me.name || 'Собеседник') + ' вызывает вас — нажмите, чтобы ответить');
 }
+
 
 function createPeerConnection() {
   peerConnection = new RTCPeerConnection(RTC_CONFIG);
@@ -1581,14 +1606,52 @@ async function installPWA() {
   }
 }
 
+const OS_APP_ID = '62440589-d1cf-4a73-8cf4-b8b1cc42708d';
+const OS_REST_KEY = 'os_v2_app_mjcalcorz5fhhdhuxcy4yqtqrwd7wnxdcofeyzmj2r3p2pzgbbc4sdglrozis2o2fjinmrrqxxrfhu4qf2g7lawrlhf5nafvc7l2cgq';
+
+function bindOneSignalUser() {
+  if (!me || !me.id) return;
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  OneSignalDeferred.push(async function(OneSignal) {
+    try { await OneSignal.login(me.id); } catch (e) {}
+  });
+}
+
+async function sendBackgroundPush(targetUserId, title, body) {
+  if (!targetUserId) return;
+  try {
+    await fetch('https://' + 'api.' + 'onesignal' + '.com/notifications', {
+
+
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Key ' + OS_REST_KEY },
+      body: JSON.stringify({
+        app_id: OS_APP_ID,
+        target_channel: 'push',
+        include_aliases: { external_id: [targetUserId] },
+        headings: { en: title, ru: title },
+        contents: { en: body, ru: body },
+        url: 'https://' + 'bachlive.github.io' + '/bach/'
+      })
+    });
+  } catch (e) {}
+}
+
 async function requestSysNotifications() {
+  bindOneSignalUser();
+  if (window.OneSignalDeferred) {
+    window.OneSignalDeferred.push(async function(OneSignal) {
+      try {
+        await OneSignal.Notifications.requestPermission();
+        if (me && me.id) await OneSignal.login(me.id);
+        alert('Фоновые Push-уведомления включены! 🔔 Теперь звонки и сообщения разбудят телефон даже при закрытом приложении.');
+      } catch (e) {}
+    });
+    return;
+  }
   if (!('Notification' in window)) return alert('Ваш браузер не поддерживает системные уведомления.');
   const perm = await Notification.requestPermission();
-  if (perm === 'granted') {
-    showSysNotification('Bach Messenger 🦋', 'Системные уведомления успешно включены!');
-  } else {
-    alert('Уведомления заблокированы. Разрешите их в настройках сайта в браузере.');
-  }
+  if (perm === 'granted') showSysNotification('Bach Messenger 🦋', 'Системные уведомления успешно включены!');
 }
 
 function showSysNotification(title, body) {
@@ -1614,8 +1677,9 @@ function showSysNotification(title, body) {
   if (!me || (!sess && !loggedFromEmail)) {
     document.getElementById('auth-screen').classList.remove('hidden');
     } else {
-    await syncUserToCloud();
+     await syncUserToCloud();
     initRealtime();
+    bindOneSignalUser();
     await loadAllData();
     setInterval(() => {
       if (!realtimeReady) { sbClient = null; initRealtime(); }
