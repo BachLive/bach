@@ -1823,18 +1823,17 @@ async function sendBackgroundPush(targetUserId, title, body, isCall = false) {
     const payload = {
       app_id: OS_APP_ID,
       target_channel: 'push',
+      isAnyWeb: true,
+      isAndroid: true,
+      isIos: true,
       include_aliases: { external_id: [targetUserId] },
       headings: { en: title, ru: title },
       contents: { en: body, ru: body },
       url: 'https://' + 'bachlive.github.io' + '/bach/',
       priority: 10,
-      ttl: isCall ? 35 : 86400
+      ttl: isCall ? 45 : 86400
     };
     if (isCall) {
-      payload.buttons = [
-        { id: 'answer', text: '📞 Ответить' },
-        { id: 'decline', text: '📵 Отклонить' }
-      ];
       payload.web_buttons = [
         { id: 'answer', text: '📞 Ответить', url: 'https://' + 'bachlive.github.io' + '/bach/' },
         { id: 'decline', text: '📵 Отклонить', url: 'https://' + 'bachlive.github.io' + '/bach/' }
@@ -1896,11 +1895,19 @@ function showSysNotification(title, body) {
     initRealtime();
     bindOneSignalUser();
     loadAllData();
+       let lastPing = Date.now();
     setInterval(() => {
       if (!realtimeReady) { sbClient = null; initRealtime(); }
+      if (Date.now() - lastPing > 24000) {
+        lastPing = Date.now();
+        syncUserToCloud();
+      }
       loadAllData();
+      if (currentChat && currentChat.type === 'private' && currentChat.peerId) {
+        const peer = users.find(u => u.id === currentChat.peerId);
+        if (peer) document.getElementById('cv-sub').textContent = formatLastSeen(peer.updated_at);
+      }
     }, 8000);
-
 
   }
 })();
