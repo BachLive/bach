@@ -238,10 +238,12 @@
         <div id="cv-sub" style="font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">в сети</div>
       </div>
     </div>
-    <div id="cv-call-actions" class="header-actions hidden">
+       <div id="cv-call-actions" class="header-actions hidden">
       <button class="icon-btn" title="Аудиозвонок" onclick="startCall(false)" style="font-size:16px;">📞</button>
       <button class="icon-btn" title="Видеозвонок" onclick="startCall(true)" style="font-size:16px;">📹</button>
+      <button class="icon-btn" title="В чёрный список" onclick="blockCurrentPeer()" style="font-size:15px;color:#f43f5e;">🚫</button>
     </div>
+
   </header>
   <div id="pinned-bar" class="pinned-bar hidden"><span id="pinned-text">📌 Закреплённое сообщение</span><button onclick="unpinMsg()" style="font-size:12px;color:#ec4899;">✕</button></div>
   <div id="messages"></div>
@@ -353,10 +355,20 @@
 <button class="btn-secondary" style="width:100%;margin-bottom:10px;" onclick="requestSysNotifications()">🔔 Включить системные уведомления</button>
 <button class="btn-secondary" style="width:100%;margin-bottom:10px;" onclick="inviteFriend()">🎁 Поделиться ссылкой на Bach</button>
 
+       <button class="btn-secondary" style="width:100%;margin-bottom:10px;" onclick="openBlacklistModal()">🚫 Чёрный список (<span id="bl-count">0</span>)</button>
     <button class="btn-secondary" style="width:100%;margin-bottom:10px;" onclick="openModal('privacy-modal')">📜 Политика конфиденциальности</button>
     <button class="btn-secondary" style="width:100%;color:#f43f5e;" onclick="logout()">Выйти из аккаунта</button>
   </div>
 </div>
+
+<div id="blacklist-modal" class="modal-bg hidden" onclick="if(event.target===this)closeModal('blacklist-modal')">
+  <div class="modal">
+    <div class="modal-head"><h3>Чёрный список</h3><button onclick="closeModal('blacklist-modal')">✕</button></div>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:12px;">Заблокированные пользователи не могут вам звонить и присылать сообщения.</p>
+    <div id="blacklist-items"></div>
+  </div>
+</div>
+
 
 <div id="msg-modal" class="modal-bg hidden" onclick="if(event.target===this)closeModal('msg-modal')">
   <div class="modal">
@@ -534,6 +546,46 @@ let users = [], channels = [
 ];
 let messages = [], statuses = [];
 let hiddenMsgIds = JSON.parse(localStorage.getItem('bach_hidden_msgs') || '[]');
+let blockedUserIds = JSON.parse(localStorage.getItem('bach_blocked_users') || '[]');
+
+function isUserBlocked(uid) {
+  return !!uid && blockedUserIds.includes(uid);
+}
+
+function blockCurrentPeer() {
+  if (!currentChat || currentChat.type !== 'private' || !currentChat.peerId) return;
+  if (!confirm(`Добавить пользователя «${currentChat.title}» в чёрный список?`)) return;
+  if (!blockedUserIds.includes(currentChat.peerId)) {
+    blockedUserIds.push(currentChat.peerId);
+    localStorage.setItem('bach_blocked_users', JSON.stringify(blockedUserIds));
+  }
+  closeChat();
+  alert('Пользователь добавлен в чёрный список 🚫');
+}
+
+function unblockUser(uid) {
+  blockedUserIds = blockedUserIds.filter(id => id !== uid);
+  localStorage.setItem('bach_blocked_users', JSON.stringify(blockedUserIds));
+  const blEl = document.getElementById('bl-count');
+  if (blEl) blEl.textContent = blockedUserIds.length;
+  openBlacklistModal();
+  renderChatList();
+}
+
+function openBlacklistModal() {
+  const box = document.getElementById('blacklist-items');
+  if (!blockedUserIds.length) {
+    box.innerHTML = '<p style="text-align:center;color:var(--muted);font-size:13px;padding:16px;">Чёрный список пуст</p>';
+  } else {
+    box.innerHTML = blockedUserIds.map(uid => {
+      const u = users.find(x => x.id === uid);
+      const name = u ? u.name : ('Пользователь ' + uid.slice(0, 6));
+      return `<div class="user-row"><div><div style="font-weight:600;">${esc(name)}</div><div style="font-size:11px;color:var(--muted);">Заблокирован</div></div><button class="btn-secondary" style="padding:6px 12px;font-size:12px;" onclick="unblockUser('${uid}')">Разблокировать</button></div>`;
+    }).join('');
+  }
+  openModal('blacklist-modal');
+}
+
 let phonebookContacts = JSON.parse(localStorage.getItem('bach_pb') || '[]');
 let activeTab = 'all', currentChat = null, selectedMsg = null, tempAuthAvatar = '', tempSetAvatar = '';
 const EMOJI_LIST = [
@@ -919,8 +971,8 @@ function renderChatList() {
   });
 
   if (activeTab === 'all' || activeTab === 'private') {
-    users.forEach(u => {
-      if (!me || u.id === me.id) return;
+        users.forEach(u => {
+      if (!me || u.id === me.id || isUserBlocked(u.id)) return;
       const cid = getPrivateChatId(me.id, u.id);
       const hasMsgs = messages.some(m => m.chat_id === cid);
       const matchPhone = q10.length >= 4 && u.allow_phone !== false && (u.phone10 || normPhone10(u.phone)).includes(q10);
@@ -1282,8 +1334,8 @@ function createPeerConnection() {
 
 async function handleIncomingSignalData(chatId, data) {
   if (!me || !data) return;
-  if (data.type === 'offer') {
-    if (activeCallId) return;
+   if (data.type === 'offer') {
+    if (activeCallId || isUserBlocked(data.callerId)) return;
     activeCallId = data.callId; activeCallChatId = chatId; activeCallPeerId = data.callerId; activeCallIsVideo = !!data.isVideo; incomingOfferPayload = data; pendingIceCandidates = [];
     setupCallUI(data.callerName || 'Входящий вызов', data.callerAvatar || '🦋', !!data.callerAvatar, activeCallIsVideo, true);
     document.getElementById('call-status').textContent = activeCallIsVideo ? 'Входящий видеозвонок...' : 'Входящий аудиозвонок...';
@@ -1578,6 +1630,8 @@ function openSettingsModal() {
   document.getElementById('set-light-theme').checked = document.body.classList.contains('light');
   tempSetAvatar = me.avatar || '';
   document.getElementById('set-avatar-prev').innerHTML = tempSetAvatar ? `<img src="${tempSetAvatar}">` : '🦋';
+   const blEl = document.getElementById('bl-count');
+  if (blEl) blEl.textContent = blockedUserIds.length;
   openModal('settings-modal');
 }
 
