@@ -230,10 +230,10 @@
     <button class="icon-btn" onclick="openSettingsModal()">⚙️</button>
   </div>
 </header>
-<div id="install-banner" class="hidden" style="background:linear-gradient(135deg,rgba(236,72,153,0.2),rgba(139,92,246,0.2));border-bottom:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0;">
-  <div style="font-size:13px;"><strong>📲 Установить Bach</strong><br><span style="color:var(--muted);font-size:11px;">Работает как приложение без браузера</span></div>
+<div id="install-banner" class="hidden" style="background:linear-gradient(135deg,rgba(236,72,153,0.22),rgba(139,92,246,0.22));border-bottom:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0;">
+  <div style="font-size:13px;" id="install-banner-text"><strong>📲 Установить Bach</strong><br><span style="color:var(--muted);font-size:11px;">Работает как приложение без браузера</span></div>
   <div style="display:flex;gap:6px;">
-    <button class="btn-primary" style="width:auto;padding:7px 14px;font-size:12px;" onclick="installPWA()">Установить</button>
+    <button class="btn-primary" id="install-banner-btn" style="width:auto;padding:7px 14px;font-size:12px;" onclick="installPWA()">Установить</button>
     <button onclick="document.getElementById('install-banner').classList.add('hidden')" style="color:var(--muted);padding:4px 8px;">✕</button>
   </div>
 </div>
@@ -2426,7 +2426,22 @@ function showSysNotification(title, body, chatId = '') {
     } catch (e) {}
     syncUserToCloud();
     initRealtime();
-    bindOneSignalUser();
+        bindOneSignalUser();
+    if ('Notification' in window && Notification.permission === 'default' && !sessionStorage.getItem('bach_push_asked')) {
+      sessionStorage.setItem('bach_push_asked', '1');
+      setTimeout(() => { if (confirm('🔔 Включить звуковые уведомления для звонков и сообщений в Bach?')) requestSysNotifications(); }, 2000);
+    }
+    if (!window.matchMedia('(display-mode: standalone)').matches && /Telegram|FBAN|FBAV|Instagram|VK|YaBrowser|MiuiBrowser|OPT\//i.test(navigator.userAgent || '')) {
+      const bText = document.getElementById('install-banner-text');
+      const bBtn = document.getElementById('install-banner-btn');
+      if (bText && bBtn) {
+        bText.innerHTML = '<strong>🌐 Откройте в Chrome или Safari</strong><br><span style="color:var(--muted);font-size:11px;">Нажмите три точки ⋮ → «Открыть в браузере», чтобы установить Bach</span>';
+        bBtn.textContent = 'Как?';
+        bBtn.onclick = () => alert('1. Нажмите три точки (⋮) или значок «Поделиться».\n2. Выберите «Открыть в браузере» (Chrome или Safari).\n3. Нажмите «Установить Bach»!');
+        document.getElementById('install-banner').classList.remove('hidden');
+      }
+    }
+
     await loadAllData();
     const urlChatId = new URLSearchParams(window.location.search).get('chat');
     if (urlChatId) {
