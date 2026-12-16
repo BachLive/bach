@@ -126,6 +126,14 @@
   .custom-sticker-msg { width: 132px; height: 132px; object-fit: contain; border-radius: 18px; border: 3px solid #fff; box-shadow: 0 6px 16px rgba(0,0,0,0.45); display: block; background: rgba(255,255,255,0.06); }
   .custom-sticker-cell { width: 64px; height: 64px; border-radius: 14px; overflow: hidden; border: 2px solid #fff; box-shadow: 0 3px 8px rgba(0,0,0,0.3); }
   .custom-sticker-cell img { width: 100%; height: 100%; object-fit: cover; }
+  .reply-quote { background: rgba(0,0,0,0.22); border-left: 3px solid #f472b6; padding: 5px 8px; border-radius: 8px; margin-bottom: 6px; font-size: 12px; }
+  .reply-quote-author { font-weight: 700; color: #f472b6; font-size: 11px; margin-bottom: 2px; }
+  .reply-preview-bar { background: var(--panel2); padding: 7px 14px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
+  .msg-ticks { color: #38bdf8; font-weight: 700; letter-spacing: -2px; margin-left: 2px; }
+  #messages.wp-sunset { background: radial-gradient(circle at top right, rgba(236,72,153,0.22), transparent 55%), radial-gradient(circle at bottom left, rgba(139,92,246,0.25), transparent 55%); }
+  #messages.wp-stars { background-image: radial-gradient(rgba(255,255,255,0.16) 1px, transparent 1px), radial-gradient(rgba(236,72,153,0.2) 1px, transparent 1px); background-size: 28px 28px; background-position: 0 0, 14px 14px; }
+  #messages.wp-aurora { background: linear-gradient(160deg, rgba(16,185,129,0.14), rgba(139,92,246,0.18), rgba(236,72,153,0.15)); }
+
 
 
   .msg-sender { font-size: 11px; font-weight: 700; color: #f472b6; margin-bottom: 3px; }
@@ -260,12 +268,18 @@
     <input type="file" id="custom-sticker-input" accept="image/*" class="hidden" onchange="createStickerFromPhoto(event)">
 
 
-    <div class="sticker-grid" id="sticker-grid"></div>
+      <div class="sticker-grid" id="sticker-grid"></div>
+  </div>
+  <div id="reply-bar" class="reply-preview-bar hidden">
+    <div style="min-width:0;flex:1;"><div style="color:#f472b6;font-weight:700;" id="reply-bar-name">Ответ</div><div style="color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="reply-bar-text"></div></div>
+    <button onclick="cancelReply()" style="font-size:16px;padding:0 6px;">✕</button>
   </div>
   <div class="composer">
     <button onclick="toggleStickers()" style="font-size:21px;" title="Стикеры">🦋</button>
     <label style="font-size:20px;cursor:pointer;" title="Фото, видео или файл">📎<input type="file" id="file-input" accept="image/*,video/*,audio/*,*/*" class="hidden" onchange="handleFileUpload(event)"></label>
+    <button onclick="sendMyLocation()" style="font-size:19px;" title="Отправить геопозицию">📍</button>
     <input type="text" id="msg-input" placeholder="Сообщение..." oninput="updateActionBtn()" onkeydown="if(event.key==='Enter')handleSendOrVoice()">
+
     <div id="rec-bar" class="rec-bar hidden">
       <span>🔴 Запись <strong id="rec-timer">00:00</strong></span>
       <button onclick="cancelVoiceRec()" style="color:#fff;font-weight:600;">Отмена</button>
@@ -350,8 +364,18 @@
     <div class="field"><label>Телефон</label><input type="tel" id="set-phone"></div>
     <div class="field"><label>О себе</label><input type="text" id="set-bio"></div>
     <div class="switch-row"><span>Находить меня по номеру</span><input type="checkbox" id="set-allow-phone" style="width:20px;height:20px;" checked></div>
-    <div class="switch-row"><span>Светлая розовая тема</span><input type="checkbox" id="set-light-theme" style="width:20px;height:20px;" onchange="toggleTheme(this.checked)"></div>
+        <div class="switch-row"><span>Светлая розовая тема</span><input type="checkbox" id="set-light-theme" style="width:20px;height:20px;" onchange="toggleTheme(this.checked)"></div>
+    <div class="field">
+      <label>Обои фона чатов</label>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;">
+        <button type="button" class="btn-secondary" style="padding:7px 4px;font-size:12px;" onclick="setChatWallpaper('')">Классика</button>
+        <button type="button" class="btn-secondary" style="padding:7px 4px;font-size:12px;" onclick="setChatWallpaper('wp-sunset')">Закат</button>
+        <button type="button" class="btn-secondary" style="padding:7px 4px;font-size:12px;" onclick="setChatWallpaper('wp-stars')">Звёзды</button>
+        <button type="button" class="btn-secondary" style="padding:7px 4px;font-size:12px;" onclick="setChatWallpaper('wp-aurora')">Сияние</button>
+      </div>
+    </div>
     <button class="btn-primary" onclick="saveSettings()" style="margin-bottom:10px;">Сохранить</button>
+
 <button class="btn-secondary" style="width:100%;margin-bottom:10px;" onclick="requestSysNotifications()">🔔 Включить системные уведомления</button>
 <button class="btn-secondary" style="width:100%;margin-bottom:10px;" onclick="inviteFriend()">🎁 Поделиться ссылкой на Bach</button>
 
@@ -377,8 +401,11 @@
       <button onclick="reactMsg('❤️')">❤️</button><button onclick="reactMsg('🦋')">🦋</button><button onclick="reactMsg('🔥')">🔥</button>
       <button onclick="reactMsg('👍')">👍</button><button onclick="reactMsg('😂')">😂</button><button onclick="reactMsg('😍')">😍</button>
     </div>
+       <button class="action-btn" onclick="startReplyMsg()">↩️ Ответить</button>
+    <button class="action-btn" onclick="forwardSelectedMsg()">➡️ Переслать в другой чат</button>
     <button class="action-btn" onclick="pinSelectedMsg()">📌 Закрепить вверху</button>
     <button class="action-btn" id="btn-edit-msg" onclick="editSelectedMsg()">✏️ Редактировать</button>
+
     <button class="action-btn" onclick="deleteForMe()">👤 Удалить у себя</button>
     <button class="action-btn" id="btn-del-all" style="color:#f43f5e;" onclick="deleteForAll()">🗑️ Удалить у всех</button>
   </div>
@@ -998,12 +1025,36 @@ function renderChatList() {
   }).join('');
 }
 
+function formatLastSeen(ts) {
+  if (!ts) return 'был(а) недавно';
+  const diff = Date.now() - Number(ts);
+  if (diff < 90000) return '🟢 в сети';
+  const mins = Math.floor(diff / 60000);
+  if (mins < 60) return `был(а) ${mins} мин. назад`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `был(а) ${hrs} ч. назад`;
+  return 'был(а) недавно';
+}
+
+function setChatWallpaper(wp) {
+  localStorage.setItem('bach_wallpaper', wp);
+  const box = document.getElementById('messages');
+  if (box) box.className = wp;
+}
+
 function openChat(chatObj) {
   currentChat = chatObj;
+  cancelReply();
   document.getElementById('cv-title').textContent = chatObj.title;
-  document.getElementById('cv-sub').textContent = chatObj.sub;
+  if (chatObj.type === 'private' && chatObj.peerId) {
+    const peer = users.find(u => u.id === chatObj.peerId);
+    document.getElementById('cv-sub').textContent = formatLastSeen(peer && peer.updated_at);
+  } else {
+    document.getElementById('cv-sub').textContent = chatObj.sub;
+  }
   document.getElementById('cv-avatar').innerHTML = chatObj.isImg ? `<img src="${chatObj.avatar}">` : esc(chatObj.avatar);
   document.getElementById('cv-call-actions').classList.toggle('hidden', chatObj.type !== 'private');
+  document.getElementById('messages').className = localStorage.getItem('bach_wallpaper') || '';
   document.getElementById('chat-view').classList.remove('hidden');
   const isReadOnlyChannel = (chatObj.type === 'channel' && chatObj.ownerId && chatObj.ownerId !== 'system' && me && chatObj.ownerId !== me.id);
   document.querySelector('.composer').classList.toggle('hidden', isReadOnlyChannel);
@@ -1042,8 +1093,21 @@ function renderMessages() {
     }
     const reacts = m.reactions && typeof m.reactions === 'object' ? Object.entries(m.reactions).filter(([,c]) => c > 0) : [];
     const reactHtml = reacts.length ? `<div class="reactions-row">${reacts.map(([e,c]) => `<span class="reaction-pill">${e} ${c}</span>`).join('')}</div>` : '';
-      const stickerHtml = m.media ? `<img class="custom-sticker-msg" src="${m.media}">` : `<div class="sticker-svg-msg">${getStickerSvg(m.text)}</div>`;
-    return `<div class="msg ${isMe ? 'me' : ''} ${isSticker ? 'sticker-msg' : ''}" onclick='openMsgActions(${JSON.stringify(m.id)})'><div class="msg-sender">${esc(m.sender_name || 'Участник')}</div>${isSticker ? stickerHtml : (m.text ? `<div>${esc(m.text)}</div>` : '')}${mediaHtml}${reactHtml}<div class="msg-meta">${m.edited ? '<span>изм.</span>' : ''}<span>${esc(m.time || '')}</span></div></div>`;
+        let rawText = m.text || '';
+    let quoteHtml = '';
+    if (rawText.startsWith('↩️ ') && rawText.includes('\n')) {
+      const lines = rawText.split('\n');
+      const header = lines.shift().replace('↩️ ', '');
+      rawText = lines.join('\n');
+      quoteHtml = `<div class="reply-quote"><div class="reply-quote-author">${esc(header)}</div></div>`;
+    }
+    const textHtml = rawText.startsWith('📍 Геопозиция:')
+      ? `<a href="${esc(rawText.split(' ').pop())}" target="_blank" onclick="event.stopPropagation()" style="color:#38bdf8;text-decoration:underline;font-weight:600;">📍 Открыть точку на карте</a>`
+      : (rawText ? `<div>${esc(rawText)}</div>` : '');
+    const ticksHtml = isMe ? `<span class="msg-ticks">${(Date.now() - (m.created_at || 0)) > 4000 ? '✓✓' : '✓'}</span>` : '';
+    const stickerHtml = m.media ? `<img class="custom-sticker-msg" src="${m.media}">` : `<div class="sticker-svg-msg">${getStickerSvg(m.text)}</div>`;
+    return `<div class="msg ${isMe ? 'me' : ''} ${isSticker ? 'sticker-msg' : ''}" onclick='openMsgActions(${JSON.stringify(m.id)})'><div class="msg-sender">${esc(m.sender_name || 'Участник')}</div>${quoteHtml}${isSticker ? stickerHtml : textHtml}${mediaHtml}${reactHtml}<div class="msg-meta">${m.edited ? '<span>изм.</span>' : ''}<span>${esc(m.time || '')}</span>${ticksHtml}</div></div>`;
+
 
   }).join('');
   box.scrollTop = box.scrollHeight;
@@ -1162,10 +1226,70 @@ async function handleFileUpload(e) {
   finally { inp.placeholder = oldPlaceholder; inp.disabled = false; e.target.value = ''; }
 }
 
+let replyingToMsg = null;
+
+function startReplyMsg() {
+  if (!selectedMsg) return;
+  replyingToMsg = selectedMsg;
+  closeModal('msg-modal');
+  document.getElementById('reply-bar-name').textContent = 'Ответ: ' + (replyingToMsg.sender_name || 'Участник');
+  document.getElementById('reply-bar-text').textContent = replyingToMsg.media_type === 'sticker' ? '🦋 Стикер' : (replyingToMsg.text || '📎 Вложение');
+  document.getElementById('reply-bar').classList.remove('hidden');
+  document.getElementById('msg-input').focus();
+}
+
+function cancelReply() {
+  replyingToMsg = null;
+  const bar = document.getElementById('reply-bar');
+  if (bar) bar.classList.add('hidden');
+}
+
+async function forwardSelectedMsg() {
+  if (!selectedMsg) return;
+  const msgToFwd = selectedMsg;
+  closeModal('msg-modal');
+  const targetName = prompt('Введите имя получателя или название чата/группы для пересылки:');
+  if (!targetName || !targetName.trim()) return;
+  const q = targetName.trim().toLowerCase();
+  const targetUser = users.find(u => u.id !== me.id && (u.name || '').toLowerCase().includes(q));
+  const targetCh = channels.find(c => (c.title || '').toLowerCase().includes(q));
+  let targetChatId = null, targetTitle = '';
+  if (targetUser) { targetChatId = getPrivateChatId(me.id, targetUser.id); targetTitle = targetUser.name; }
+  else if (targetCh) { targetChatId = targetCh.id; targetTitle = targetCh.title; }
+  else return alert('Чат или пользователь с таким именем не найден.');
+
+  const now = new Date();
+  const time = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+  const fwdText = msgToFwd.media_type === 'sticker' ? msgToFwd.text : (`↪️ Переслано от ${msgToFwd.sender_name || 'Участника'}:\n` + (msgToFwd.text || ''));
+  const fwdMsg = { id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), chat_id: targetChatId, sender_id: me.id, sender_name: me.name, sender_avatar: me.avatar || '', text: fwdText, media: msgToFwd.media || '', media_type: msgToFwd.media_type || '', file_name: msgToFwd.file_name || '', time, edited: false, reactions: {}, created_at: Date.now() };
+  knownMsgIds.add(fwdMsg.id);
+  messages.push(fwdMsg);
+  renderChatList();
+  await sbFetch('bach_messages', { method: 'POST', body: JSON.stringify(fwdMsg) });
+  alert('Переслано в «' + targetTitle + '» ✅');
+}
+
+function sendMyLocation() {
+  if (!currentChat || !navigator.geolocation) return alert('Геолокация не поддерживается вашим устройством.');
+  navigator.geolocation.getCurrentPosition(async (pos) => {
+    const lat = pos.coords.latitude.toFixed(6);
+    const lon = pos.coords.longitude.toFixed(6);
+        const mapUrl = 'https://' + 'yandex.ru' + `/maps/?pt=${lon},${lat}&z=16&l=map`;
+    await pushMessage({ text: '📍 Геопозиция: ' + mapUrl });
+
+  }, () => alert('Разрешите доступ к геолокации в настройках телефона.'));
+}
+
 async function pushMessage(payload) {
   const now = new Date();
   const time = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
-  const msg = { id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), chat_id: currentChat.id, sender_id: me.id, sender_name: me.name, sender_avatar: me.avatar || '', text: payload.text || '', media: payload.media || '', media_type: payload.media_type || '', file_name: payload.file_name || '', time, edited: false, reactions: {}, created_at: Date.now() };
+  let finalText = payload.text || '';
+  if (replyingToMsg && payload.media_type !== 'sticker' && payload.media_type !== 'call_signal') {
+    const snippet = (replyingToMsg.text || (replyingToMsg.media_type === 'sticker' ? '🦋 Стикер' : '📎 Вложение')).slice(0, 45);
+    finalText = `↩️ ${replyingToMsg.sender_name || 'Участник'}: ${snippet}\n${finalText}`;
+    cancelReply();
+  }
+  const msg = { id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), chat_id: currentChat.id, sender_id: me.id, sender_name: me.name, sender_avatar: me.avatar || '', text: finalText, media: payload.media || '', media_type: payload.media_type || '', file_name: payload.file_name || '', time, edited: false, reactions: {}, created_at: Date.now() };
   knownMsgIds.add(msg.id);
   if (payload.media_type !== 'call_signal') { messages.push(msg); renderMessages(); }
    try { await sbFetch('bach_messages', { method: 'POST', body: JSON.stringify(msg) }); } catch (e) {}
