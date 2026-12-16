@@ -1813,7 +1813,12 @@ function bindOneSignalUser() {
   if (!me || !me.id) return;
   window.OneSignalDeferred = window.OneSignalDeferred || [];
   OneSignalDeferred.push(async function(OneSignal) {
-    try { await OneSignal.login(me.id); } catch (e) {}
+    try {
+      await OneSignal.login(me.id);
+      if (Notification.permission === 'granted') {
+        await OneSignal.User.PushSubscription.optIn();
+      }
+    } catch (e) {}
   });
 }
 
@@ -1823,9 +1828,6 @@ async function sendBackgroundPush(targetUserId, title, body, isCall = false) {
     const payload = {
       app_id: OS_APP_ID,
       target_channel: 'push',
-      isAnyWeb: true,
-      isAndroid: true,
-      isIos: true,
       include_aliases: { external_id: [targetUserId] },
       headings: { en: title, ru: title },
       contents: { en: body, ru: body },
@@ -1841,27 +1843,37 @@ async function sendBackgroundPush(targetUserId, title, body, isCall = false) {
     }
     await fetch('https://' + 'api.' + 'onesignal' + '.com/notifications', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': 'Key ' + OS_REST_KEY },
+      headers: {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Authorization': 'Key ' + OS_REST_KEY
+      },
       body: JSON.stringify(payload)
     });
   } catch (e) {}
 }
 
 async function requestSysNotifications() {
-  bindOneSignalUser();
-  if (window.OneSignalDeferred) {
-    window.OneSignalDeferred.push(async function(OneSignal) {
-      try {
-        await OneSignal.Notifications.requestPermission();
-        if (me && me.id) await OneSignal.login(me.id);
-        alert('Фоновые Push-уведомления включены! 🔔 Теперь звонки и сообщения разбудят телефон даже при закрытом приложении.');
-      } catch (e) {}
-    });
-    return;
-  }
-  if (!('Notification' in window)) return alert('Ваш браузер не поддерживает системные уведомления.');
+  if (!('Notification' in window)) return alert('Ваш браузер не поддерживает уведомления.');
   const perm = await Notification.requestPermission();
-  if (perm === 'granted') showSysNotification('Bach Messenger 🦋', 'Системные уведомления успешно включены!');
+  if (perm !== 'granted') {
+    return alert('Вы запретили уведомления! Зайдите в настройки браузера/телефона и разрешите уведомления для этого сайта.');
+  }
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  OneSignalDeferred.push(async function(OneSignal) {
+    try {
+      await OneSignal.Notifications.requestPermission();
+      await OneSignal.User.PushSubscription.optIn();
+      if (me && me.id) await OneSignal.login(me.id);
+      const subId = OneSignal.User.PushSubscription.id;
+      if (subId) {
+        alert('✅ Устройство успешно зарегистрировано для звонков! ID: ' + subId.slice(0, 8));
+      } else {
+        alert('⚠️ Разрешение дано, но Push-подписка не создалась. Проверьте путь /bach/ в OneSignal и откройте сайт в Chrome / Safari.');
+      }
+    } catch (e) {
+      alert('Ошибка подписки OneSignal: ' + (e && e.message ? e.message : e));
+    }
+  });
 }
 
 function showSysNotification(title, body) {
