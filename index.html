@@ -162,6 +162,7 @@
   .send-btn.recording { background: #ef4444; animation: pulseRec 1s infinite; }
   @keyframes pulseRec { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
   .rec-bar { flex: 1; display: flex; align-items: center; justify-content: space-between; background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.4); border-radius: 20px; padding: 8px 14px; font-size: 13px; color: #fca5a5; }
+
   #call-overlay { position: fixed; inset: 0; background: #0d0714; z-index: 200; display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 36px 20px; color: #fff; }
   #remote-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; background: #0d0714; }
   #local-video { position: absolute; top: 20px; right: 16px; width: 110px; height: 155px; object-fit: cover; border-radius: 16px; border: 2px solid #ec4899; z-index: 3; background: #1d132b; box-shadow: 0 8px 20px rgba(0,0,0,0.6); }
@@ -240,6 +241,7 @@
 </div>
 
 <div id="chat-list"></div>
+
 <div id="chat-view" class="hidden">
   <header>
     <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
@@ -250,14 +252,23 @@
         <div id="cv-sub" style="font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">в сети</div>
       </div>
     </div>
-    <div id="cv-call-actions" class="header-actions hidden">
-      <button class="icon-btn" title="Аудиозвонок" onclick="startCall(false)" style="font-size:16px;">📞</button>
-      <button class="icon-btn" title="Видеозвонок" onclick="startCall(true)" style="font-size:16px;">📹</button>
-      <button class="icon-btn" title="В чёрный список" onclick="blockCurrentPeer()" style="font-size:15px;color:#f43f5e;">🚫</button>
+    <div class="header-actions">
+      <button class="icon-btn" title="Поиск по чату" onclick="toggleChatSearch()" style="font-size:15px;">🔍</button>
+      <button id="btn-sub-channel" class="btn-primary hidden" style="width:auto;padding:7px 12px;font-size:12px;" onclick="toggleChannelSubscribe()">➕ Подписаться</button>
+      <div id="cv-call-actions" class="header-actions hidden">
+        <button class="icon-btn" title="Аудиозвонок" onclick="startCall(false)" style="font-size:16px;">📞</button>
+        <button class="icon-btn" title="Видеозвонок" onclick="startCall(true)" style="font-size:16px;">📹</button>
+        <button class="icon-btn" title="В чёрный список" onclick="blockCurrentPeer()" style="font-size:15px;color:#f43f5e;">🚫</button>
+      </div>
     </div>
   </header>
+  <div id="chat-search-bar" class="pinned-bar hidden" style="gap:8px;">
+    <input type="text" id="chat-search-input" placeholder="Поиск по сообщениям в этом чате..." style="padding:7px 12px;font-size:13px;" oninput="renderMessages()">
+    <button onclick="toggleChatSearch()" style="font-size:14px;color:#ec4899;padding:4px 8px;">✕</button>
+  </div>
   <div id="pinned-bar" class="pinned-bar hidden"><span id="pinned-text">📌 Закреплённое сообщение</span><button onclick="unpinMsg()" style="font-size:12px;color:#ec4899;">✕</button></div>
   <div id="messages"></div>
+
   <div id="sticker-drawer" class="sticker-drawer hidden">
     <div class="sticker-tabs">
       <button class="sticker-tab active" onclick="selectStickerPack('emoji', this)">😀 Эмодзи</button>
@@ -308,6 +319,7 @@
     <button class="call-btn end" onclick="rejectIncomingCall()" title="Отклонить">📵</button>
   </div>
 </div>
+
 <div id="newchat-modal" class="modal-bg hidden" onclick="if(event.target===this)closeModal('newchat-modal')">
   <div class="modal">
     <div class="modal-head"><h3>Найти человека или канал</h3><button onclick="closeModal('newchat-modal')">✕</button></div>
@@ -354,6 +366,7 @@
   </div>
 </div>
 
+
 <div id="settings-modal" class="modal-bg hidden" onclick="if(event.target===this)closeModal('settings-modal')">
   <div class="modal">
     <div class="modal-head"><h3>Настройки Bach</h3><button onclick="closeModal('settings-modal')">✕</button></div>
@@ -378,6 +391,7 @@
     <button class="btn-primary" onclick="saveSettings()" style="margin-bottom:10px;">Сохранить</button>
     <button class="btn-secondary" style="width:100%;margin-bottom:10px;" onclick="requestSysNotifications()">🔔 Включить системные уведомления</button>
     <button class="btn-secondary" style="width:100%;margin-bottom:10px;" onclick="inviteFriend()">🎁 Поделиться ссылкой на Bach</button>
+    <button class="btn-secondary" style="width:100%;margin-bottom:10px;" onclick="configureAppPin()">🔒 PIN-код защиты (<span id="pin-status-lbl">Выкл</span>)</button>
     <button class="btn-secondary" style="width:100%;margin-bottom:10px;" onclick="openBlacklistModal()">🚫 Чёрный список (<span id="bl-count">0</span>)</button>
     <button class="btn-secondary" style="width:100%;margin-bottom:10px;" onclick="openModal('privacy-modal')">📜 Политика конфиденциальности</button>
     <button class="btn-secondary" style="width:100%;color:#f43f5e;" onclick="logout()">Выйти из аккаунта</button>
@@ -408,6 +422,7 @@
   </div>
 </div>
 
+
 <div id="poll-modal" class="modal-bg hidden" onclick="if(event.target===this)closeModal('poll-modal')">
   <div class="modal">
     <div class="modal-head"><h3>Новый опрос 📊</h3><button onclick="closeModal('poll-modal')">✕</button></div>
@@ -431,6 +446,17 @@
     <button class="btn-primary" onclick="closeModal('privacy-modal')">Принимаю</button>
   </div>
 </div>
+<div id="pin-lock-screen" class="modal-bg hidden" style="z-index:300;background:var(--bg);">
+  <div class="auth-card" style="max-width:340px;">
+    <div style="font-size:42px;margin-bottom:10px;">🔒</div>
+    <h2 style="margin-bottom:6px;">Bach заблокирован</h2>
+    <p style="margin-bottom:14px;">Введите 4-значный PIN-код для входа</p>
+    <input type="password" id="pin-unlock-input" maxlength="4" inputmode="numeric" placeholder="••••" style="text-align:center;font-size:22px;letter-spacing:8px;margin-bottom:12px;" oninput="checkUnlockPin()">
+    <button class="btn-primary" onclick="checkUnlockPin(true)">Разблокировать</button>
+  </div>
+</div>
+
+
 <script>
 const SB_URL = 'https://' + 'bdzvwupijykcnovetley' + '.supabase.co';
 const SB_KEY = 'sb_publishable_Czu-Ha9VQQZ7akv2r3WcoA_gcixA3vl';
@@ -505,6 +531,7 @@ function createRingWavUrl(isIncoming) {
   }
   return URL.createObjectURL(new Blob([buffer], { type: 'audio/wav' }));
 }
+
 
 function startRingSound(mode) {
   stopRingSound();
@@ -590,6 +617,7 @@ let messages = [], statuses = [];
 let hiddenMsgIds = JSON.parse(localStorage.getItem('bach_hidden_msgs') || '[]');
 let blockedUserIds = JSON.parse(localStorage.getItem('bach_blocked_users') || '[]');
 
+
 function isUserBlocked(uid) {
   return !!uid && blockedUserIds.includes(uid);
 }
@@ -663,6 +691,8 @@ const SVG_STICKERS = {
     { id: 'f5', svg: '<svg viewBox="0 0 100 100"><g class="anim-float"><circle cx="50" cy="42" r="24" fill="#ef4444"/><path d="M50 66 Q46 78 52 88" stroke="#fff" stroke-width="3" fill="none"/></g></svg>' },
     { id: 'f6', svg: '<svg viewBox="0 0 100 100"><g class="anim-pulse"><rect x="18" y="32" width="64" height="40" rx="14" fill="#22c55e"/><text x="50" y="59" font-size="22" font-weight="bold" fill="#fff" text-anchor="middle">OK!</text></g></svg>' }
   ],
+
+
   pets: [
     { id: 'p1', svg: '<svg viewBox="0 0 100 100"><g class="anim-wiggle"><circle cx="50" cy="56" r="30" fill="#fb923c"/><polygon points="24,44 22,18 42,32" fill="#fb923c"/><polygon points="76,44 78,18 58,32" fill="#fb923c"/><circle cx="40" cy="52" r="4" fill="#1e1b4b"/><circle cx="60" cy="52" r="4" fill="#1e1b4b"/><polygon points="46,60 54,60 50,65" fill="#ec4899"/></g></svg>' },
     { id: 'p2', svg: '<svg viewBox="0 0 100 100"><g class="anim-float"><circle cx="50" cy="58" r="28" fill="#f8fafc"/><ellipse cx="38" cy="26" rx="7" ry="18" fill="#f8fafc"/><ellipse cx="62" cy="26" rx="7" ry="18" fill="#f8fafc"/><ellipse cx="38" cy="26" rx="3" ry="12" fill="#f472b6"/><ellipse cx="62" cy="26" rx="3" ry="12" fill="#f472b6"/><circle cx="41" cy="54" r="4" fill="#1e1b4b"/><circle cx="59" cy="54" r="4" fill="#1e1b4b"/></g></svg>' },
@@ -745,6 +775,7 @@ function compressImageToBlob(file, maxW = 1080) {
     reader.readAsDataURL(file);
   });
 }
+
 
 document.getElementById('auth-avatar-input').addEventListener('change', async (e) => {
   if (e.target.files[0]) {
@@ -837,6 +868,7 @@ async function syncUserToCloud() {
     });
   } catch (err) {}
 }
+
 
 let sbClient = null, realtimeChannel = null, realtimeReady = false;
 
@@ -962,6 +994,7 @@ async function loadAllData() {
   if (currentChat) renderMessages();
   if (!document.getElementById('newchat-modal').classList.contains('hidden')) renderDirectory();
 }
+
 
 function getPrivateChatId(id1, id2) { return 'dm_' + [id1, id2].sort().join('__'); }
 
@@ -1090,6 +1123,7 @@ function renderChatList() {
   }).join('');
 }
 
+
 function formatLastSeen(ts) {
   if (!ts) return 'был(а) недавно';
   const diff = Date.now() - Number(ts);
@@ -1107,10 +1141,60 @@ function setChatWallpaper(wp) {
   if (box) box.className = wp;
 }
 
+let subscribedChannelIds = JSON.parse(localStorage.getItem('bach_sub_channels') || '["ch_blog","ch_general"]');
+
+function getChannelSubCount(chId) {
+  const base = (chId === 'ch_blog' || chId === 'ch_general') ? Math.max(users.length, 2) : 1;
+  const extra = subscribedChannelIds.includes(chId) && base === 1 ? 1 : 0;
+  return base + extra;
+}
+
+function updateChannelSubUI() {
+  const btn = document.getElementById('btn-sub-channel');
+  if (!btn) return;
+  if (!currentChat || currentChat.type !== 'channel') {
+    btn.classList.add('hidden');
+    return;
+  }
+  btn.classList.remove('hidden');
+  const isSub = subscribedChannelIds.includes(currentChat.id);
+  btn.textContent = isSub ? '✓ Подписан' : '➕ Подписаться';
+  btn.className = isSub ? 'btn-secondary' : 'btn-primary';
+  btn.style.cssText = 'width:auto;padding:7px 12px;font-size:12px;';
+  document.getElementById('cv-sub').textContent = `👥 ${getChannelSubCount(currentChat.id)} подписчиков`;
+}
+
+function toggleChannelSubscribe() {
+  if (!currentChat || currentChat.type !== 'channel') return;
+  if (subscribedChannelIds.includes(currentChat.id)) {
+    subscribedChannelIds = subscribedChannelIds.filter(id => id !== currentChat.id);
+  } else {
+    subscribedChannelIds.push(currentChat.id);
+  }
+  localStorage.setItem('bach_sub_channels', JSON.stringify(subscribedChannelIds));
+  updateChannelSubUI();
+  renderChatList();
+}
+
+function toggleChatSearch() {
+  const bar = document.getElementById('chat-search-bar');
+  const inp = document.getElementById('chat-search-input');
+  bar.classList.toggle('hidden');
+  if (!bar.classList.contains('hidden')) {
+    inp.value = '';
+    inp.focus();
+  } else {
+    inp.value = '';
+    renderMessages();
+  }
+}
+
 function openChat(chatObj) {
   currentChat = chatObj;
   markChatRead(chatObj.id);
   cancelReply();
+  document.getElementById('chat-search-bar').classList.add('hidden');
+  document.getElementById('chat-search-input').value = '';
   document.getElementById('cv-title').textContent = chatObj.title;
   if (chatObj.type === 'private' && chatObj.peerId) {
     const peer = users.find(u => u.id === chatObj.peerId);
@@ -1120,6 +1204,7 @@ function openChat(chatObj) {
   }
   document.getElementById('cv-avatar').innerHTML = chatObj.isImg ? `<img src="${chatObj.avatar}">` : esc(chatObj.avatar);
   document.getElementById('cv-call-actions').classList.toggle('hidden', chatObj.type !== 'private');
+  updateChannelSubUI();
   document.getElementById('messages').className = localStorage.getItem('bach_wallpaper') || '';
   document.getElementById('chat-view').classList.remove('hidden');
   const isReadOnlyChannel = (chatObj.type === 'channel' && chatObj.ownerId && chatObj.ownerId !== 'system' && me && chatObj.ownerId !== me.id);
@@ -1130,18 +1215,20 @@ function openChat(chatObj) {
 }
 
 function closeChat() {
-  cancelVoiceRec();
   currentChat = null;
-  document.getElementById('chat-view').classList.add('hidden');
+  cancelReply();
+  if (isRecording) cancelVoiceRec();
   document.getElementById('sticker-drawer').classList.add('hidden');
+  document.getElementById('chat-view').classList.add('hidden');
   renderChatList();
 }
-
 function renderMessages() {
   if (!currentChat) return;
   markChatRead(currentChat.id);
   const box = document.getElementById('messages');
-  const list = messages.filter(m => m.chat_id === currentChat.id && !hiddenMsgIds.includes(m.id));
+  const searchQ = (document.getElementById('chat-search-input').value || '').trim().toLowerCase();
+  const list = messages.filter(m => m.chat_id === currentChat.id && !hiddenMsgIds.includes(m.id) && (!searchQ || (m.text || '').toLowerCase().includes(searchQ)));
+
   box.innerHTML = list.map(m => {
     const isMe = me && m.sender_id === me.id;
     const isSticker = m.media_type === 'sticker';
@@ -1181,7 +1268,11 @@ function renderMessages() {
         }).join('')}</div>`;
       } catch (e) {}
     }
-    const ticksHtml = isMe ? `<span class="msg-ticks">${(Date.now() - (m.created_at || 0)) > 4000 ? '✓✓' : '✓'}</span>` : '';
+    const viewsCount = currentChat.type === 'channel' ? Math.max(1, getChannelSubCount(currentChat.id)) : 0;
+    const ticksHtml = currentChat.type === 'channel'
+      ? `<span style="opacity:0.85;">👁 ${viewsCount}</span>`
+      : (isMe ? `<span class="msg-ticks">${(Date.now() - (m.created_at || 0)) > 4000 ? '✓✓' : '✓'}</span>` : '');
+
     const stickerHtml = m.media ? `<img class="custom-sticker-msg" src="${m.media}">` : `<div class="sticker-svg-msg">${getStickerSvg(m.text)}</div>`;
     const bodyHtml = pollHtml || (isSticker ? stickerHtml : textHtml);
     return `<div class="msg ${isMe ? 'me' : ''} ${isSticker ? 'sticker-msg' : ''}" onclick='openMsgActions(${JSON.stringify(m.id)})'><div class="msg-sender">${esc(m.sender_name || 'Участник')}</div>${quoteHtml}${bodyHtml}${mediaHtml}${reactHtml}<div class="msg-meta">${m.edited ? '<span>изм.</span>' : ''}<span>${esc(m.time || '')}</span>${ticksHtml}</div></div>`;
@@ -1311,7 +1402,6 @@ function cancelReply() {
   const bar = document.getElementById('reply-bar');
   if (bar) bar.classList.add('hidden');
 }
-
 async function forwardSelectedMsg() {
   if (!selectedMsg) return;
   const msgToFwd = selectedMsg;
@@ -1346,6 +1436,7 @@ function sendMyLocation() {
     await pushMessage({ text: '📍 Геопозиция: ' + mapUrl });
   }, () => alert('Разрешите доступ к геолокации в настройках телефона.'));
 }
+
 let lastTypingSent = 0;
 function onComposerInput() {
   updateActionBtn();
@@ -1386,7 +1477,6 @@ async function votePoll(e, msgId, optIdx) {
   renderMessages();
   await sbFetch('bach_messages?id=eq.' + encodeURIComponent(msgId), { method: 'PATCH', body: JSON.stringify({ reactions: r }) });
 }
-
 async function pushMessage(payload) {
   const now = new Date();
   const time = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
@@ -1546,7 +1636,6 @@ async function startCall(isVideo) {
   await peerConnection.setLocalDescription(offer);
   await sendCallSignal(activeCallChatId, { type: 'offer', callId: activeCallId, isVideo, sdp: offer, callerId: me.id, callerName: me.name, callerAvatar: me.avatar || '' });
 }
-
 function createPeerConnection() {
   peerConnection = new RTCPeerConnection(RTC_CONFIG);
   peerConnection.onicecandidate = (e) => {
@@ -1563,6 +1652,7 @@ function createPeerConnection() {
     else if (['disconnected', 'failed', 'closed'].includes(peerConnection.connectionState)) endCall(false);
   };
 }
+
 async function handleIncomingSignalData(chatId, data) {
   if (!me || !data) return;
   if (data.type === 'offer') {
@@ -1623,7 +1713,6 @@ async function rejectIncomingCall() {
   if (activeCallChatId && activeCallId) await sendCallSignal(activeCallChatId, { type: 'hangup', callId: activeCallId });
   endCall(false);
 }
-
 function setupCallUI(name, avatar, isImg, isVideo, isIncoming) {
   document.getElementById('call-peer-name').textContent = name;
   document.getElementById('call-avatar').innerHTML = isImg ? `<img src="${avatar}">` : esc(avatar);
@@ -1712,7 +1801,6 @@ async function endCall(notifyPeer) {
   activeCallId = null; activeCallChatId = null; activeCallPeerId = null; incomingOfferPayload = null; pendingIceCandidates = [];
   callWasConnected = false; isOutgoingCall = false; callLogChatId = null;
 }
-
 function openMsgActions(msgId) {
   selectedMsg = messages.find(m => m.id === msgId);
   if (!selectedMsg) return;
@@ -1852,6 +1940,37 @@ async function createChannel() {
   renderChatList();
   await sbFetch('bach_channels', { method: 'POST', body: JSON.stringify(ch) });
 }
+
+function configureAppPin() {
+  const cur = localStorage.getItem('bach_app_pin') || '';
+  if (cur) {
+    if (confirm('PIN-код защиты сейчас ВКЛЮЧЁН. Отключить его?')) {
+      localStorage.removeItem('bach_app_pin');
+      document.getElementById('pin-status-lbl').textContent = 'Выкл';
+      alert('PIN-код отключён');
+    }
+    return;
+  }
+  const pin = prompt('Придумайте 4-значный PIN-код из цифр для защиты входа в Bach:');
+  if (!pin) return;
+  if (!/^\d{4}$/.test(pin.trim())) return alert('PIN-код должен состоять ровно из 4 цифр (например: 1234).');
+  localStorage.setItem('bach_app_pin', pin.trim());
+  document.getElementById('pin-status-lbl').textContent = 'Вкл';
+  alert('🔒 PIN-код установлен! При следующем входе Bach попросит ввести этот код.');
+}
+
+function checkUnlockPin(showErr = false) {
+  const saved = localStorage.getItem('bach_app_pin') || '';
+  const inp = document.getElementById('pin-unlock-input');
+  if (!saved || inp.value === saved) {
+    inp.value = '';
+    document.getElementById('pin-lock-screen').classList.add('hidden');
+  } else if (showErr || inp.value.length === 4) {
+    inp.value = '';
+    alert('Неверный PIN-код');
+  }
+}
+
 function openSettingsModal() {
   if (!me) return;
   document.getElementById('set-name').value = me.name || '';
@@ -1863,6 +1982,8 @@ function openSettingsModal() {
   document.getElementById('set-avatar-prev').innerHTML = tempSetAvatar ? `<img src="${tempSetAvatar}">` : '🦋';
   const blEl = document.getElementById('bl-count');
   if (blEl) blEl.textContent = blockedUserIds.length;
+  const pinLbl = document.getElementById('pin-status-lbl');
+  if (pinLbl) pinLbl.textContent = localStorage.getItem('bach_app_pin') ? 'Вкл' : 'Выкл';
   openModal('settings-modal');
 }
 
@@ -1994,6 +2115,7 @@ function showSysNotification(title, body) {
   if (!me || (!sess && !loggedFromEmail)) {
     document.getElementById('auth-screen').classList.remove('hidden');
   } else {
+    if (localStorage.getItem('bach_app_pin')) openModal('pin-lock-screen');
     try {
       const cached = JSON.parse(localStorage.getItem('bach_cache_v1') || 'null');
       if (cached) { users = cached.users || []; channels = cached.channels || channels; messages = cached.messages || []; renderChatList(); }
