@@ -2339,8 +2339,14 @@ async function sendBackgroundPush(targetUserId, title, body, isCall = false, cha
       headings: { en: title, ru: title },
       contents: { en: body, ru: body },
       url: targetUrl,
+      chrome_web_icon: 'https://' + 'bachlive.github.io' + '/bach/icon-192.png',
+      chrome_web_badge: 'https://' + 'bachlive.github.io' + '/bach/icon-192.png',
+      firefox_icon: 'https://' + 'bachlive.github.io' + '/bach/icon-192.png',
+      ios_sound: 'default',
+      android_sound: 'default',
       priority: 10,
-      ttl: isCall ? 45 : 86400
+      ttl: isCall ? 45 : 86400,
+      web_push_topic: isCall ? 'bach_call' : ('bach_msg_' + (chatId || 'general'))
     };
     if (isCall) {
       payload.web_buttons = [
