@@ -1903,7 +1903,8 @@ async function startCall(isVideo) {
   pendingIceCandidates = new Array();
   callWasConnected = false;
   isOutgoingCall = true;
-  sendBackgroundPush(currentChat.peerId, isVideo ? '📹 Входящий видеозвонок Bach' : '📞 Входящий звонок Bach', (me.name || 'Собеседник') + ' вызывает вас — нажмите, чтобы ответить', true, currentChat.id);
+   await sendBackgroundPush(currentChat.peerId, isVideo ? '📹 Входящий видеозвонок Bach' : '📞 Входящий звонок Bach', (me.name || 'Собеседник') + ' вызывает вас — нажмите, чтобы ответить', true, currentChat.id);
+
   callLogChatId = currentChat.id;
   callLogIsVideo = isVideo;
   try {
@@ -2387,39 +2388,30 @@ function bindOneSignalUser() {
   });
 }
 
+function bindOneSignalUser() {
+  if (!me || !me.id) return;
+  window.OneSignalDeferred = window.OneSignalDeferred || new Array();
+  OneSignalDeferred.push(async function(OneSignal) {
+    try {
+      await OneSignal.login(me.id);
+      if (Notification.permission === 'granted') {
+        await OneSignal.User.PushSubscription.optIn();
+      }
+    } catch (e) {}
+  });
+}
+
 async function sendBackgroundPush(targetUserId, title, body, isCall = false, chatId = '') {
   if (!targetUserId) return;
   try {
-    const targetUrl = 'https://' + 'bachlive.github.io' + '/bach/' + (chatId ? ('?chat=' + encodeURIComponent(chatId)) : '');
-    const payload = {
-      app_id: OS_APP_ID,
-      target_channel: 'push',
-      include_aliases: { external_id: new Array(targetUserId) },
-      headings: { en: title, ru: title },
-      contents: { en: body, ru: body },
-      url: targetUrl,
-      chrome_web_icon: 'https://' + 'bachlive.github.io' + '/bach/icon-192.png',
-      chrome_web_badge: 'https://' + 'bachlive.github.io' + '/bach/icon-192.png',
-      firefox_icon: 'https://' + 'bachlive.github.io' + '/bach/icon-192.png',
-      ios_sound: 'default',
-      android_sound: 'default',
-      priority: 10,
-      ttl: isCall ? 45 : 86400,
-      web_push_topic: isCall ? 'bach_call' : ('bach_msg_' + (chatId || 'general'))
-    };
-    if (isCall) {
-      payload.web_buttons = new Array(
-        { id: 'answer', text: '📞 Ответить', url: targetUrl },
-        { id: 'decline', text: '📵 Отклонить', url: targetUrl }
-      );
-    }
-    await fetch('https://' + 'api.' + 'onesignal' + '.com/notifications', {
+    await fetch(SB_URL + '/functions/v1/send-push', {
       method: 'POST',
       headers: {
-        'Content-Type': 'application/json; charset=utf-8',
-        'Authorization': 'Key ' + OS_REST_KEY
+        'Content-Type': 'application/json',
+        'apikey': SB_KEY,
+        'Authorization': 'Bearer ' + getAuthToken()
       },
-      body: JSON.stringify(payload)
+      body: JSON.stringify({ targetUserId, title, body, isCall, chatId })
     });
   } catch (e) {}
 }
@@ -2449,7 +2441,6 @@ async function requestSysNotifications() {
 
 function showSysNotification(title, body, chatId = '') {
   if (!('Notification' in window) || Notification.permission !== 'granted') return;
-  if (document.visibilityState === 'visible' && currentChat) return;
   const openTargetChat = () => {
     window.focus();
     if (!chatId) return;
