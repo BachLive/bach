@@ -15,7 +15,7 @@
   document.head.appendChild(osSdk);
 </script>
 <script>
-  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  window.OneSignalDeferred = window.OneSignalDeferred || new Array();
   OneSignalDeferred.push(async function(OneSignal) {
     await OneSignal.init({
       appId: "62440589-d1cf-4a73-8cf4-b8b1cc42708d",
@@ -138,6 +138,8 @@
   #messages.wp-stars { background-image: radial-gradient(rgba(255,255,255,0.16) 1px, transparent 1px), radial-gradient(rgba(236,72,153,0.2) 1px, transparent 1px); background-size: 28px 28px; background-position: 0 0, 14px 14px; }
   #messages.wp-aurora { background: linear-gradient(160deg, rgba(16,185,129,0.14), rgba(139,92,246,0.18), rgba(236,72,153,0.15)); }
   #messages.wp-lavender { background: radial-gradient(circle at 20% 20%, rgba(168,85,247,0.24), transparent 50%), radial-gradient(circle at 80% 80%, rgba(56,189,248,0.18), transparent 50%); }
+  #messages.wp-gold { background: radial-gradient(circle at top left, rgba(245,158,11,0.24), transparent 55%), radial-gradient(circle at bottom right, rgba(236,72,153,0.22), transparent 55%); }
+  .vip-badge { display: inline-flex; align-items: center; gap: 3px; background: linear-gradient(135deg, #f59e0b, #fbbf24); color: #1e1b4b; font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 8px; margin-left: 5px; vertical-align: middle; }
   body.font-sm .msg { font-size: 13px; }
   body.font-lg .msg { font-size: 17px; }
   .unread-badge { background: var(--accent); color: #fff; font-size: 11px; font-weight: 700; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(236,72,153,0.4); }
@@ -195,6 +197,7 @@
 </style>
 </head>
 <body>
+
 <div id="auth-screen" class="hidden">
   <div class="auth-card">
     <div class="logo-wrap"><img src="/bach/icon-192.png" onerror="this.remove();this.parentNode.textContent='🦋'" alt="Bach"></div>
@@ -282,6 +285,7 @@
     <div class="sticker-tabs">
       <button class="sticker-tab active" onclick="selectStickerPack('emoji', this)">😀 Эмодзи</button>
       <button class="sticker-tab" onclick="selectStickerPack('my', this)">🌟 Мои</button>
+      <button class="sticker-tab" style="color:#fbbf24;" onclick="selectStickerPack('vip', this)">👑 VIP</button>
       <button class="sticker-tab" onclick="selectStickerPack('bach', this)">🦋 Bach</button>
       <button class="sticker-tab" onclick="selectStickerPack('love', this)">💖 Любовь</button>
       <button class="sticker-tab" onclick="selectStickerPack('fun', this)">🎉 Праздник</button>
@@ -384,7 +388,6 @@
   </div>
 </div>
 
-
 <div id="story-modal" class="modal-bg hidden" onclick="if(event.target===this)closeModal('story-modal')">
   <div class="modal">
     <div class="modal-head"><h3>Статус на 24 часа</h3><button onclick="closeModal('story-modal')">✕</button></div>
@@ -421,7 +424,6 @@
   </div>
 </div>
 
-
 <div id="settings-modal" class="modal-bg hidden" onclick="if(event.target===this)closeModal('settings-modal')">
   <div class="modal">
     <div class="modal-head"><h3>Настройки Bach</h3><button onclick="closeModal('settings-modal')">✕</button></div>
@@ -436,12 +438,13 @@
     <div class="switch-row"><span>Светлая розовая тема</span><input type="checkbox" id="set-light-theme" style="width:20px;height:20px;" onchange="toggleTheme(this.checked)"></div>
     <div class="field">
       <label>Обои фона чатов</label>
-      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px;">
+      <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:5px;">
         <button type="button" class="btn-secondary" style="padding:7px 2px;font-size:11px;" onclick="setChatWallpaper('')">Классика</button>
         <button type="button" class="btn-secondary" style="padding:7px 2px;font-size:11px;" onclick="setChatWallpaper('wp-sunset')">Закат</button>
         <button type="button" class="btn-secondary" style="padding:7px 2px;font-size:11px;" onclick="setChatWallpaper('wp-stars')">Звёзды</button>
         <button type="button" class="btn-secondary" style="padding:7px 2px;font-size:11px;" onclick="setChatWallpaper('wp-aurora')">Сияние</button>
         <button type="button" class="btn-secondary" style="padding:7px 2px;font-size:11px;" onclick="setChatWallpaper('wp-lavender')">Лаванда</button>
+        <button type="button" class="btn-secondary" style="padding:7px 2px;font-size:11px;color:#fbbf24;" onclick="setChatWallpaper('wp-gold', true)">👑 Золото</button>
       </div>
     </div>
     <div class="field">
@@ -453,6 +456,11 @@
       </div>
     </div>
     <button class="btn-primary" onclick="saveSettings()" style="margin-bottom:10px;">Сохранить</button>
+    <div style="background:linear-gradient(135deg,rgba(245,158,11,0.18),rgba(236,72,153,0.18));border:1px solid rgba(245,158,11,0.45);border-radius:16px;padding:14px;margin-bottom:12px;text-align:left;">
+      <div style="font-weight:700;font-size:15px;color:#fbbf24;margin-bottom:4px;">👑 Bach VIP (199 ₽)</div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.45;margin-bottom:10px;">Корона <strong>👑 VIP</strong> рядом с именем, золотые обои, закрытый пак стикеров, файлы до 200 МБ, голосовые до 5 мин и топ-позиция ваших каналов! Активируется автоматически сразу после оплаты.</div>
+      <button type="button" class="btn-primary" style="background:linear-gradient(135deg,#f59e0b,#ec4899);" onclick="openDonateVip()">👑 Оформить VIP за 199 ₽</button>
+    </div>
     <button class="btn-secondary" style="width:100%;margin-bottom:10px;" onclick="requestSysNotifications()">🔔 Включить системные уведомления</button>
     <button class="btn-secondary" style="width:100%;margin-bottom:10px;" onclick="inviteFriend()">🎁 Поделиться ссылкой на Bach</button>
     <button class="btn-secondary" style="width:100%;margin-bottom:10px;" onclick="configureAppPin()">🔒 PIN-код защиты (<span id="pin-status-lbl">Выкл</span>)</button>
@@ -520,7 +528,6 @@
   </div>
 </div>
 
-
 <script>
 const SB_URL = 'https://' + 'bdzvwupijykcnovetley' + '.supabase.co';
 const SB_KEY = 'sb_publishable_Czu-Ha9VQQZ7akv2r3WcoA_gcixA3vl';
@@ -560,7 +567,6 @@ function playSendSound() {
   playTone(520, 0.08, 'sine', 0, 0.09);
   playTone(740, 0.1, 'sine', 0.05, 0.08);
 }
-
 let ringAudioEl = null;
 
 function createRingWavUrl(isIncoming) {
@@ -574,7 +580,7 @@ function createRingWavUrl(isIncoming) {
   view.setUint16(22, 1, true); view.setUint32(24, sampleRate, true); view.setUint32(28, sampleRate, true);
   view.setUint16(32, 1, true); view.setUint16(34, 8, true); writeStr(36, 'data');
   view.setUint32(40, numSamples, true);
-  const notes = [523.25, 659.25, 783.99, 1046.50, 783.99, 659.25];
+  const notes = new Array(523.25, 659.25, 783.99, 1046.50, 783.99, 659.25);
   for (let i = 0; i < numSamples; i++) {
     const t = i / sampleRate;
     let wave = 0;
@@ -593,7 +599,7 @@ function createRingWavUrl(isIncoming) {
     }
     view.setUint8(44 + i, Math.max(0, Math.min(255, Math.round(wave * 110 + 128))));
   }
-  return URL.createObjectURL(new Blob([buffer], { type: 'audio/wav' }));
+  return URL.createObjectURL(new Blob(new Array(buffer), { type: 'audio/wav' }));
 }
 
 function startRingSound(mode) {
@@ -603,7 +609,7 @@ function startRingSound(mode) {
     ringAudioEl.loop = true;
     ringAudioEl.play().catch(() => {});
   } catch (e) {}
-  if (navigator.vibrate && mode === 'incoming') navigator.vibrate([400, 200, 400, 200, 400]);
+  if (navigator.vibrate && mode === 'incoming') navigator.vibrate(new Array(400, 200, 400, 200, 400));
 }
 
 function stopRingSound() {
@@ -611,7 +617,6 @@ function stopRingSound() {
   if (ringInterval) { clearInterval(ringInterval); ringInterval = null; }
   if (navigator.vibrate) navigator.vibrate(0);
 }
-
 function getAuthToken() {
   const sess = JSON.parse(localStorage.getItem('bach_session') || 'null');
   return (sess && sess.access_token) ? sess.access_token : SB_KEY;
@@ -665,20 +670,22 @@ async function sbAuthFetch(endpoint, bodyObj) {
   if (!res.ok) throw new Error(data.msg || data.error_description || 'Ошибка авторизации');
   return data;
 }
-
 function normPhone10(val) {
   const digits = String(val || '').replace(/\D/g, '');
   return digits.length >= 10 ? digits.slice(-10) : digits;
 }
 
 let me = JSON.parse(localStorage.getItem('bach_me') || 'null');
-let users = [], channels = [
+let users = new Array();
+let channels = new Array(
   { id: 'ch_blog', title: 'История жизни (Блог)', bio: 'Личный блог и заметки сообщества Bach', owner_id: 'system' },
   { id: 'ch_general', title: 'Общий чат Bach', bio: 'Общение всех участников мессенджера', owner_id: 'system' }
-];
-let messages = [], statuses = [];
+);
+let messages = new Array();
+let statuses = new Array();
 let hiddenMsgIds = JSON.parse(localStorage.getItem('bach_hidden_msgs') || '[]');
 let blockedUserIds = JSON.parse(localStorage.getItem('bach_blocked_users') || '[]');
+
 function isUserBlocked(uid) {
   return !!uid && blockedUserIds.includes(uid);
 }
@@ -716,17 +723,22 @@ function openBlacklistModal() {
   }
   openModal('blacklist-modal');
 }
-
 let phonebookContacts = JSON.parse(localStorage.getItem('bach_pb') || '[]');
 let activeTab = 'all', currentChat = null, selectedMsg = null, tempAuthAvatar = '', tempSetAvatar = '';
-const EMOJI_LIST = [
+const EMOJI_LIST = new Array(
   '😀','😂','🤣','😊','😍','🥰','😘','🤩','🥳','😎','🤔','🤗','🤭','🤫','😴','🤤','😭','😢','😡','🤯','😱','🥶','🥵','🤢',
   '❤️','🩷','🧡','💛','💚','💙','💜','🖤','🤍','💔','❣️','💕','💞','💓','💗','💖','💘','💝','🦋','🌸','🌹','🌷','🌺','✨',
   '🔥','⭐','🌟','💫','🎉','🎊','🎁','🎈','🥂','🍾','☕','🍰','🍓','🍒','🍑','🍕','👑','💎','🚀','🌈','☀️','🌙','⚡','❄️',
   '👍','👎','👏','🙌','🤝','🙏','💪','✌️','🤞','🤟','🤘','👌','👋','🫶','👀','💋','💯','✅','❌','🎵','🎶','📞','📹','💬'
-];
+);
 const SVG_STICKERS = {
-  bach: [
+  vip: new Array(
+    { id: 'v1', svg: '<svg viewBox="0 0 100 100"><g class="anim-float"><path d="M18 72 L26 28 L44 48 L50 20 L56 48 L74 28 L82 72 Z" fill="#fbbf24" stroke="#f59e0b" stroke-width="3"/><rect x="18" y="75" width="64" height="10" rx="5" fill="#ec4899"/></g></svg>' },
+    { id: 'v2', svg: '<svg viewBox="0 0 100 100"><g class="anim-pulse"><polygon points="50,12 85,40 50,88 15,40" fill="#38bdf8"/><polygon points="50,12 68,40 50,88 32,40" fill="#fde047" opacity="0.7"/></g></svg>' },
+    { id: 'v3', svg: '<svg viewBox="0 0 100 100"><g class="anim-spin"><circle cx="50" cy="50" r="36" fill="#fbbf24" stroke="#d97706" stroke-width="4"/><text x="50" y="58" font-size="24" font-weight="bold" fill="#1e1b4b" text-anchor="middle">VIP</text></g></svg>' },
+    { id: 'v4', svg: '<svg viewBox="0 0 100 100"><g class="anim-float"><path d="M50 50 C18 12, 4 45, 30 60 C10 75, 30 95, 50 70 C70 95, 90 75, 70 60 C96 45, 82 12, 50 50 Z" fill="#fbbf24"/><circle cx="50" cy="55" r="5" fill="#ec4899"/></g></svg>' }
+  ),
+  bach: new Array(
     { id: 'b1', svg: '<svg viewBox="0 0 100 100"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f472b6"/><stop offset="100%" stop-color="#8b5cf6"/></linearGradient></defs><g class="anim-float"><path d="M50 50 C20 15, 5 45, 30 60 C10 75, 30 95, 50 70 C70 95, 90 75, 70 60 C95 45, 80 15, 50 50 Z" fill="url(#g1)"/><circle cx="50" cy="55" r="4" fill="#fff"/></g></svg>' },
     { id: 'b2', svg: '<svg viewBox="0 0 100 100"><defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fb7185"/><stop offset="100%" stop-color="#d946ef"/></linearGradient></defs><g class="anim-pulse"><path d="M50 85 C20 65, 10 40, 28 25 C40 15, 50 28, 50 35 C50 28, 60 15, 72 25 C90 40, 80 65, 50 85 Z" fill="url(#g2)"/><path d="M32 32 Q38 26 42 34" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></g></svg>' },
     { id: 'b3', svg: '<svg viewBox="0 0 100 100"><g class="anim-wiggle"><circle cx="50" cy="50" r="38" fill="#f472b6"/><circle cx="37" cy="43" r="5" fill="#1e1b4b"/><circle cx="63" cy="43" r="5" fill="#1e1b4b"/><path d="M35 60 Q50 75 65 60" stroke="#1e1b4b" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="28" cy="54" r="5" fill="#fbcfe8"/><circle cx="72" cy="54" r="5" fill="#fbcfe8"/></g></svg>' },
@@ -735,50 +747,50 @@ const SVG_STICKERS = {
     { id: 'b6', svg: '<svg viewBox="0 0 100 100"><g class="anim-wiggle"><circle cx="50" cy="55" r="30" fill="#a855f7"/><polygon points="24,42 20,16 42,30" fill="#a855f7"/><polygon points="76,42 80,16 58,30" fill="#a855f7"/><circle cx="40" cy="52" r="4" fill="#fff"/><circle cx="60" cy="52" r="4" fill="#fff"/><path d="M45 63 Q50 68 55 63" stroke="#fff" stroke-width="3" fill="none"/></g></svg>' },
     { id: 'b7', svg: '<svg viewBox="0 0 100 100"><g class="anim-float"><path d="M55 18 A32 32 0 1 0 82 68 A26 26 0 1 1 55 18 Z" fill="#fde047"/><circle cx="72" cy="30" r="4" fill="#f472b6"/></g></svg>' },
     { id: 'b8', svg: '<svg viewBox="0 0 100 100"><g class="anim-pulse"><polygon points="50,15 82,42 50,88 18,42" fill="#38bdf8"/><polygon points="50,15 66,42 50,88 34,42" fill="#bae6fd" opacity="0.6"/></g></svg>' }
-  ],
-  love: [
+  ),
+  love: new Array(
     { id: 'l1', svg: '<svg viewBox="0 0 100 100"><g class="anim-pulse"><path d="M50 86 C15 62, 10 34, 30 22 C42 15, 50 28, 50 34 C50 28, 58 15, 70 22 C90 34, 85 62, 50 86 Z" fill="#ec4899"/><path d="M50 74 C28 58, 25 40, 37 33 C44 29, 50 37, 50 41 C50 37, 56 29, 63 33 C75 40, 72 58, 50 74 Z" fill="#fbcfe8"/></g></svg>' },
     { id: 'l2', svg: '<svg viewBox="0 0 100 100"><g class="anim-wiggle"><circle cx="50" cy="50" r="38" fill="#fb7185"/><path d="M30 42 C30 35, 38 35, 38 42 C38 35, 46 35, 46 42 C46 48, 38 54, 38 54 C38 54, 30 48, 30 42 Z" fill="#fff"/><path d="M54 42 C54 35, 62 35, 62 42 C62 35, 70 35, 70 42 C70 48, 62 54, 62 54 C62 54, 54 48, 54 42 Z" fill="#fff"/><path d="M36 64 Q50 76 64 64" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></g></svg>' },
     { id: 'l3', svg: '<svg viewBox="0 0 100 100"><g class="anim-float"><rect x="16" y="28" width="68" height="46" rx="8" fill="#f472b6"/><polyline points="16,30 50,55 84,30" fill="none" stroke="#fff" stroke-width="4"/><path d="M50 64 C42 58, 40 50, 45 47 C48 45, 50 48, 50 50 C50 48, 52 45, 55 47 C60 50, 58 58, 50 64 Z" fill="#be185d"/></g></svg>' },
     { id: 'l4', svg: '<svg viewBox="0 0 100 100"><g class="anim-wiggle"><circle cx="50" cy="40" r="22" fill="#e11d48"/><path d="M50 62 L50 88 M50 74 L36 66 M50 78 L64 70" stroke="#22c55e" stroke-width="5" stroke-linecap="round"/></g></svg>' },
     { id: 'l5', svg: '<svg viewBox="0 0 100 100"><g class="anim-pulse"><circle cx="38" cy="54" r="22" fill="#f43f5e"/><circle cx="62" cy="54" r="22" fill="#ec4899" opacity="0.85"/><text x="50" y="60" font-size="22" font-weight="bold" fill="#fff" text-anchor="middle">LOVE</text></g></svg>' },
     { id: 'l6', svg: '<svg viewBox="0 0 100 100"><g class="anim-float"><path d="M25 60 Q50 20 75 60 Q50 85 25 60 Z" fill="#fb7185"/><circle cx="42" cy="50" r="4" fill="#fff"/><circle cx="58" cy="50" r="4" fill="#fff"/></g></svg>' }
-  ],
-  fun: [
+  ),
+  fun: new Array(
     { id: 'f1', svg: '<svg viewBox="0 0 100 100"><g class="anim-wiggle"><polygon points="22,82 44,24 78,58" fill="#f59e0b"/><circle cx="68" cy="24" r="6" fill="#ec4899"/><circle cx="82" cy="38" r="5" fill="#38bdf8"/><circle cx="52" cy="16" r="5" fill="#4ade80"/></g></svg>' },
     { id: 'f2', svg: '<svg viewBox="0 0 100 100"><g class="anim-float"><rect x="24" y="42" width="52" height="40" rx="6" fill="#ec4899"/><rect x="20" y="32" width="60" height="12" rx="4" fill="#f472b6"/><rect x="46" y="32" width="8" height="50" fill="#fde047"/></g></svg>' },
     { id: 'f3', svg: '<svg viewBox="0 0 100 100"><g class="anim-pulse"><circle cx="50" cy="50" r="38" fill="#fbbf24"/><rect x="26" y="38" width="20" height="12" rx="3" fill="#1e1b4b"/><rect x="54" y="38" width="20" height="12" rx="3" fill="#1e1b4b"/><line x1="46" y1="42" x2="54" y2="42" stroke="#1e1b4b" stroke-width="4"/><path d="M36 64 Q50 74 64 64" stroke="#1e1b4b" stroke-width="5" fill="none" stroke-linecap="round"/></g></svg>' },
     { id: 'f4', svg: '<svg viewBox="0 0 100 100"><g class="anim-wiggle"><path d="M30 78 L36 36 L64 36 L70 78 Z" fill="#fef08a"/><path d="M35 46 L65 46" stroke="#f59e0b" stroke-width="6"/><circle cx="50" cy="26" r="8" fill="#fff"/></g></svg>' },
     { id: 'f5', svg: '<svg viewBox="0 0 100 100"><g class="anim-float"><circle cx="50" cy="42" r="24" fill="#ef4444"/><path d="M50 66 Q46 78 52 88" stroke="#fff" stroke-width="3" fill="none"/></g></svg>' },
     { id: 'f6', svg: '<svg viewBox="0 0 100 100"><g class="anim-pulse"><rect x="18" y="32" width="64" height="40" rx="14" fill="#22c55e"/><text x="50" y="59" font-size="22" font-weight="bold" fill="#fff" text-anchor="middle">OK!</text></g></svg>' }
-  ],
-  pets: [
+  ),
+  pets: new Array(
     { id: 'p1', svg: '<svg viewBox="0 0 100 100"><g class="anim-wiggle"><circle cx="50" cy="56" r="30" fill="#fb923c"/><polygon points="24,44 22,18 42,32" fill="#fb923c"/><polygon points="76,44 78,18 58,32" fill="#fb923c"/><circle cx="40" cy="52" r="4" fill="#1e1b4b"/><circle cx="60" cy="52" r="4" fill="#1e1b4b"/><polygon points="46,60 54,60 50,65" fill="#ec4899"/></g></svg>' },
     { id: 'p2', svg: '<svg viewBox="0 0 100 100"><g class="anim-float"><circle cx="50" cy="58" r="28" fill="#f8fafc"/><ellipse cx="38" cy="26" rx="7" ry="18" fill="#f8fafc"/><ellipse cx="62" cy="26" rx="7" ry="18" fill="#f8fafc"/><ellipse cx="38" cy="26" rx="3" ry="12" fill="#f472b6"/><ellipse cx="62" cy="26" rx="3" ry="12" fill="#f472b6"/><circle cx="41" cy="54" r="4" fill="#1e1b4b"/><circle cx="59" cy="54" r="4" fill="#1e1b4b"/></g></svg>' },
     { id: 'p3', svg: '<svg viewBox="0 0 100 100"><g class="anim-wiggle"><circle cx="30" cy="34" r="12" fill="#92400e"/><circle cx="70" cy="34" r="12" fill="#92400e"/><circle cx="50" cy="56" r="30" fill="#b45309"/><circle cx="50" cy="63" r="12" fill="#fde68a"/><circle cx="40" cy="50" r="4" fill="#1e1b4b"/><circle cx="60" cy="50" r="4" fill="#1e1b4b"/><circle cx="50" cy="59" r="4" fill="#1e1b4b"/></g></svg>' },
     { id: 'p4', svg: '<svg viewBox="0 0 100 100"><g class="anim-pulse"><circle cx="32" cy="34" r="11" fill="#1e1b4b"/><circle cx="68" cy="34" r="11" fill="#1e1b4b"/><circle cx="50" cy="56" r="30" fill="#fff"/><ellipse cx="39" cy="52" rx="7" ry="9" fill="#1e1b4b"/><ellipse cx="61" cy="52" rx="7" ry="9" fill="#1e1b4b"/><circle cx="39" cy="50" r="3" fill="#fff"/><circle cx="61" cy="50" r="3" fill="#fff"/></g></svg>' },
     { id: 'p5', svg: '<svg viewBox="0 0 100 100"><g class="anim-float"><polygon points="50,82 22,42 36,20 50,36 64,20 78,42" fill="#f97316"/><polygon points="50,82 32,54 68,54" fill="#fff"/><circle cx="40" cy="48" r="4" fill="#1e1b4b"/><circle cx="60" cy="48" r="4" fill="#1e1b4b"/></g></svg>' },
     { id: 'p6', svg: '<svg viewBox="0 0 100 100"><g class="anim-wiggle"><ellipse cx="50" cy="58" rx="32" ry="26" fill="#4ade80"/><circle cx="36" cy="34" r="11" fill="#4ade80"/><circle cx="64" cy="34" r="11" fill="#4ade80"/><circle cx="36" cy="34" r="5" fill="#1e1b4b"/><circle cx="64" cy="34" r="5" fill="#1e1b4b"/><path d="M36 62 Q50 72 64 62" stroke="#1e1b4b" stroke-width="4" fill="none"/></g></svg>' }
-  ],
-  magic: [
+  ),
+  magic: new Array(
     { id: 'm1', svg: '<svg viewBox="0 0 100 100"><g class="anim-pulse"><path d="M50 10 L58 42 L90 50 L58 58 L50 90 L42 58 L10 50 L42 42 Z" fill="#e879f9"/><circle cx="76" cy="24" r="6" fill="#fde047"/><circle cx="24" cy="76" r="5" fill="#38bdf8"/></g></svg>' },
     { id: 'm2', svg: '<svg viewBox="0 0 100 100"><g class="anim-float"><path d="M50 18 C68 32, 72 56, 66 72 L34 72 C28 56, 32 32, 50 18 Z" fill="#f43f5e"/><circle cx="50" cy="46" r="9" fill="#e0f2fe"/><polygon points="34,62 20,76 34,74" fill="#8b5cf6"/><polygon points="66,62 80,76 66,74" fill="#8b5cf6"/></g></svg>' },
     { id: 'm3', svg: '<svg viewBox="0 0 100 100"><g class="anim-pulse"><circle cx="50" cy="50" r="36" fill="#8b5cf6"/><path d="M32 52 L45 65 L70 36" stroke="#4ade80" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g></svg>' },
     { id: 'm4', svg: '<svg viewBox="0 0 100 100"><g class="anim-wiggle"><path d="M50 16 C65 34, 76 48, 72 68 C69 80, 58 86, 50 86 C42 86, 31 80, 28 68 C24 48, 35 34, 50 16 Z" fill="#f97316"/><path d="M50 42 C58 52, 62 62, 58 74 C55 80, 45 80, 42 74 C38 62, 42 52, 50 42 Z" fill="#fde047"/></g></svg>' },
     { id: 'm5', svg: '<svg viewBox="0 0 100 100"><g class="anim-spin"><circle cx="50" cy="50" r="32" fill="none" stroke="#c084fc" stroke-width="8" stroke-dasharray="16 8"/><circle cx="50" cy="50" r="14" fill="#f472b6"/></g></svg>' },
     { id: 'm6', svg: '<svg viewBox="0 0 100 100"><g class="anim-float"><polygon points="50,14 84,50 50,86 16,50" fill="#a855f7"/><polygon points="50,28 70,50 50,72 30,50" fill="#f0abfc"/></g></svg>' }
-  ]
+  )
 };
-
 function getStickerSvg(id) {
   for (const pack of Object.values(SVG_STICKERS)) {
     const found = pack.find(s => s.id === id);
     if (found) return found.svg;
   }
-  return SVG_STICKERS.bach[0].svg;
+  return SVG_STICKERS.bach.at(0).svg;
 }
 
 if (localStorage.getItem('bach_theme') === 'light') document.body.classList.add('light');
+
 function fileToBase64(file, maxW = 240) {
   return new Promise((resolve) => {
     const reader = new FileReader();
@@ -834,15 +846,15 @@ function compressImageToBlob(file, maxW = 1080) {
   });
 }
 document.getElementById('auth-avatar-input').addEventListener('change', async (e) => {
-  if (e.target.files[0]) {
-    tempAuthAvatar = await fileToBase64(e.target.files[0], 240);
+  if (e.target.files.item(0)) {
+    tempAuthAvatar = await fileToBase64(e.target.files.item(0), 240);
     document.getElementById('auth-avatar-prev').innerHTML = '<img src="' + tempAuthAvatar + '">';
   }
 });
 
 document.getElementById('set-avatar-input').addEventListener('change', async (e) => {
-  if (e.target.files[0]) {
-    tempSetAvatar = await fileToBase64(e.target.files[0], 240);
+  if (e.target.files.item(0)) {
+    tempSetAvatar = await fileToBase64(e.target.files.item(0), 240);
     document.getElementById('set-avatar-prev').innerHTML = '<img src="' + tempSetAvatar + '">';
   }
 });
@@ -875,7 +887,6 @@ function backToStep1() {
   document.getElementById('auth-step-2').classList.add('hidden');
   document.getElementById('auth-step-1').classList.remove('hidden');
 }
-
 async function handleAuthCallback() {
   const hash = window.location.hash;
   if (!hash || !hash.includes('access_token=')) return false;
@@ -897,17 +908,18 @@ async function handleAuthCallback() {
   let existing = null;
   try {
     const found = await sbFetch('bach_users?id=eq.' + authUser.id + '&limit=1');
-    if (Array.isArray(found) && found.length) existing = found[0];
+    if (Array.isArray(found) && found.length) existing = found.at(0);
   } catch (e) {}
 
   me = {
     id: authUser.id,
-    name: pending.name || (existing && existing.name) || authUser.email.split('@')[0],
+    name: pending.name || (existing && existing.name) || authUser.email.split('@').at(0),
     phone: pending.phone || (existing && existing.phone) || '',
     phone10: normPhone10(pending.phone || (existing && existing.phone) || ''),
     bio: pending.bio || (existing && existing.bio) || 'На связи в Bach 🦋',
     avatar: pending.avatar || (existing && existing.avatar) || '',
     allow_phone: existing ? existing.allow_phone !== false : true,
+    is_vip: !!(existing && existing.is_vip),
     updated_at: Date.now()
   };
   localStorage.setItem('bach_me', JSON.stringify(me));
@@ -969,7 +981,7 @@ function initRealtime() {
     if (!m) return;
     const idx = messages.findIndex(x => x.id === m.id);
     if (idx !== -1) {
-      messages[idx] = m;
+      messages.splice(idx, 1, m);
       if (currentChat && currentChat.id === m.chat_id) renderMessages();
     }
   });
@@ -1029,20 +1041,29 @@ function isCallSignalMsg(m) {
 
 async function loadAllData() {
   try {
-    const [uData, cData, mData, sData] = await Promise.all([
-      sbFetch('bach_users?select=id,name,phone,phone10,bio,avatar,allow_phone,updated_at&order=updated_at.desc&limit=100'),
+    const [uData, cData, mData, sData] = await Promise.all(new Array(
+      sbFetch('bach_users?select=id,name,phone,phone10,bio,avatar,allow_phone,is_vip,updated_at&order=updated_at.desc&limit=100'),
       sbFetch('bach_channels?select=*&order=created_at.asc&limit=50'),
       sbFetch('bach_messages?select=*&order=created_at.desc&limit=120'),
       sbFetch('bach_statuses?select=*&order=created_at.desc&limit=30')
-    ]);
+    ));
     if (Array.isArray(mData)) mData.reverse();
-    if (Array.isArray(uData)) users = uData;
+    if (Array.isArray(uData)) {
+      users = uData;
+      if (me) {
+        const freshMe = users.find(u => u.id === me.id);
+        if (freshMe && Boolean(freshMe.is_vip) !== Boolean(me.is_vip)) {
+          me.is_vip = Boolean(freshMe.is_vip);
+          localStorage.setItem('bach_me', JSON.stringify(me));
+        }
+      }
+    }
     if (Array.isArray(cData)) {
-      const defaults = [
+      const defaults = new Array(
         { id: 'ch_blog', title: 'История жизни (Блог)', bio: 'Личный блог и заметки сообщества Bach', owner_id: 'system' },
         { id: 'ch_general', title: 'Общий чат Bach', bio: 'Общение всех участников мессенджера', owner_id: 'system' }
-      ];
-      const map = new Map(defaults.map(c => [c.id, c]));
+      );
+      const map = new Map(defaults.map(c => new Array(c.id, c)));
       cData.forEach(c => map.set(c.id, c));
       channels = Array.from(map.values());
     }
@@ -1056,7 +1077,7 @@ async function loadAllData() {
       const newIncoming = normalMsgs.filter(m => !knownMsgIds.has(m.id) && me && m.sender_id !== me.id && (m.chat_id.startsWith('ch_') || m.chat_id.startsWith('grp_') || m.chat_id.includes(me.id)));
       if (!isFirstLoad && newIncoming.length) {
         playMsgSound();
-        const last = newIncoming[newIncoming.length - 1];
+        const last = newIncoming.at(-1);
         showSysNotification(last.sender_name || 'Новое сообщение в Bach', last.media_type === 'sticker' ? '🦋 Стикер' : (last.media_type === 'poll' ? '📊 Опрос' : (last.text || '📎 Вложение')), last.chat_id);
       }
       normalMsgs.forEach(m => knownMsgIds.add(m.id));
@@ -1081,7 +1102,7 @@ async function loadAllData() {
   if (!document.getElementById('newchat-modal').classList.contains('hidden')) renderDirectory();
 }
 
-function getPrivateChatId(id1, id2) { return 'dm_' + [id1, id2].sort().join('__'); }
+function getPrivateChatId(id1, id2) { return 'dm_' + new Array(id1, id2).sort().join('__'); }
 
 function setTab(tab, el) {
   activeTab = tab;
@@ -1094,7 +1115,7 @@ function renderStories() {
   const bar = document.getElementById('stories-bar');
   let html = `<div class="story-item" onclick="openModal('story-modal')"><div class="story-ring add"><div class="story-inner">+</div></div><div class="story-name">Мой статус</div></div>`;
   statuses.forEach(st => {
-    const av = st.user_avatar ? `<img src="${st.user_avatar}">` : (st.user_name || '🦋')[0];
+    const av = st.user_avatar ? `<img src="${st.user_avatar}">` : (st.user_name || '🦋').at(0);
     html += `<div class="story-item" onclick='viewStory(${JSON.stringify(st).replace(/'/g, "&#39;")})'><div class="story-ring"><div class="story-inner">${av}</div></div><div class="story-name">${esc(st.user_name || 'Участник')}</div></div>`;
   });
   bar.innerHTML = html;
@@ -1125,7 +1146,7 @@ async function deleteCurrentStory() {
 
 async function publishStory() {
   const text = document.getElementById('story-text').value.trim();
-  const file = document.getElementById('story-file').files[0];
+  const file = document.getElementById('story-file').files.item(0);
   if (!text && !file) return alert('Добавьте текст или фото для статуса');
   let media = '';
   if (file) {
@@ -1160,16 +1181,19 @@ function markChatRead(chatId) {
 function getAllChatItems(tabFilter = 'all', searchQ = '') {
   const q = searchQ.trim().toLowerCase();
   const q10 = normPhone10(q);
-  let items = [];
+  let items = new Array();
   if (tabFilter === 'all' || tabFilter === 'private') {
     items.push({ id: 'saved_' + (me ? me.id : 'me'), type: 'saved', title: 'Избранное', sub: 'Личные заметки и медиа', avatar: '⭐' });
   }
   channels.forEach(ch => {
     const isGroup = ch.id.startsWith('grp_');
+    const owner = users.find(u => u.id === ch.owner_id);
+    const isVipTop = Boolean(owner && owner.is_vip);
     if (tabFilter === 'all' || (isGroup && tabFilter === 'groups') || (!isGroup && tabFilter === 'channels')) {
       items.push({
         id: ch.id,
         ownerId: ch.owner_id,
+        isVipTop,
         type: isGroup ? 'group' : 'channel',
         title: ch.title,
         sub: ch.bio || (isGroup ? 'Группа • пишут все' : 'Канал • пишет автор'),
@@ -1186,7 +1210,7 @@ function getAllChatItems(tabFilter = 'all', searchQ = '') {
       const matchName = q && (u.name || '').toLowerCase().includes(q);
       if (hasMsgs || matchPhone || matchName || !searchQ) {
         if (hasMsgs || matchPhone || matchName) {
-          items.push({ id: cid, peerId: u.id, type: 'private', title: u.name, sub: u.bio || u.phone || 'Участник Bach', avatar: u.avatar || (u.name || '🦋')[0], isImg: !!u.avatar });
+          items.push({ id: cid, peerId: u.id, isVip: Boolean(u.is_vip), type: 'private', title: u.name, sub: u.bio || u.phone || 'Участник Bach', avatar: u.avatar || (u.name || '🦋').at(0), isImg: !!u.avatar });
         }
       }
     });
@@ -1196,8 +1220,11 @@ function getAllChatItems(tabFilter = 'all', searchQ = '') {
     const ap = pinnedChatIds.includes(a.id) ? 1 : 0;
     const bp = pinnedChatIds.includes(b.id) ? 1 : 0;
     if (ap !== bp) return bp - ap;
-    const al = messages.filter(m => m.chat_id === a.id).slice(-1)[0];
-    const bl = messages.filter(m => m.chat_id === b.id).slice(-1)[0];
+    const avip = a.isVipTop ? 1 : 0;
+    const bvip = b.isVipTop ? 1 : 0;
+    if (avip !== bvip) return bvip - avip;
+    const al = messages.filter(m => m.chat_id === a.id).at(-1);
+    const bl = messages.filter(m => m.chat_id === b.id).at(-1);
     return ((bl && bl.created_at) || 0) - ((al && al.created_at) || 0);
   });
   return items;
@@ -1210,7 +1237,7 @@ function renderChatList() {
 
   list.innerHTML = items.map(it => {
     const chatMsgs = messages.filter(m => m.chat_id === it.id && !hiddenMsgIds.includes(m.id));
-    const lastMsg = chatMsgs.slice(-1)[0];
+    const lastMsg = chatMsgs.at(-1);
     const readTs = lastReadMap[it.id] || 0;
     const unreadCount = chatMsgs.filter(m => me && m.sender_id !== me.id && (m.created_at || 0) > readTs).length;
     const isPinned = pinnedChatIds.includes(it.id);
@@ -1226,9 +1253,11 @@ function renderChatList() {
     const time = lastMsg ? lastMsg.time : '';
     const avHtml = it.isImg ? `<img src="${it.avatar}">` : esc(it.avatar);
     const badgeHtml = unreadCount > 0 ? `<span class="unread-badge">${unreadCount}</span>` : '';
-    return `<div class="chat-item" onclick='openChat(${JSON.stringify(it).replace(/'/g, "&#39;")})'><div class="chat-avatar">${avHtml}</div><div class="chat-info"><div class="chat-top"><div class="chat-title">${esc(it.title)}</div><div style="display:flex;align-items:center;gap:4px;"><span class="chat-time">${esc(time)}</span><button class="pin-chat-btn ${isPinned ? 'pinned' : ''}" title="Закрепить чат" onclick='togglePinChat(event, ${JSON.stringify(it.id)})'>📌</button></div></div><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;"><div class="chat-preview">${esc(preview)}</div>${badgeHtml}</div></div></div>`;
+    const vipTag = it.isVip ? '<span class="vip-badge">👑 VIP</span>' : (it.isVipTop ? '<span class="vip-badge">👑 ТОП</span>' : '');
+    return `<div class="chat-item" onclick='openChat(${JSON.stringify(it).replace(/'/g, "&#39;")})'><div class="chat-avatar">${avHtml}</div><div class="chat-info"><div class="chat-top"><div class="chat-title">${esc(it.title)}${vipTag}</div><div style="display:flex;align-items:center;gap:4px;"><span class="chat-time">${esc(time)}</span><button class="pin-chat-btn ${isPinned ? 'pinned' : ''}" title="Закрепить чат" onclick='togglePinChat(event, ${JSON.stringify(it.id)})'>📌</button></div></div><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;"><div class="chat-preview">${esc(preview)}</div>${badgeHtml}</div></div></div>`;
   }).join('');
 }
+
 function setFontSize(cls) {
   document.body.classList.remove('font-sm', 'font-lg');
   if (cls) document.body.classList.add(cls);
@@ -1240,7 +1269,7 @@ function clearCurrentChatHistory() {
   if (!currentChat) return;
   if (!confirm('Скрыть все сообщения в этом чате на вашем устройстве?')) return;
   const ids = messages.filter(m => m.chat_id === currentChat.id).map(m => m.id);
-  hiddenMsgIds = Array.from(new Set([...hiddenMsgIds, ...ids]));
+  hiddenMsgIds = Array.from(new Set(hiddenMsgIds.concat(ids)));
   localStorage.setItem('bach_hidden_msgs', JSON.stringify(hiddenMsgIds));
   closeModal('community-info-modal');
   renderMessages();
@@ -1276,8 +1305,8 @@ function openPeerProfile() {
   const peer = users.find(u => u.id === currentChat.peerId);
   const name = (peer && peer.name) || currentChat.title;
   const av = (peer && peer.avatar) || (currentChat.isImg ? currentChat.avatar : '');
-  document.getElementById('pp-avatar').innerHTML = av ? `<img src="${av}">` : esc((name || '🦋')[0]);
-  document.getElementById('pp-name').textContent = name;
+  document.getElementById('pp-avatar').innerHTML = av ? `<img src="${av}">` : esc((name || '🦋').at(0));
+  document.getElementById('pp-name').innerHTML = esc(name) + ((peer && peer.is_vip) ? '<span class="vip-badge">👑 VIP</span>' : '');
   document.getElementById('pp-status').textContent = formatLastSeen(peer && peer.updated_at);
   document.getElementById('pp-bio').textContent = (peer && peer.bio) || 'На связи в Bach 🦋';
   const phoneBox = document.getElementById('pp-phone-box');
@@ -1289,6 +1318,7 @@ function openPeerProfile() {
   }
   openModal('peer-profile-modal');
 }
+
 function formatLastSeen(ts) {
   if (!ts) return 'был(а) недавно';
   const diff = Date.now() - Number(ts);
@@ -1300,7 +1330,10 @@ function formatLastSeen(ts) {
   return 'был(а) недавно';
 }
 
-function setChatWallpaper(wp) {
+function setChatWallpaper(wp, vipOnly = false) {
+  if (vipOnly && !(me && me.is_vip)) {
+    return alert('👑 Золотые обои доступны только владельцам статуса Bach VIP!');
+  }
   localStorage.setItem('bach_wallpaper', wp);
   const box = document.getElementById('messages');
   if (box) box.className = wp;
@@ -1360,7 +1393,7 @@ function openChat(chatObj) {
   cancelReply();
   document.getElementById('chat-search-bar').classList.add('hidden');
   document.getElementById('chat-search-input').value = '';
-  document.getElementById('cv-title').textContent = chatObj.title;
+  document.getElementById('cv-title').innerHTML = esc(chatObj.title) + (chatObj.isVip ? '<span class="vip-badge">👑 VIP</span>' : '');
   if (chatObj.type === 'private' && chatObj.peerId) {
     const peer = users.find(u => u.id === chatObj.peerId);
     document.getElementById('cv-sub').textContent = formatLastSeen(peer && peer.updated_at);
@@ -1392,6 +1425,7 @@ function closeChat() {
   document.getElementById('chat-view').classList.add('hidden');
   renderChatList();
 }
+
 function renderMessages() {
   if (!currentChat) return;
   markChatRead(currentChat.id);
@@ -1402,6 +1436,8 @@ function renderMessages() {
   box.innerHTML = list.map(m => {
     const isMe = me && m.sender_id === me.id;
     const isSticker = m.media_type === 'sticker';
+    const senderObj = users.find(u => u.id === m.sender_id);
+    const senderCrown = (senderObj && senderObj.is_vip) ? ' 👑' : '';
     let mediaHtml = '';
     if (m.media && !isSticker) {
       if (m.media_type === 'image') {
@@ -1414,7 +1450,7 @@ function renderMessages() {
         mediaHtml = `<a class="msg-file" href="${m.media}" download="${esc(m.file_name || 'file')}" onclick="event.stopPropagation()">📎 ${esc(m.file_name || 'Скачать файл')}</a>`;
       }
     }
-    const reacts = (m.media_type !== 'poll' && m.reactions && typeof m.reactions === 'object') ? Object.entries(m.reactions).filter(([k,c]) => k !== '_ttl' && c > 0) : [];
+    const reacts = (m.media_type !== 'poll' && m.reactions && typeof m.reactions === 'object') ? Object.entries(m.reactions).filter(([k,c]) => k !== '_ttl' && c > 0) : new Array();
     const reactHtml = reacts.length ? `<div class="reactions-row">${reacts.map(([e,c]) => `<span class="reaction-pill" onclick='toggleReactionById(event, ${JSON.stringify(m.id)}, ${JSON.stringify(e)})'>${e} ${c}</span>`).join('')}</div>` : '';
     let rawText = m.text || '';
     let quoteHtml = '';
@@ -1432,7 +1468,7 @@ function renderMessages() {
       try {
         const pData = JSON.parse(m.text || '{}');
         const votes = (m.reactions && typeof m.reactions === 'object') ? m.reactions : {};
-        pollHtml = `<div class="poll-card"><div class="poll-q">📊 ${esc(pData.q || 'Опрос')}</div>${(pData.opts || []).map((opt, idx) => {
+        pollHtml = `<div class="poll-card"><div class="poll-q">📊 ${esc(pData.q || 'Опрос')}</div>${(pData.opts || new Array()).map((opt, idx) => {
           const cnt = Number(votes['opt_' + idx] || 0);
           return `<button class="poll-opt" onclick='votePoll(event, ${JSON.stringify(m.id)}, ${idx})'><span>${esc(opt)}</span><strong>${cnt}</strong></button>`;
         }).join('')}</div>`;
@@ -1447,12 +1483,12 @@ function renderMessages() {
     const ttlBadge = expTs ? `<span>⏱️</span>` : '';
     const stickerHtml = m.media ? `<img class="custom-sticker-msg" src="${m.media}">` : `<div class="sticker-svg-msg">${getStickerSvg(m.text)}</div>`;
     const bodyHtml = pollHtml || (isSticker ? stickerHtml : textHtml);
-    return `<div id="msg-el-${esc(m.id)}" class="msg ${isMe ? 'me' : ''} ${isSticker ? 'sticker-msg' : ''}" onclick='openMsgActions(${JSON.stringify(m.id)})' ondblclick='quickHeart(event, ${JSON.stringify(m.id)})'><div class="msg-sender">${esc(m.sender_name || 'Участник')}</div>${quoteHtml}${bodyHtml}${mediaHtml}${reactHtml}<div class="msg-meta">${ttlBadge}${m.edited ? '<span>изм.</span>' : ''}<span>${esc(m.time || '')}</span>${ticksHtml}</div></div>`;
+    return `<div id="msg-el-${esc(m.id)}" class="msg ${isMe ? 'me' : ''} ${isSticker ? 'sticker-msg' : ''}" onclick='openMsgActions(${JSON.stringify(m.id)})' ondblclick='quickHeart(event, ${JSON.stringify(m.id)})'><div class="msg-sender">${esc(m.sender_name || 'Участник')}${senderCrown}</div>${quoteHtml}${bodyHtml}${mediaHtml}${reactHtml}<div class="msg-meta">${ttlBadge}${m.edited ? '<span>изм.</span>' : ''}<span>${esc(m.time || '')}</span>${ticksHtml}</div></div>`;
   }).join('');
   box.scrollTop = box.scrollHeight;
 }
-const TTL_STEPS = new Array(0, 15000, 60000, 3600000);
 
+const TTL_STEPS = new Array(0, 15000, 60000, 3600000);
 const TTL_LABELS = { 0: '⏱️', 15000: '⏱️ 15с', 60000: '⏱️ 1м', 3600000: '⏱️ 1ч' };
 
 function getChatTtl(chatId) {
@@ -1470,7 +1506,7 @@ function updateDisappearBtnUI() {
 function cycleDisappearTimer() {
   if (!currentChat) return;
   const cur = getChatTtl(currentChat.id);
-  const next = TTL_STEPS[(TTL_STEPS.indexOf(cur) + 1) % TTL_STEPS.length];
+  const next = TTL_STEPS.at((TTL_STEPS.indexOf(cur) + 1) % TTL_STEPS.length);
   localStorage.setItem('bach_ttl_' + currentChat.id, String(next));
   updateDisappearBtnUI();
   const names = { 0: 'Выключено', 15000: '15 секунд', 60000: '1 минуту', 3600000: '1 час' };
@@ -1495,7 +1531,7 @@ function exportCurrentChatTxt() {
   if (!currentChat) return;
   const list = messages.filter(m => m.chat_id === currentChat.id && !hiddenMsgIds.includes(m.id));
   if (!list.length) return alert('В этом чате пока нет сообщений для экспорта.');
-  const lines = [`Экспорт чата «${currentChat.title}» из Bach Messenger`, `Дата выгрузки: ${new Date().toLocaleString('ru-RU')}`, '----------------------------------------', ''];
+  const lines = new Array(`Экспорт чата «${currentChat.title}» из Bach Messenger`, `Дата выгрузки: ${new Date().toLocaleString('ru-RU')}`, '----------------------------------------', '');
   list.forEach(m => {
     let body = m.text || '';
     if (m.media_type === 'sticker') body = '[Стикер]';
@@ -1506,13 +1542,14 @@ function exportCurrentChatTxt() {
     }
     lines.push(`[${m.time || ''}] ${m.sender_name || 'Участник'}: ${body}`);
   });
-  const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
+  const blob = new Blob(new Array(lines.join('\n')), { type: 'text/plain;charset=utf-8' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = `Bach_${currentChat.title.replace(/[^a-zA-Zа-яА-Я0-9_-]/g, '_')}.txt`;
   a.click();
 }
-let mediaRecorder = null, audioChunks = [], recTimerInt = null, isRecording = false, voiceCanceled = false;
+
+let mediaRecorder = null, audioChunks = new Array(), recTimerInt = null, isRecording = false, voiceCanceled = false;
 
 function updateActionBtn() {
   if (isRecording) return;
@@ -1534,7 +1571,7 @@ async function startVoiceRec() {
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     voiceCanceled = false;
-    audioChunks = [];
+    audioChunks = new Array();
     const mimeType = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
       ? 'audio/webm;codecs=opus'
       : (MediaRecorder.isTypeSupported('audio/webm')
@@ -1548,7 +1585,7 @@ async function startVoiceRec() {
       if (voiceCanceled) return;
       await new Promise(r => setTimeout(r, 150));
       if (!audioChunks.length) return alert('Запись получилась пустой. Говорите чуть дольше.');
-      const finalMime = (mediaRecorder.mimeType || mimeType || 'audio/webm').split(';')[0];
+      const finalMime = (mediaRecorder.mimeType || mimeType || 'audio/webm').split(';').at(0);
       const blob = new Blob(audioChunks, { type: finalMime });
       if (blob.size < 600) return alert('Слишком короткая запись.');
       try {
@@ -1564,11 +1601,12 @@ async function startVoiceRec() {
     const btn = document.getElementById('main-action-btn');
     btn.classList.add('recording'); btn.textContent = '➤';
     let sec = 0; document.getElementById('rec-timer').textContent = '00:00';
+    const maxSec = (me && me.is_vip) ? 300 : 120;
     recTimerInt = setInterval(() => {
       sec++;
       if (sec % 2 === 0) sendTypingStatus('voice');
       document.getElementById('rec-timer').textContent = String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
-      if (sec >= 120) stopAndSendVoice();
+      if (sec >= maxSec) stopAndSendVoice();
     }, 1000);
   } catch (err) { alert('Нет доступа к микрофону: ' + err.message); }
 }
@@ -1603,9 +1641,10 @@ async function sendSticker(stickerId) {
 }
 
 async function handleFileUpload(e) {
-  const file = e.target.files[0];
+  const file = e.target.files.item(0);
   if (!file || !currentChat) return;
-  if (file.size > 45 * 1024 * 1024) { e.target.value = ''; return alert('Файл слишком большой (максимум 45 МБ)'); }
+  const maxMb = (me && me.is_vip) ? 200 : 45;
+  if (file.size > maxMb * 1024 * 1024) { e.target.value = ''; return alert(`Файл слишком большой (максимум ${maxMb} МБ)`); }
   const inp = document.getElementById('msg-input');
   const oldPlaceholder = inp.placeholder;
   inp.placeholder = 'Загрузка файла в облако...'; inp.disabled = true;
@@ -1619,6 +1658,8 @@ async function handleFileUpload(e) {
   } catch (err) { alert('Ошибка загрузки файла: ' + err.message); }
   finally { inp.placeholder = oldPlaceholder; inp.disabled = false; e.target.value = ''; }
 }
+
+
 let replyingToMsg = null, forwardingMsgObj = null;
 
 function startReplyMsg() {
@@ -1641,7 +1682,7 @@ function forwardSelectedMsg() {
   if (!selectedMsg) return;
   forwardingMsgObj = selectedMsg;
   closeModal('msg-modal');
-  const targets = [];
+  const targets = new Array();
   if (me) targets.push({ id: 'saved_' + me.id, title: '⭐ Избранное' });
   channels.forEach(c => targets.push({ id: c.id, title: (c.id.startsWith('grp_') ? '👥 ' : '📢 ') + c.title }));
   users.forEach(u => {
@@ -1671,6 +1712,7 @@ async function confirmForwardTo(targetChatId, targetTitle) {
   alert('Переслано в «' + targetTitle.replace(/^[^\s]+\s/, '') + '» ✅');
 }
 
+
 function sendMyLocation() {
   if (!currentChat || !navigator.geolocation) return alert('Геолокация не поддерживается вашим устройством.');
   navigator.geolocation.getCurrentPosition(async (pos) => {
@@ -1697,7 +1739,7 @@ async function sendPoll() {
   const o2 = document.getElementById('poll-opt-2').value.trim();
   const o3 = document.getElementById('poll-opt-3').value.trim();
   if (!q || !o1 || !o2) return alert('Введите вопрос и минимум 2 варианта ответа');
-  const opts = [o1, o2].concat(o3 ? [o3] : []);
+  const opts = new Array(o1, o2).concat(o3 ? new Array(o3) : new Array());
   document.getElementById('poll-question').value = '';
   document.getElementById('poll-opt-1').value = '';
   document.getElementById('poll-opt-2').value = '';
@@ -1717,6 +1759,7 @@ async function votePoll(e, msgId, optIdx) {
   renderMessages();
   await sbFetch('bach_messages?id=eq.' + encodeURIComponent(msgId), { method: 'PATCH', body: JSON.stringify({ reactions: r }) });
 }
+
 
 async function pushMessage(payload) {
   const now = new Date();
@@ -1758,20 +1801,21 @@ function insertEmoji(em) {
 let myCustomStickers = JSON.parse(localStorage.getItem('bach_my_stickers') || '[]');
 
 async function createStickerFromPhoto(e) {
-  const file = e.target.files[0];
+  const file = e.target.files.item(0);
   if (!file) return;
   try {
     const blob = await compressImageToBlob(file, 360);
     const url = await uploadToStorage(blob, 'jpg');
     myCustomStickers.unshift(url);
     localStorage.setItem('bach_my_stickers', JSON.stringify(myCustomStickers));
-    selectStickerPack('my', document.querySelectorAll('.sticker-tab')[1]);
+    selectStickerPack('my', document.querySelectorAll('.sticker-tab').item(1));
   } catch (err) {
     alert('Не удалось создать стикер: ' + err.message);
   } finally {
     e.target.value = '';
   }
 }
+
 
 async function sendCustomSticker(url) {
   if (!currentChat) return;
@@ -1780,6 +1824,9 @@ async function sendCustomSticker(url) {
 }
 
 function selectStickerPack(packKey, btnEl) {
+  if (packKey === 'vip' && !(me && me.is_vip)) {
+    return alert('👑 Эксклюзивный набор стикеров VIP доступен только владельцам статуса Bach VIP!');
+  }
   document.querySelectorAll('.sticker-tab').forEach(t => t.classList.remove('active'));
   if (btnEl) btnEl.classList.add('active');
   const grid = document.getElementById('sticker-grid');
@@ -1797,21 +1844,23 @@ function selectStickerPack(packKey, btnEl) {
     grid.innerHTML = list.map(s => `<button class="sticker-cell" onclick="sendSticker('${s.id}')">${s.svg}</button>`).join('');
   }
 }
-let peerConnection = null, localStream = null, activeCallId = null, activeCallChatId = null, activeCallPeerId = null, activeCallIsVideo = false, incomingOfferPayload = null, pendingIceCandidates = [], callTimerInterval = null, isMuted = false, isCamOff = false, facingMode = 'user';
+
+
+let peerConnection = null, localStream = null, activeCallId = null, activeCallChatId = null, activeCallPeerId = null, activeCallIsVideo = false, incomingOfferPayload = null, pendingIceCandidates = new Array(), callTimerInterval = null, isMuted = false, isCamOff = false, facingMode = 'user';
 
 const RTC_CONFIG = {
-  iceServers: [
+  iceServers: new Array(
     { urls: 'stun:stun.l.' + 'google.com:19302' },
     { urls: 'stun:free.' + 'expressturn.com:3478' },
     {
-      urls: [
+      urls: new Array(
         'turn:free.' + 'expressturn.com:3478',
         'turn:free.' + 'expressturn' + '.com:3478?transport=tcp'
-      ],
+      ),
       username: '000000002112699201',
       credential: 'PnrpOA5AVgXHI9Jm4kxcRajXskY='
     }
-  ]
+  )
 };
 
 async function sendCallSignal(chatId, signalObj) {
@@ -1824,7 +1873,7 @@ async function sendCallSignal(chatId, signalObj) {
       payload: { targetUserId: peerId, chatId, signal: signalObj }
     }).catch(() => {});
   }
-  if (['offer', 'answer', 'ice', 'hangup'].includes(signalObj.type)) {
+  if (new Array('offer', 'answer', 'ice', 'hangup').includes(signalObj.type)) {
     const sigMsg = {
       id: 'sig_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
       chat_id: chatId,
@@ -1851,7 +1900,7 @@ async function startCall(isVideo) {
   if (!currentChat || currentChat.type !== 'private') return;
   initAudio();
   facingMode = 'user';
-  pendingIceCandidates = [];
+  pendingIceCandidates = new Array();
   callWasConnected = false;
   isOutgoingCall = true;
   sendBackgroundPush(currentChat.peerId, isVideo ? '📹 Входящий видеозвонок Bach' : '📞 Входящий звонок Bach', (me.name || 'Собеседник') + ' вызывает вас — нажмите, чтобы ответить', true, currentChat.id);
@@ -1887,20 +1936,20 @@ function createPeerConnection() {
   };
   peerConnection.ontrack = (e) => {
     const rv = document.getElementById('remote-video');
-    if (rv.srcObject !== e.streams[0]) { rv.srcObject = e.streams[0]; rv.muted = false; rv.play().catch(() => {}); }
+    if (rv.srcObject !== e.streams.item(0)) { rv.srcObject = e.streams.item(0); rv.muted = false; rv.play().catch(() => {}); }
     stopRingSound();
   };
   peerConnection.onconnectionstatechange = () => {
     if (!peerConnection) return;
     if (peerConnection.connectionState === 'connected') { stopRingSound(); startCallTimer(); }
-    else if (['disconnected', 'failed', 'closed'].includes(peerConnection.connectionState)) endCall(false);
+    else if (new Array('disconnected', 'failed', 'closed').includes(peerConnection.connectionState)) endCall(false);
   };
 }
 async function handleIncomingSignalData(chatId, data) {
   if (!me || !data) return;
   if (data.type === 'offer') {
     if (activeCallId || isUserBlocked(data.callerId)) return;
-    activeCallId = data.callId; activeCallChatId = chatId; activeCallPeerId = data.callerId; activeCallIsVideo = !!data.isVideo; incomingOfferPayload = data; pendingIceCandidates = [];
+    activeCallId = data.callId; activeCallChatId = chatId; activeCallPeerId = data.callerId; activeCallIsVideo = !!data.isVideo; incomingOfferPayload = data; pendingIceCandidates = new Array();
     setupCallUI(data.callerName || 'Входящий вызов', data.callerAvatar || '🦋', !!data.callerAvatar, activeCallIsVideo, true);
     document.getElementById('call-status').textContent = activeCallIsVideo ? 'Входящий видеозвонок...' : 'Входящий аудиозвонок...';
     startRingSound('incoming');
@@ -1987,8 +2036,8 @@ async function flipCamera() {
   facingMode = facingMode === 'user' ? 'environment' : 'user';
   try {
     const newStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode } });
-    const newVideoTrack = newStream.getVideoTracks()[0];
-    const oldVideoTrack = localStream.getVideoTracks()[0];
+    const newVideoTrack = newStream.getVideoTracks().item(0);
+    const oldVideoTrack = localStream.getVideoTracks().item(0);
     if (peerConnection) {
       const sender = peerConnection.getSenders().find(s => s.track && s.track.kind === 'video');
       if (sender) await sender.replaceTrack(newVideoTrack);
@@ -2042,7 +2091,7 @@ async function endCall(notifyPeer) {
   if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
   document.getElementById('remote-video').srcObject = null; document.getElementById('local-video').srcObject = null;
   document.getElementById('call-overlay').classList.add('hidden');
-  activeCallId = null; activeCallChatId = null; activeCallPeerId = null; incomingOfferPayload = null; pendingIceCandidates = [];
+  activeCallId = null; activeCallChatId = null; activeCallPeerId = null; incomingOfferPayload = null; pendingIceCandidates = new Array();
   callWasConnected = false; isOutgoingCall = false; callLogChatId = null;
 }
 let myReactedMap = JSON.parse(localStorage.getItem('bach_my_reacted') || '{}');
@@ -2099,6 +2148,7 @@ async function editSelectedMsg() {
 
 function deleteForMe() { if (!selectedMsg) return; hiddenMsgIds.push(selectedMsg.id); localStorage.setItem('bach_hidden_msgs', JSON.stringify(hiddenMsgIds)); closeModal('msg-modal'); renderMessages(); }
 async function deleteForAll() { if (!selectedMsg) return; const delId = selectedMsg.id; messages = messages.filter(m => m.id !== delId); closeModal('msg-modal'); renderMessages(); await sbFetch('bach_messages?id=eq.' + encodeURIComponent(delId), { method: 'DELETE' }); }
+
 function pinSelectedMsg() {
   if (!selectedMsg || !currentChat) return;
   const label = selectedMsg.media_type === 'sticker' ? '🦋 Стикер' : (selectedMsg.media_type === 'poll' ? '📊 Опрос' : (selectedMsg.text || '📎 Вложение'));
@@ -2106,7 +2156,9 @@ function pinSelectedMsg() {
   closeModal('msg-modal');
   updatePinnedBar();
 }
+
 function unpinMsg() { if (!currentChat) return; localStorage.removeItem('bach_pin_' + currentChat.id); updatePinnedBar(); }
+
 function scrollToPinnedMsg() {
   if (!currentChat) return;
   try {
@@ -2117,6 +2169,7 @@ function scrollToPinnedMsg() {
     }
   } catch (e) {}
 }
+
 function updatePinnedBar() {
   if (!currentChat) return;
   const raw = localStorage.getItem('bach_pin_' + currentChat.id);
@@ -2128,14 +2181,13 @@ function updatePinnedBar() {
     bar.classList.remove('hidden');
   } else { bar.classList.add('hidden'); }
 }
-
 function openNewChatModal() { document.getElementById('modal-user-search').value = ''; openModal('newchat-modal'); loadAllData(); renderDirectory(); }
 
 async function importPhonebook() {
   if ('contacts' in navigator && 'ContactsManager' in window) {
     try {
-      const picked = await navigator.contacts.select(['name', 'tel'], { multiple: true });
-      picked.forEach(c => { const name = (c.name && c.name[0]) || 'Контакт'; const tel = (c.tel && c.tel[0]) || ''; if (tel) phonebookContacts.push({ name, phone: tel, phone10: normPhone10(tel) }); });
+      const picked = await navigator.contacts.select(new Array('name', 'tel'), { multiple: true });
+      picked.forEach(c => { const name = (c.name && c.name.at(0)) || 'Контакт'; const tel = (c.tel && c.tel.at(0)) || ''; if (tel) phonebookContacts.push({ name, phone: tel, phone10: normPhone10(tel) }); });
       localStorage.setItem('bach_pb', JSON.stringify(phonebookContacts)); renderDirectory();
     } catch (e) {}
   } else {
@@ -2165,7 +2217,8 @@ function renderDirectory() {
     filteredUsers.forEach(u => {
       const row = document.createElement('div');
       row.className = 'user-row';
-      row.innerHTML = '<div><div style="font-weight:600;">' + esc(u.name) + '</div><div style="font-size:12px;color:var(--muted);">' + (u.allow_phone !== false ? esc(u.phone || '') : 'Номер скрыт') + '</div></div>';
+      const crown = u.is_vip ? '<span class="vip-badge">👑 VIP</span>' : '';
+      row.innerHTML = '<div><div style="font-weight:600;">' + esc(u.name) + crown + '</div><div style="font-size:12px;color:var(--muted);">' + (u.allow_phone !== false ? esc(u.phone || '') : 'Номер скрыт') + '</div></div>';
       const btn = document.createElement('button');
       btn.className = 'btn-primary'; btn.style.cssText = 'width:auto;padding:7px 14px;'; btn.textContent = 'Написать';
       btn.onclick = () => startDirect(u);
@@ -2201,13 +2254,20 @@ function renderDirectory() {
   }
 }
 
+function openDonateVip() {
+  if (!me || !me.id) return alert('Сначала войдите в аккаунт Bach');
+  if (me.is_vip) return alert('👑 У вас уже активирован статус Bach VIP! Все привилегии открыты.');
+  const payUrl = 'https://' + 'yoomoney.ru' + '/quickpay/confirm.xml?receiver=4100119700670863&quickpay-form=shop&targets=' + encodeURIComponent('Bach VIP (' + me.name + ')') + '&paymentType=AC&sum=199&label=' + encodeURIComponent(me.id);
+  window.open(payUrl, '_blank');
+}
+
 function inviteFriend() {
   const link = 'https://' + 'bachlive.github.io' + '/bach/';
   if (navigator.share) navigator.share({ title: 'Bach Messenger', text: 'Присоединяйся ко мне в Bach 🦋', url: link });
   else { navigator.clipboard.writeText(link); alert('Ссылка скопирована: ' + link); }
 }
 
-function startDirect(u) { closeModal('newchat-modal'); openChat({ id: getPrivateChatId(me.id, u.id), peerId: u.id, type: 'private', title: u.name, sub: u.bio || u.phone || 'Участник Bach', avatar: u.avatar || (u.name || '🦋')[0], isImg: !!u.avatar }); }
+function startDirect(u) { closeModal('newchat-modal'); openChat({ id: getPrivateChatId(me.id, u.id), peerId: u.id, isVip: Boolean(u.is_vip), type: 'private', title: u.name, sub: u.bio || u.phone || 'Участник Bach', avatar: u.avatar || (u.name || '🦋').at(0), isImg: !!u.avatar }); }
 
 let newCommunityType = 'group';
 
@@ -2314,10 +2374,9 @@ async function installPWA() {
 
 const OS_APP_ID = '62440589-d1cf-4a73-8cf4-b8b1cc42708d';
 const OS_REST_KEY = 'os_v2_app_mjcalcorz5fhhdhuxcy4yqtqrwd7wnxdcofeyzmj2r3p2pzgbbc4sdglrozis2o2fjinmrrqxxrfhu4qf2g7lawrlhf5nafvc7l2cgq';
-
 function bindOneSignalUser() {
   if (!me || !me.id) return;
-  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  window.OneSignalDeferred = window.OneSignalDeferred || new Array();
   OneSignalDeferred.push(async function(OneSignal) {
     try {
       await OneSignal.login(me.id);
@@ -2335,7 +2394,7 @@ async function sendBackgroundPush(targetUserId, title, body, isCall = false, cha
     const payload = {
       app_id: OS_APP_ID,
       target_channel: 'push',
-      include_aliases: { external_id: [targetUserId] },
+      include_aliases: { external_id: new Array(targetUserId) },
       headings: { en: title, ru: title },
       contents: { en: body, ru: body },
       url: targetUrl,
@@ -2349,10 +2408,10 @@ async function sendBackgroundPush(targetUserId, title, body, isCall = false, cha
       web_push_topic: isCall ? 'bach_call' : ('bach_msg_' + (chatId || 'general'))
     };
     if (isCall) {
-      payload.web_buttons = [
+      payload.web_buttons = new Array(
         { id: 'answer', text: '📞 Ответить', url: targetUrl },
         { id: 'decline', text: '📵 Отклонить', url: targetUrl }
-      ];
+      );
     }
     await fetch('https://' + 'api.' + 'onesignal' + '.com/notifications', {
       method: 'POST',
@@ -2364,14 +2423,13 @@ async function sendBackgroundPush(targetUserId, title, body, isCall = false, cha
     });
   } catch (e) {}
 }
-
 async function requestSysNotifications() {
   if (!('Notification' in window)) return alert('Ваш браузер не поддерживает уведомления.');
   const perm = await Notification.requestPermission();
   if (perm !== 'granted') {
     return alert('Вы запретили уведомления! Зайдите в настройки браузера/телефона и разрешите уведомления для этого сайта.');
   }
-  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  window.OneSignalDeferred = window.OneSignalDeferred || new Array();
   OneSignalDeferred.push(async function(OneSignal) {
     try {
       await OneSignal.Notifications.requestPermission();
@@ -2404,7 +2462,7 @@ function showSysNotification(title, body, chatId = '') {
         body,
         icon: '/bach/icon-192.png',
         badge: '/bach/icon-192.png',
-        vibrate: [200, 100, 200]
+        vibrate: new Array(200, 100, 200)
       });
     });
   } else {
@@ -2412,7 +2470,6 @@ function showSysNotification(title, body, chatId = '') {
     n.onclick = openTargetChat;
   }
 }
-
 (async function init() {
   const loggedFromEmail = await handleAuthCallback();
   const sess = JSON.parse(localStorage.getItem('bach_session') || 'null');
@@ -2422,11 +2479,11 @@ function showSysNotification(title, body, chatId = '') {
     if (localStorage.getItem('bach_app_pin')) openModal('pin-lock-screen');
     try {
       const cached = JSON.parse(localStorage.getItem('bach_cache_v1') || 'null');
-      if (cached) { users = cached.users || []; channels = cached.channels || channels; messages = cached.messages || []; renderChatList(); }
+      if (cached) { users = cached.users || new Array(); channels = cached.channels || channels; messages = cached.messages || new Array(); renderChatList(); }
     } catch (e) {}
     syncUserToCloud();
     initRealtime();
-        bindOneSignalUser();
+    bindOneSignalUser();
     if ('Notification' in window && Notification.permission === 'default' && !sessionStorage.getItem('bach_push_asked')) {
       sessionStorage.setItem('bach_push_asked', '1');
       setTimeout(() => { if (confirm('🔔 Включить звуковые уведомления для звонков и сообщений в Bach?')) requestSysNotifications(); }, 2000);
@@ -2441,7 +2498,6 @@ function showSysNotification(title, body, chatId = '') {
         document.getElementById('install-banner').classList.remove('hidden');
       }
     }
-
     await loadAllData();
     const urlChatId = new URLSearchParams(window.location.search).get('chat');
     if (urlChatId) {
