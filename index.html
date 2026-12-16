@@ -2404,16 +2404,22 @@ function bindOneSignalUser() {
 async function sendBackgroundPush(targetUserId, title, body, isCall = false, chatId = '') {
   if (!targetUserId) return;
   try {
-    await fetch(SB_URL + '/functions/v1/send-push', {
+    const res = await fetch(SB_URL + '/functions/v1/send-push', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'apikey': SB_KEY,
-        'Authorization': 'Bearer ' + getAuthToken()
+        'Authorization': 'Bearer ' + SB_KEY
       },
       body: JSON.stringify({ targetUserId, title, body, isCall, chatId })
     });
-  } catch (e) {}
+    const data = await res.json();
+    if (isCall && (!data || data.errors)) {
+      alert('Ошибка пуша: ' + JSON.stringify(data));
+    }
+  } catch (e) {
+    if (isCall) alert('Сбой сети при отправке пуша: ' + e.message);
+  }
 }
 async function requestSysNotifications() {
   if (!('Notification' in window)) return alert('Ваш браузер не поддерживает уведомления.');
