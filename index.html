@@ -916,30 +916,40 @@ async function uploadToStorage(blobOrFile, ext = 'bin') {
   const fileName = `${me.id}/${Date.now()}_${Math.random().toString(36).slice(2, 7)}.${ext}`;
   const cleanMime = (blobOrFile.type || 'application/octet-stream').split(';').at(0).trim() || 'application/octet-stream';
 
-  if (sbClient && sbClient.storage) {
-    const { error } = await sbClient.storage.from('bach_media').upload(fileName, blobOrFile, {
-      contentType: cleanMime,
-      upsert: true
+  try {
+    if (sbClient && sbClient.storage) {
+      const { error } = await sbClient.storage.from('bach_media').upload(fileName, blobOrFile, {
+        contentType: cleanMime,
+        upsert: true
+      });
+      if (!error) {
+        return `${SB_URL}/storage/v1/object/public/bach_media/${fileName}`;
+      }
+    }
+
+    const res = await fetch(`${SB_URL}/storage/v1/object/bach_media/${fileName}`, {
+      method: 'POST',
+      headers: {
+        'apikey': SB_KEY,
+        'Authorization': 'Bearer ' + getAuthToken(),
+        'Content-Type': cleanMime
+      },
+      body: blobOrFile
     });
-    if (!error) {
+    if (res.ok) {
       return `${SB_URL}/storage/v1/object/public/bach_media/${fileName}`;
     }
-  }
+  } catch (e) {}
 
-  const res = await fetch(`${SB_URL}/storage/v1/object/bach_media/${fileName}`, {
-    method: 'POST',
-    headers: {
-      'apikey': SB_KEY,
-      'Authorization': 'Bearer ' + getAuthToken(),
-      'Content-Type': cleanMime
-    },
-    body: blobOrFile
-  });
-  if (!res.ok) {
-    const errTxt = await res.text();
-    throw new Error('Storage (' + res.status + '): ' + errTxt);
+  if (blobOrFile.size <= 3.5 * 1024 * 1024) {
+    return await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(new Error('Не удалось прочитать запись'));
+      reader.readAsDataURL(blobOrFile);
+    });
   }
-  return `${SB_URL}/storage/v1/object/public/bach_media/${fileName}`;
+  throw new Error('Файл слишком большой и облако недоступно');
 }
 function compressImageToBlob(file, maxW = 1080) {
   return new Promise((resolve) => {
