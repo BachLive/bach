@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Bach">
-<link rel="manifest" href="/bach/manifest.json?v=21">
+<link rel="manifest" href="/bach/manifest.json?v=22">
 <script>
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.getRegistrations().then(regs => {
@@ -133,10 +133,10 @@
   .speed-btn { background: rgba(0,0,0,0.35); color: #fff; border: 1px solid rgba(255,255,255,0.2); border-radius: 12px; padding: 4px 8px; font-size: 11px; font-weight: 700; flex-shrink: 0; }
   .ttt-grid { display: grid; grid-template-columns: repeat(3, 54px); gap: 6px; margin-top: 8px; justify-content: center; }
   .ttt-cell { width: 54px; height: 54px; background: rgba(0,0,0,0.28); border: 1px solid rgba(255,255,255,0.15); border-radius: 12px; font-size: 24px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
-  .sticker-svg-msg { width: 108px; height: 108px; display: block; filter: drop-shadow(0 6px 14px rgba(236,72,153,0.35)); }
-  @keyframes stFloat { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-6px) scale(1.06); } }
-  @keyframes stPulse { 0%, 100% { transform: scale(1); } 25% { transform: scale(1.14); } 50% { transform: scale(0.98); } 75% { transform: scale(1.1); } }
-  @keyframes stWiggle { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(-8deg); } 75% { transform: rotate(8deg); } }
+  .sticker-svg-msg { width: 122px; height: 122px; display: block; filter: drop-shadow(0 8px 18px rgba(236,72,153,0.4)); }
+  @keyframes stFloat { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-7px) scale(1.06); } }
+  @keyframes stPulse { 0%, 100% { transform: scale(1); } 25% { transform: scale(1.13); } 50% { transform: scale(0.97); } 75% { transform: scale(1.09); } }
+  @keyframes stWiggle { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(-9deg); } 75% { transform: rotate(9deg); } }
   @keyframes stSpinSlow { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
   @keyframes slideChatIn { from { transform: translateX(28px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
   @keyframes msgPopIn { from { transform: translateY(8px) scale(0.97); opacity: 0; } to { transform: translateY(0) scale(1); opacity: 1; } }
@@ -822,52 +822,52 @@ const EMOJI_LIST = new Array(
 );
 const SVG_STICKERS = {
   vip: new Array(
-    { id: 'v1', svg: '<svg viewBox="0 0 100 100"><g class="anim-float"><path d="M18 72 L26 28 L44 48 L50 20 L56 48 L74 28 L82 72 Z" fill="#fbbf24" stroke="#f59e0b" stroke-width="3"/><rect x="18" y="75" width="64" height="10" rx="5" fill="#ec4899"/></g></svg>' },
-    { id: 'v2', svg: '<svg viewBox="0 0 100 100"><g class="anim-pulse"><polygon points="50,12 85,40 50,88 15,40" fill="#38bdf8"/><polygon points="50,12 68,40 50,88 32,40" fill="#fde047" opacity="0.7"/></g></svg>' },
-    { id: 'v3', svg: '<svg viewBox="0 0 100 100"><g class="anim-spin"><circle cx="50" cy="50" r="36" fill="#fbbf24" stroke="#d97706" stroke-width="4"/><text x="50" y="58" font-size="24" font-weight="bold" fill="#1e1b4b" text-anchor="middle">VIP</text></g></svg>' },
-    { id: 'v4', svg: '<svg viewBox="0 0 100 100"><g class="anim-float"><path d="M50 50 C18 12, 4 45, 30 60 C10 75, 30 95, 50 70 C70 95, 90 75, 70 60 C96 45, 82 12, 50 50 Z" fill="#fbbf24"/><circle cx="50" cy="55" r="5" fill="#ec4899"/></g></svg>' }
+    { id: 'v1', svg: '<svg viewBox="0 0 120 120"><defs><linearGradient id="vg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fde047"/><stop offset="50%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs><g class="anim-float"><ellipse cx="60" cy="102" rx="32" ry="7" fill="rgba(245,158,11,0.28)"/><path d="M20 82 L28 34 L48 56 L60 22 L72 56 L92 34 L100 82 Z" fill="url(#vg1)" stroke="#fef08a" stroke-width="2.5"/><rect x="20" y="85" width="80" height="11" rx="5.5" fill="#ec4899"/><circle cx="60" cy="18" r="6" fill="#38bdf8"/><circle cx="60" cy="68" r="7" fill="#ec4899"/></g></svg>' },
+    { id: 'v2', svg: '<svg viewBox="0 0 120 120"><defs><linearGradient id="vg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="100%" stop-color="#1e3a8a"/></linearGradient></defs><g class="anim-pulse"><polygon points="60,14 102,46 60,104 18,46" fill="url(#vg2)" stroke="#bae6fd" stroke-width="2"/><polygon points="60,14 80,46 60,104 40,46" fill="#e0f2fe" opacity="0.55"/><circle cx="44" cy="36" r="4" fill="#fff"/></g></svg>' },
+    { id: 'v3', svg: '<svg viewBox="0 0 120 120"><defs><radialGradient id="vg3" cx="35%" cy="35%"><stop offset="0%" stop-color="#fef08a"/><stop offset="100%" stop-color="#92400e"/></radialGradient></defs><g class="anim-spin"><circle cx="60" cy="60" r="44" fill="url(#vg3)" stroke="#fde047" stroke-width="4"/><text x="60" y="68" font-size="26" font-weight="900" fill="#1e1b4b" text-anchor="middle">VIP</text></g></svg>' },
+    { id: 'v4', svg: '<svg viewBox="0 0 120 120"><g class="anim-float"><path d="M60 58 C20 12, 4 50, 36 70 C12 88, 36 112, 60 82 C84 112, 108 88, 84 70 C116 50, 100 12, 60 58 Z" fill="#fbbf24" stroke="#fef08a" stroke-width="2"/><circle cx="60" cy="64" r="6" fill="#ec4899"/></g></svg>' },
+    { id: 'v5', svg: '<svg viewBox="0 0 120 120"><g class="anim-wiggle"><rect x="26" y="48" width="68" height="52" rx="10" fill="#8b5cf6"/><rect x="20" y="34" width="80" height="16" rx="6" fill="#ec4899"/><rect x="54" y="34" width="12" height="66" fill="#fbbf24"/></g></svg>' },
+    { id: 'v6', svg: '<svg viewBox="0 0 120 120"><g class="anim-pulse"><path d="M60 12 L73 44 L108 47 L81 69 L89 103 L60 84 L31 103 L39 69 L12 47 L47 44 Z" fill="#fbbf24" stroke="#fff" stroke-width="2.5"/><circle cx="48" cy="54" r="4" fill="#1e1b4b"/><circle cx="72" cy="54" r="4" fill="#1e1b4b"/><path d="M50 68 Q60 77 70 68" stroke="#1e1b4b" stroke-width="4" fill="none"/></g></svg>' }
   ),
   bach: new Array(
-    { id: 'b1', svg: '<svg viewBox="0 0 100 100"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f472b6"/><stop offset="100%" stop-color="#8b5cf6"/></linearGradient></defs><g class="anim-float"><path d="M50 50 C20 15, 5 45, 30 60 C10 75, 30 95, 50 70 C70 95, 90 75, 70 60 C95 45, 80 15, 50 50 Z" fill="url(#g1)"/><circle cx="50" cy="55" r="4" fill="#fff"/></g></svg>' },
-    { id: 'b2', svg: '<svg viewBox="0 0 100 100"><defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fb7185"/><stop offset="100%" stop-color="#d946ef"/></linearGradient></defs><g class="anim-pulse"><path d="M50 85 C20 65, 10 40, 28 25 C40 15, 50 28, 50 35 C50 28, 60 15, 72 25 C90 40, 80 65, 50 85 Z" fill="url(#g2)"/><path d="M32 32 Q38 26 42 34" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></g></svg>' },
-    { id: 'b3', svg: '<svg viewBox="0 0 100 100"><g class="anim-wiggle"><circle cx="50" cy="50" r="38" fill="#f472b6"/><circle cx="37" cy="43" r="5" fill="#1e1b4b"/><circle cx="63" cy="43" r="5" fill="#1e1b4b"/><path d="M35 60 Q50 75 65 60" stroke="#1e1b4b" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="28" cy="54" r="5" fill="#fbcfe8"/><circle cx="72" cy="54" r="5" fill="#fbcfe8"/></g></svg>' },
-    { id: 'b4', svg: '<svg viewBox="0 0 100 100"><g class="anim-spin"><polygon points="50,12 61,38 90,40 68,59 75,88 50,72 25,88 32,59 10,40 39,38" fill="#fbbf24" stroke="#f59e0b" stroke-width="3"/></g></svg>' },
-    { id: 'b5', svg: '<svg viewBox="0 0 100 100"><g class="anim-float"><path d="M20 70 L28 32 L44 50 L50 24 L56 50 L72 32 L80 70 Z" fill="#f59e0b"/><rect x="20" y="73" width="60" height="9" rx="4" fill="#ec4899"/></g></svg>' },
-    { id: 'b6', svg: '<svg viewBox="0 0 100 100"><g class="anim-wiggle"><circle cx="50" cy="55" r="30" fill="#a855f7"/><polygon points="24,42 20,16 42,30" fill="#a855f7"/><polygon points="76,42 80,16 58,30" fill="#a855f7"/><circle cx="40" cy="52" r="4" fill="#fff"/><circle cx="60" cy="52" r="4" fill="#fff"/><path d="M45 63 Q50 68 55 63" stroke="#fff" stroke-width="3" fill="none"/></g></svg>' },
-    { id: 'b7', svg: '<svg viewBox="0 0 100 100"><g class="anim-float"><path d="M55 18 A32 32 0 1 0 82 68 A26 26 0 1 1 55 18 Z" fill="#fde047"/><circle cx="72" cy="30" r="4" fill="#f472b6"/></g></svg>' },
-    { id: 'b8', svg: '<svg viewBox="0 0 100 100"><g class="anim-pulse"><polygon points="50,15 82,42 50,88 18,42" fill="#38bdf8"/><polygon points="50,15 66,42 50,88 34,42" fill="#bae6fd" opacity="0.6"/></g></svg>' }
+    { id: 'b1', svg: '<svg viewBox="0 0 120 120"><defs><linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f472b6"/><stop offset="100%" stop-color="#6366f1"/></linearGradient></defs><g class="anim-float"><ellipse cx="60" cy="105" rx="28" ry="6" fill="rgba(236,72,153,0.25)"/><path d="M60 58 C22 14, 6 52, 36 70 C14 88, 36 110, 60 82 C84 110, 106 88, 84 70 C114 52, 98 14, 60 58 Z" fill="url(#bg1)" stroke="#fbcfe8" stroke-width="2"/><rect x="57" y="44" width="6" height="36" rx="3" fill="#fff"/></g></svg>' },
+    { id: 'b2', svg: '<svg viewBox="0 0 120 120"><g class="anim-wiggle"><circle cx="60" cy="62" r="42" fill="#ec4899"/><ellipse cx="45" cy="54" rx="6" ry="8" fill="#1e1b4b"/><ellipse cx="75" cy="54" rx="6" ry="8" fill="#1e1b4b"/><circle cx="43" cy="51" r="2.5" fill="#fff"/><circle cx="73" cy="51" r="2.5" fill="#fff"/><path d="M42 74 Q60 92 78 74" stroke="#1e1b4b" stroke-width="5" fill="none"/></g></svg>' },
+    { id: 'b3', svg: '<svg viewBox="0 0 120 120"><g class="anim-pulse"><circle cx="60" cy="62" r="42" fill="#fbbf24"/><rect x="26" y="46" width="28" height="16" rx="5" fill="#1e1b4b"/><rect x="66" y="46" width="28" height="16" rx="5" fill="#1e1b4b"/><line x1="54" y1="52" x2="66" y2="52" stroke="#1e1b4b" stroke-width="5"/><path d="M44 76 Q60 88 76 76" stroke="#1e1b4b" stroke-width="5" fill="none"/></g></svg>' },
+    { id: 'b4', svg: '<svg viewBox="0 0 120 120"><g class="anim-float"><path d="M60 16 C82 34, 86 64, 78 84 L42 84 C34 64, 38 34, 60 16 Z" fill="#f43f5e"/><circle cx="60" cy="50" r="12" fill="#e0f2fe"/><polygon points="42,70 24,88 42,86" fill="#8b5cf6"/><polygon points="78,70 96,88 78,86" fill="#8b5cf6"/></g></svg>' },
+    { id: 'b5', svg: '<svg viewBox="0 0 120 120"><g class="anim-wiggle"><circle cx="60" cy="64" r="40" fill="#38bdf8"/><circle cx="46" cy="54" r="6" fill="#1e1b4b"/><circle cx="74" cy="54" r="6" fill="#1e1b4b"/><path d="M42 72 Q60 86 78 72" stroke="#1e1b4b" stroke-width="5" fill="none"/></g></svg>' },
+    { id: 'b6', svg: '<svg viewBox="0 0 120 120"><g class="anim-pulse"><rect x="18" y="34" width="84" height="52" rx="20" fill="#22c55e"/><text x="60" y="68" font-size="25" font-weight="900" fill="#fff" text-anchor="middle">СУПЕР!</text></g></svg>' }
   ),
   love: new Array(
-    { id: 'l1', svg: '<svg viewBox="0 0 100 100"><g class="anim-pulse"><path d="M50 86 C15 62, 10 34, 30 22 C42 15, 50 28, 50 34 C50 28, 58 15, 70 22 C90 34, 85 62, 50 86 Z" fill="#ec4899"/><path d="M50 74 C28 58, 25 40, 37 33 C44 29, 50 37, 50 41 C50 37, 56 29, 63 33 C75 40, 72 58, 50 74 Z" fill="#fbcfe8"/></g></svg>' },
-    { id: 'l2', svg: '<svg viewBox="0 0 100 100"><g class="anim-wiggle"><circle cx="50" cy="50" r="38" fill="#fb7185"/><path d="M30 42 C30 35, 38 35, 38 42 C38 35, 46 35, 46 42 C46 48, 38 54, 38 54 C38 54, 30 48, 30 42 Z" fill="#fff"/><path d="M54 42 C54 35, 62 35, 62 42 C62 35, 70 35, 70 42 C70 48, 62 54, 62 54 C62 54, 54 48, 54 42 Z" fill="#fff"/><path d="M36 64 Q50 76 64 64" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></g></svg>' },
-    { id: 'l3', svg: '<svg viewBox="0 0 100 100"><g class="anim-float"><rect x="16" y="28" width="68" height="46" rx="8" fill="#f472b6"/><polyline points="16,30 50,55 84,30" fill="none" stroke="#fff" stroke-width="4"/><path d="M50 64 C42 58, 40 50, 45 47 C48 45, 50 48, 50 50 C50 48, 52 45, 55 47 C60 50, 58 58, 50 64 Z" fill="#be185d"/></g></svg>' },
-    { id: 'l4', svg: '<svg viewBox="0 0 100 100"><g class="anim-wiggle"><circle cx="50" cy="40" r="22" fill="#e11d48"/><path d="M50 62 L50 88 M50 74 L36 66 M50 78 L64 70" stroke="#22c55e" stroke-width="5" stroke-linecap="round"/></g></svg>' },
-    { id: 'l5', svg: '<svg viewBox="0 0 100 100"><g class="anim-pulse"><circle cx="38" cy="54" r="22" fill="#f43f5e"/><circle cx="62" cy="54" r="22" fill="#ec4899" opacity="0.85"/><text x="50" y="60" font-size="22" font-weight="bold" fill="#fff" text-anchor="middle">LOVE</text></g></svg>' },
-    { id: 'l6', svg: '<svg viewBox="0 0 100 100"><g class="anim-float"><path d="M25 60 Q50 20 75 60 Q50 85 25 60 Z" fill="#fb7185"/><circle cx="42" cy="50" r="4" fill="#fff"/><circle cx="58" cy="50" r="4" fill="#fff"/></g></svg>' }
+    { id: 'l1', svg: '<svg viewBox="0 0 120 120"><g class="anim-pulse"><path d="M60 102 C18 72, 10 38, 34 24 C48 16, 60 32, 60 40 C60 32, 72 16, 86 24 C110 38, 102 72, 60 102 Z" fill="#f43f5e" stroke="#fecdd3" stroke-width="2"/><path d="M34 36 Q42 28 48 38" stroke="#fff" stroke-width="4" fill="none"/></g></svg>' },
+    { id: 'l2', svg: '<svg viewBox="0 0 120 120"><g class="anim-wiggle"><circle cx="60" cy="60" r="42" fill="#fb7185"/><path d="M34 48 C34 38, 45 38, 45 48 C45 38, 56 38, 56 48 C56 56, 45 64, 45 64 C45 64, 34 56, 34 48 Z" fill="#fff"/><path d="M64 48 C64 38, 75 38, 75 48 C75 38, 86 38, 86 48 C86 56, 75 64, 75 64 C75 64, 64 56, 64 48 Z" fill="#fff"/><path d="M42 76 Q60 92 78 76" stroke="#fff" stroke-width="6" fill="none"/></g></svg>' },
+    { id: 'l3', svg: '<svg viewBox="0 0 120 120"><g class="anim-float"><rect x="16" y="34" width="88" height="58" rx="12" fill="#f472b6"/><polyline points="16,36 60,68 104,36" fill="none" stroke="#fff" stroke-width="4"/><path d="M60 80 C48 70, 45 58, 53 54 C57 52, 60 56, 60 59 C60 56, 63 52, 67 54 C75 58, 72 70, 60 80 Z" fill="#be185d"/></g></svg>' },
+    { id: 'l4', svg: '<svg viewBox="0 0 120 120"><g class="anim-pulse"><circle cx="44" cy="64" r="28" fill="#f43f5e"/><circle cx="76" cy="64" r="28" fill="#ec4899" opacity="0.88"/><text x="60" y="72" font-size="25" font-weight="900" fill="#fff" text-anchor="middle">LOVE</text></g></svg>' },
+    { id: 'l5', svg: '<svg viewBox="0 0 120 120"><g class="anim-wiggle"><circle cx="60" cy="44" r="26" fill="#e11d48"/><path d="M60 70 L60 104 M60 84 L42 74 M60 88 L78 78" stroke="#22c55e" stroke-width="6" stroke-linecap="round"/></g></svg>' },
+    { id: 'l6', svg: '<svg viewBox="0 0 120 120"><g class="anim-float"><circle cx="60" cy="62" r="40" fill="#fda4af"/><circle cx="46" cy="54" r="5" fill="#1e1b4b"/><path d="M68 54 Q75 48 82 54" stroke="#1e1b4b" stroke-width="4" fill="none"/><path d="M56 72 C62 68, 66 72, 60 76 C66 80, 62 84, 56 80" stroke="#be185d" stroke-width="4" fill="none"/></g></svg>' }
   ),
   fun: new Array(
-    { id: 'f1', svg: '<svg viewBox="0 0 100 100"><g class="anim-wiggle"><polygon points="22,82 44,24 78,58" fill="#f59e0b"/><circle cx="68" cy="24" r="6" fill="#ec4899"/><circle cx="82" cy="38" r="5" fill="#38bdf8"/><circle cx="52" cy="16" r="5" fill="#4ade80"/></g></svg>' },
-    { id: 'f2', svg: '<svg viewBox="0 0 100 100"><g class="anim-float"><rect x="24" y="42" width="52" height="40" rx="6" fill="#ec4899"/><rect x="20" y="32" width="60" height="12" rx="4" fill="#f472b6"/><rect x="46" y="32" width="8" height="50" fill="#fde047"/></g></svg>' },
-    { id: 'f3', svg: '<svg viewBox="0 0 100 100"><g class="anim-pulse"><circle cx="50" cy="50" r="38" fill="#fbbf24"/><rect x="26" y="38" width="20" height="12" rx="3" fill="#1e1b4b"/><rect x="54" y="38" width="20" height="12" rx="3" fill="#1e1b4b"/><line x1="46" y1="42" x2="54" y2="42" stroke="#1e1b4b" stroke-width="4"/><path d="M36 64 Q50 74 64 64" stroke="#1e1b4b" stroke-width="5" fill="none" stroke-linecap="round"/></g></svg>' },
-    { id: 'f4', svg: '<svg viewBox="0 0 100 100"><g class="anim-wiggle"><path d="M30 78 L36 36 L64 36 L70 78 Z" fill="#fef08a"/><path d="M35 46 L65 46" stroke="#f59e0b" stroke-width="6"/><circle cx="50" cy="26" r="8" fill="#fff"/></g></svg>' },
-    { id: 'f5', svg: '<svg viewBox="0 0 100 100"><g class="anim-float"><circle cx="50" cy="42" r="24" fill="#ef4444"/><path d="M50 66 Q46 78 52 88" stroke="#fff" stroke-width="3" fill="none"/></g></svg>' },
-    { id: 'f6', svg: '<svg viewBox="0 0 100 100"><g class="anim-pulse"><rect x="18" y="32" width="64" height="40" rx="14" fill="#22c55e"/><text x="50" y="59" font-size="22" font-weight="bold" fill="#fff" text-anchor="middle">OK!</text></g></svg>' }
+    { id: 'f1', svg: '<svg viewBox="0 0 120 120"><g class="anim-wiggle"><polygon points="24,98 50,26 92,68" fill="#f59e0b"/><circle cx="82" cy="26" r="7" fill="#ec4899"/><circle cx="98" cy="44" r="6" fill="#38bdf8"/><circle cx="64" cy="16" r="6" fill="#4ade80"/></g></svg>' },
+    { id: 'f2', svg: '<svg viewBox="0 0 120 120"><g class="anim-float"><path d="M32 94 L40 42 L80 42 L88 94 Z" fill="#fef08a"/><path d="M38 56 L82 56" stroke="#f59e0b" stroke-width="8"/><circle cx="60" cy="24" r="8" fill="#ef4444"/></g></svg>' },
+    { id: 'f3', svg: '<svg viewBox="0 0 120 120"><g class="anim-pulse"><circle cx="60" cy="60" r="42" fill="#fbbf24"/><circle cx="44" cy="50" r="6" fill="#1e1b4b"/><circle cx="76" cy="50" r="6" fill="#1e1b4b"/><path d="M38 66 Q60 94 82 66 Z" fill="#ef4444"/></g></svg>' },
+    { id: 'f4', svg: '<svg viewBox="0 0 120 120"><g class="anim-float"><ellipse cx="60" cy="48" rx="28" ry="32" fill="#ef4444"/><path d="M60 80 Q54 96 64 110" stroke="#fff" stroke-width="3" fill="none"/></g></svg>' },
+    { id: 'f5', svg: '<svg viewBox="0 0 120 120"><g class="anim-wiggle"><rect x="26" y="54" width="68" height="44" rx="10" fill="#fbcfe8"/><rect x="57" y="24" width="6" height="30" fill="#38bdf8"/><path d="M60 12 Q68 20 60 26 Q52 20 60 12 Z" fill="#fbbf24"/></g></svg>' },
+    { id: 'f6', svg: '<svg viewBox="0 0 120 120"><g class="anim-spin"><circle cx="60" cy="60" r="42" fill="#a855f7"/><circle cx="60" cy="60" r="18" fill="#120b1c"/><circle cx="60" cy="60" r="6" fill="#ec4899"/></g></svg>' }
   ),
   pets: new Array(
-    { id: 'p1', svg: '<svg viewBox="0 0 100 100"><g class="anim-wiggle"><circle cx="50" cy="56" r="30" fill="#fb923c"/><polygon points="24,44 22,18 42,32" fill="#fb923c"/><polygon points="76,44 78,18 58,32" fill="#fb923c"/><circle cx="40" cy="52" r="4" fill="#1e1b4b"/><circle cx="60" cy="52" r="4" fill="#1e1b4b"/><polygon points="46,60 54,60 50,65" fill="#ec4899"/></g></svg>' },
-    { id: 'p2', svg: '<svg viewBox="0 0 100 100"><g class="anim-float"><circle cx="50" cy="58" r="28" fill="#f8fafc"/><ellipse cx="38" cy="26" rx="7" ry="18" fill="#f8fafc"/><ellipse cx="62" cy="26" rx="7" ry="18" fill="#f8fafc"/><ellipse cx="38" cy="26" rx="3" ry="12" fill="#f472b6"/><ellipse cx="62" cy="26" rx="3" ry="12" fill="#f472b6"/><circle cx="41" cy="54" r="4" fill="#1e1b4b"/><circle cx="59" cy="54" r="4" fill="#1e1b4b"/></g></svg>' },
-    { id: 'p3', svg: '<svg viewBox="0 0 100 100"><g class="anim-wiggle"><circle cx="30" cy="34" r="12" fill="#92400e"/><circle cx="70" cy="34" r="12" fill="#92400e"/><circle cx="50" cy="56" r="30" fill="#b45309"/><circle cx="50" cy="63" r="12" fill="#fde68a"/><circle cx="40" cy="50" r="4" fill="#1e1b4b"/><circle cx="60" cy="50" r="4" fill="#1e1b4b"/><circle cx="50" cy="59" r="4" fill="#1e1b4b"/></g></svg>' },
-    { id: 'p4', svg: '<svg viewBox="0 0 100 100"><g class="anim-pulse"><circle cx="32" cy="34" r="11" fill="#1e1b4b"/><circle cx="68" cy="34" r="11" fill="#1e1b4b"/><circle cx="50" cy="56" r="30" fill="#fff"/><ellipse cx="39" cy="52" rx="7" ry="9" fill="#1e1b4b"/><ellipse cx="61" cy="52" rx="7" ry="9" fill="#1e1b4b"/><circle cx="39" cy="50" r="3" fill="#fff"/><circle cx="61" cy="50" r="3" fill="#fff"/></g></svg>' },
-    { id: 'p5', svg: '<svg viewBox="0 0 100 100"><g class="anim-float"><polygon points="50,82 22,42 36,20 50,36 64,20 78,42" fill="#f97316"/><polygon points="50,82 32,54 68,54" fill="#fff"/><circle cx="40" cy="48" r="4" fill="#1e1b4b"/><circle cx="60" cy="48" r="4" fill="#1e1b4b"/></g></svg>' },
-    { id: 'p6', svg: '<svg viewBox="0 0 100 100"><g class="anim-wiggle"><ellipse cx="50" cy="58" rx="32" ry="26" fill="#4ade80"/><circle cx="36" cy="34" r="11" fill="#4ade80"/><circle cx="64" cy="34" r="11" fill="#4ade80"/><circle cx="36" cy="34" r="5" fill="#1e1b4b"/><circle cx="64" cy="34" r="5" fill="#1e1b4b"/><path d="M36 62 Q50 72 64 62" stroke="#1e1b4b" stroke-width="4" fill="none"/></g></svg>' }
+    { id: 'p1', svg: '<svg viewBox="0 0 120 120"><g class="anim-wiggle"><circle cx="60" cy="66" r="36" fill="#fb923c"/><polygon points="28,50 24,20 50,36" fill="#fb923c"/><polygon points="92,50 96,20 70,36" fill="#fb923c"/><circle cx="47" cy="60" r="5" fill="#1e1b4b"/><circle cx="73" cy="60" r="5" fill="#1e1b4b"/><polygon points="55,70 65,70 60,76" fill="#ec4899"/></g></svg>' },
+    { id: 'p2', svg: '<svg viewBox="0 0 120 120"><g class="anim-float"><circle cx="60" cy="70" r="34" fill="#f8fafc"/><ellipse cx="45" cy="30" rx="9" ry="22" fill="#f8fafc"/><ellipse cx="75" cy="30" rx="9" ry="22" fill="#f8fafc"/><ellipse cx="45" cy="30" rx="4" ry="15" fill="#f472b6"/><ellipse cx="75" cy="30" rx="4" ry="15" fill="#f472b6"/><circle cx="48" cy="65" r="5" fill="#1e1b4b"/><circle cx="72" cy="65" r="5" fill="#1e1b4b"/></g></svg>' },
+    { id: 'p3', svg: '<svg viewBox="0 0 120 120"><g class="anim-wiggle"><circle cx="34" cy="38" r="15" fill="#92400e"/><circle cx="86" cy="38" r="15" fill="#92400e"/><circle cx="60" cy="66" r="36" fill="#b45309"/><ellipse cx="60" cy="75" rx="16" ry="13" fill="#fde68a"/><circle cx="47" cy="58" r="5" fill="#1e1b4b"/><circle cx="73" cy="58" r="5" fill="#1e1b4b"/></g></svg>' },
+    { id: 'p4', svg: '<svg viewBox="0 0 120 120"><g class="anim-pulse"><circle cx="36" cy="38" r="14" fill="#1e1b4b"/><circle cx="84" cy="38" r="14" fill="#1e1b4b"/><circle cx="60" cy="66" r="36" fill="#fff"/><ellipse cx="46" cy="62" rx="9" ry="11" fill="#1e1b4b"/><ellipse cx="74" cy="62" rx="9" ry="11" fill="#1e1b4b"/></g></svg>' },
+    { id: 'p5', svg: '<svg viewBox="0 0 120 120"><g class="anim-float"><polygon points="60,98 24,50 42,22 60,42 78,22 96,50" fill="#f97316"/><polygon points="60,98 36,64 84,64" fill="#fff"/><circle cx="47" cy="56" r="5" fill="#1e1b4b"/><circle cx="73" cy="56" r="5" fill="#1e1b4b"/></g></svg>' },
+    { id: 'p6', svg: '<svg viewBox="0 0 120 120"><g class="anim-wiggle"><ellipse cx="60" cy="70" rx="38" ry="30" fill="#4ade80"/><circle cx="42" cy="40" r="14" fill="#4ade80"/><circle cx="78" cy="40" r="14" fill="#4ade80"/><circle cx="42" cy="40" r="5" fill="#1e1b4b"/><circle cx="78" cy="40" r="5" fill="#1e1b4b"/><path d="M42 74 Q60 88 78 74" stroke="#1e1b4b" stroke-width="5" fill="none"/></g></svg>' }
   ),
   magic: new Array(
-    { id: 'm1', svg: '<svg viewBox="0 0 100 100"><g class="anim-pulse"><path d="M50 10 L58 42 L90 50 L58 58 L50 90 L42 58 L10 50 L42 42 Z" fill="#e879f9"/><circle cx="76" cy="24" r="6" fill="#fde047"/><circle cx="24" cy="76" r="5" fill="#38bdf8"/></g></svg>' },
-    { id: 'm2', svg: '<svg viewBox="0 0 100 100"><g class="anim-float"><path d="M50 18 C68 32, 72 56, 66 72 L34 72 C28 56, 32 32, 50 18 Z" fill="#f43f5e"/><circle cx="50" cy="46" r="9" fill="#e0f2fe"/><polygon points="34,62 20,76 34,74" fill="#8b5cf6"/><polygon points="66,62 80,76 66,74" fill="#8b5cf6"/></g></svg>' },
-    { id: 'm3', svg: '<svg viewBox="0 0 100 100"><g class="anim-pulse"><circle cx="50" cy="50" r="36" fill="#8b5cf6"/><path d="M32 52 L45 65 L70 36" stroke="#4ade80" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g></svg>' },
-    { id: 'm4', svg: '<svg viewBox="0 0 100 100"><g class="anim-wiggle"><path d="M50 16 C65 34, 76 48, 72 68 C69 80, 58 86, 50 86 C42 86, 31 80, 28 68 C24 48, 35 34, 50 16 Z" fill="#f97316"/><path d="M50 42 C58 52, 62 62, 58 74 C55 80, 45 80, 42 74 C38 62, 42 52, 50 42 Z" fill="#fde047"/></g></svg>' },
-    { id: 'm5', svg: '<svg viewBox="0 0 100 100"><g class="anim-spin"><circle cx="50" cy="50" r="32" fill="none" stroke="#c084fc" stroke-width="8" stroke-dasharray="16 8"/><circle cx="50" cy="50" r="14" fill="#f472b6"/></g></svg>' },
-    { id: 'm6', svg: '<svg viewBox="0 0 100 100"><g class="anim-float"><polygon points="50,14 84,50 50,86 16,50" fill="#a855f7"/><polygon points="50,28 70,50 50,72 30,50" fill="#f0abfc"/></g></svg>' }
+    { id: 'm1', svg: '<svg viewBox="0 0 120 120"><g class="anim-pulse"><path d="M60 12 L70 50 L108 60 L70 70 L60 108 L50 70 L12 60 L50 50 Z" fill="#e879f9"/><circle cx="92" cy="28" r="7" fill="#fde047"/><circle cx="28" cy="92" r="6" fill="#38bdf8"/></g></svg>' },
+    { id: 'm2', svg: '<svg viewBox="0 0 120 120"><g class="anim-float"><path d="M64 20 A38 38 0 1 0 98 80 A30 30 0 1 1 64 20 Z" fill="#fde047"/><circle cx="84" cy="36" r="5" fill="#f472b6"/></g></svg>' },
+    { id: 'm3', svg: '<svg viewBox="0 0 120 120"><g class="anim-wiggle"><path d="M60 16 C78 38, 92 56, 86 80 C82 95, 70 104, 60 104 C50 104, 38 95, 34 80 C28 56, 42 38, 60 16 Z" fill="#f97316"/><path d="M60 48 C70 60, 76 72, 70 88 C66 96, 54 96, 50 88 C44 72, 50 60, 60 48 Z" fill="#fde047"/></g></svg>' },
+    { id: 'm4', svg: '<svg viewBox="0 0 120 120"><g class="anim-spin"><circle cx="60" cy="60" r="38" fill="none" stroke="#c084fc" stroke-width="10" stroke-dasharray="18 10"/><circle cx="60" cy="60" r="18" fill="#f472b6"/></g></svg>' },
+    { id: 'm5', svg: '<svg viewBox="0 0 120 120"><g class="anim-pulse"><circle cx="60" cy="60" r="42" fill="#8b5cf6"/><path d="M38 62 L54 78 L84 44" stroke="#4ade80" stroke-width="10" fill="none" stroke-linecap="round"/></g></svg>' },
+    { id: 'm6', svg: '<svg viewBox="0 0 120 120"><g class="anim-float"><polygon points="60,16 100,60 60,104 20,60" fill="#a855f7"/><polygon points="60,32 84,60 60,88 36,60" fill="#f0abfc"/></g></svg>' }
   )
 };
 function getStickerSvg(id) {
@@ -904,9 +904,12 @@ function fileToBase64(file, maxW = 240) {
 async function uploadToStorage(blobOrFile, ext = 'bin') {
   const fileName = `${me.id}/${Date.now()}_${Math.random().toString(36).slice(2, 7)}.${ext}`;
   const cleanMime = (blobOrFile.type || 'application/octet-stream').split(';').at(0).trim() || 'application/octet-stream';
+  const fileObj = new File([blobOrFile], fileName.split('/').pop(), { type: cleanMime });
+  const formData = new FormData();
+  formData.append('', fileObj);
 
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 35000);
+  const timer = setTimeout(() => ctrl.abort(), 45000);
   try {
     const res = await fetch(`${SB_URL}/storage/v1/object/bach_media/${fileName}`, {
       method: 'POST',
@@ -914,9 +917,9 @@ async function uploadToStorage(blobOrFile, ext = 'bin') {
       headers: {
         'apikey': SB_KEY,
         'Authorization': 'Bearer ' + getAuthToken(),
-        'Content-Type': cleanMime
+        'x-upsert': 'true'
       },
-      body: blobOrFile
+      body: formData
     });
     clearTimeout(timer);
     if (res.ok) {
@@ -926,15 +929,7 @@ async function uploadToStorage(blobOrFile, ext = 'bin') {
     throw new Error('Ошибка облака (' + res.status + '): ' + errText);
   } catch (e) {
     clearTimeout(timer);
-    if (blobOrFile.size <= 300 * 1024) {
-      return await new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = () => reject(new Error('Не удалось прочитать запись'));
-        reader.readAsDataURL(blobOrFile);
-      });
-    }
-    throw new Error(e.name === 'AbortError' ? 'Слабый интернет: загрузка заняла больше 35 сек.' : e.message);
+    throw new Error(e.name === 'AbortError' ? 'Слабый интернет: загрузка заняла больше 45 сек.' : e.message);
   }
 }
 
@@ -2444,14 +2439,22 @@ let peerConnection = null, localStream = null, activeCallId = null, activeCallCh
 const RTC_CONFIG = {
   iceServers: new Array(
     { urls: 'stun:stun.l.' + 'google.com:19302' },
-    { urls: 'stun:free.' + 'expressturn.com:3478' },
+    { urls: 'stun:stun1.l.' + 'google.com:19302' },
+    { urls: 'stun:stun.relay.' + 'metered.ca:80' },
     {
-      urls: new Array(
-        'turn:free.' + 'expressturn.com:3478',
-        'turn:free.' + 'expressturn' + '.com:3478?transport=tcp'
-      ),
-      username: '000000002112699201',
-      credential: 'PnrpOA5AVgXHI9Jm4kxcRajXskY='
+      urls: 'turn:global.relay.' + 'metered.ca:80',
+      username: 'e8dd65b92f62d3e365b07891',
+      credential: 'uWdWNmkhvyqTEEa+'
+    },
+    {
+      urls: 'turn:global.relay.' + 'metered.ca:80?transport=tcp',
+      username: 'e8dd65b92f62d3e365b07891',
+      credential: 'uWdWNmkhvyqTEEa+'
+    },
+    {
+      urls: 'turn:global.relay.' + 'metered.ca:443',
+      username: 'e8dd65b92f62d3e365b07891',
+      credential: 'uWdWNmkhvyqTEEa+'
     }
   )
 };
