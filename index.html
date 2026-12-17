@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Bach">
-<link rel="manifest" href="/bach/manifest.json?v=22">
+<link rel="manifest" href="/bach/manifest.json?v=23">
 <script>
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.getRegistrations().then(regs => {
@@ -122,7 +122,9 @@
   .msg { max-width: 82%; padding: 10px 13px; border-radius: 18px; background: var(--bubble-other); border: 1px solid var(--border); align-self: flex-start; position: relative; word-break: break-word; animation: msgPopIn 0.18s ease-out; user-select: none; }
   .msg.me { background: var(--bubble-me); color: #fff; align-self: flex-end; border: none; }
   .msg.sticker-msg, .msg.circle-msg { background: transparent !important; border: none !important; padding: 4px 6px; box-shadow: none; }
-  .video-circle { width: 190px; height: 190px; border-radius: 50%; object-fit: cover; border: 3px solid #ec4899; box-shadow: 0 8px 22px rgba(236,72,153,0.35); display: block; background: #000; }
+  .circle-frame { width: 204px; height: 204px; border-radius: 50%; overflow: hidden; border: 3px solid #ec4899; box-shadow: 0 8px 24px rgba(236,72,153,0.4); position: relative; background: #000; cursor: pointer; }
+  .video-circle { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .circle-badge { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.65); color: #fff; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 12px; pointer-events: none; white-space: nowrap; }
   .gift-card { background: linear-gradient(135deg, rgba(245,158,11,0.22), rgba(236,72,153,0.25)); border: 1.5px solid #fbbf24; border-radius: 16px; padding: 12px; text-align: center; min-width: 180px; }
   .channel-discuss-btn { margin-top: 8px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.12); display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #f472b6; font-weight: 600; width: 100%; }
   #lightbox-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.94); z-index: 260; display: flex; flex-direction: column; justify-content: space-between; padding: 16px; }
@@ -133,20 +135,15 @@
   .speed-btn { background: rgba(0,0,0,0.35); color: #fff; border: 1px solid rgba(255,255,255,0.2); border-radius: 12px; padding: 4px 8px; font-size: 11px; font-weight: 700; flex-shrink: 0; }
   .ttt-grid { display: grid; grid-template-columns: repeat(3, 54px); gap: 6px; margin-top: 8px; justify-content: center; }
   .ttt-cell { width: 54px; height: 54px; background: rgba(0,0,0,0.28); border: 1px solid rgba(255,255,255,0.15); border-radius: 12px; font-size: 24px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
-  .sticker-svg-msg { width: 122px; height: 122px; display: block; filter: drop-shadow(0 8px 18px rgba(236,72,153,0.4)); }
-  @keyframes stFloat { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-7px) scale(1.06); } }
-  @keyframes stPulse { 0%, 100% { transform: scale(1); } 25% { transform: scale(1.13); } 50% { transform: scale(0.97); } 75% { transform: scale(1.09); } }
-  @keyframes stWiggle { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(-9deg); } 75% { transform: rotate(9deg); } }
-  @keyframes stSpinSlow { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+  .sticker-anim-msg { width: 136px; height: 136px; object-fit: contain; display: block; filter: drop-shadow(0 8px 18px rgba(236,72,153,0.35)); }
+  .sticker-anim-cell { width: 64px; height: 64px; padding: 2px; border-radius: 14px; transition: transform 0.12s; display: flex; align-items: center; justify-content: center; }
+  .sticker-anim-cell:active { transform: scale(1.18); background: var(--panel2); }
+  .sticker-anim-cell img { width: 100%; height: 100%; object-fit: contain; }
   @keyframes slideChatIn { from { transform: translateX(28px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
   @keyframes msgPopIn { from { transform: translateY(8px) scale(0.97); opacity: 0; } to { transform: translateY(0) scale(1); opacity: 1; } }
   @keyframes modalFade { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
   #chat-view:not(.hidden) { animation: slideChatIn 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
   .modal { animation: modalFade 0.18s ease-out; }
-  .anim-float { animation: stFloat 2.4s ease-in-out infinite; transform-origin: center; }
-  .anim-pulse { animation: stPulse 1.6s ease-in-out infinite; transform-origin: center; }
-  .anim-wiggle { animation: stWiggle 1.8s ease-in-out infinite; transform-origin: center; }
-  .anim-spin { animation: stSpinSlow 7s linear infinite; transform-origin: center; }
   .emoji-grid { flex: 1; overflow-y: auto; padding: 10px 14px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; place-items: center; }
   .emoji-cell { font-size: 26px; padding: 4px; border-radius: 10px; transition: transform 0.1s; }
   .emoji-cell:active { transform: scale(1.25); background: var(--panel2); }
@@ -181,24 +178,23 @@
   .msg-meta { display: flex; justify-content: flex-end; align-items: center; gap: 6px; font-size: 10px; opacity: 0.75; margin-top: 4px; }
   .reactions-row { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
   .reaction-pill { background: rgba(0,0,0,0.28); padding: 2px 8px; border-radius: 10px; font-size: 12px; cursor: pointer; border: 1px solid rgba(255,255,255,0.08); }
-  .sticker-drawer { background: var(--panel); border-top: 1px solid var(--border); display: flex; flex-direction: column; height: 245px; flex-shrink: 0; }
+  .sticker-drawer { background: var(--panel); border-top: 1px solid var(--border); display: flex; flex-direction: column; height: 255px; flex-shrink: 0; }
   .sticker-tabs { display: flex; gap: 6px; padding: 8px 12px; border-bottom: 1px solid var(--border); overflow-x: auto; }
   .sticker-tab { padding: 5px 12px; border-radius: 10px; font-size: 12px; font-weight: 600; background: var(--panel2); color: var(--muted); white-space: nowrap; }
   .sticker-tab.active { background: var(--accent); color: #fff; }
   .sticker-grid { flex: 1; overflow-y: auto; padding: 10px 14px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; place-items: center; }
-  .sticker-cell { width: 64px; height: 64px; padding: 4px; border-radius: 14px; transition: transform 0.12s; display: flex; align-items: center; justify-content: center; }
-  .sticker-cell:active { transform: scale(1.15); background: var(--panel2); }
-  .sticker-cell svg { width: 100%; height: 100%; }
   .composer { background: var(--panel); padding: 10px 10px; display: flex; align-items: center; gap: 6px; border-top: 1px solid var(--border); }
   .composer input { flex: 1; padding: 10px 12px; border-radius: 20px; min-width: 0; }
   .send-btn { width: 40px; height: 40px; border-radius: 50%; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0; transition: transform 0.15s; }
   .send-btn.recording { background: #ef4444; animation: pulseRec 1s infinite; }
   @keyframes pulseRec { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
   .rec-bar { flex: 1; display: flex; align-items: center; justify-content: space-between; background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.4); border-radius: 20px; padding: 8px 14px; font-size: 13px; color: #fca5a5; }
-  #call-overlay { position: fixed; inset: 0; background: #0d0714; z-index: 200; display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 36px 20px; color: #fff; }
+  #call-overlay { position: fixed; inset: 0; background: #0d0714; z-index: 200; display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 24px 16px 32px; color: #fff; }
   #remote-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; background: #0d0714; }
-  #local-video { position: absolute; top: 20px; right: 16px; width: 110px; height: 155px; object-fit: cover; border-radius: 16px; border: 2px solid #ec4899; z-index: 3; background: #1d132b; box-shadow: 0 8px 20px rgba(0,0,0,0.6); }
-  .call-top-info { position: relative; z-index: 2; text-align: center; margin-top: 24px; background: rgba(18,11,28,0.6); backdrop-filter: blur(8px); padding: 18px 26px; border-radius: 24px; border: 1px solid rgba(255,255,255,0.1); }
+  #local-video { position: absolute; top: 18px; right: 14px; width: 105px; height: 148px; object-fit: cover; border-radius: 16px; border: 2px solid #ec4899; z-index: 3; background: #1d132b; box-shadow: 0 8px 20px rgba(0,0,0,0.6); transform: scaleX(-1); }
+  .call-top-info { position: relative; z-index: 2; text-align: center; margin-top: 16px; background: rgba(18,11,28,0.65); backdrop-filter: blur(8px); padding: 14px 22px; border-radius: 22px; border: 1px solid rgba(255,255,255,0.12); transition: all 0.3s; }
+  .call-top-info.video-active { align-self: flex-start; margin-top: 4px; padding: 8px 14px; display: flex; align-items: center; gap: 10px; text-align: left; }
+  .call-top-info.video-active .call-avatar-big { width: 38px; height: 38px; font-size: 16px; margin: 0; border-width: 2px; }
   .call-avatar-big { width: 84px; height: 84px; border-radius: 50%; background: var(--accent); margin: 0 auto 12px; display: flex; align-items: center; justify-content: center; font-size: 36px; overflow: hidden; border: 3px solid #ec4899; }
   .call-avatar-big img { width: 100%; height: 100%; object-fit: cover; }
   .call-controls { position: relative; z-index: 3; display: flex; gap: 12px; align-items: center; background: rgba(18,11,28,0.75); backdrop-filter: blur(10px); padding: 14px 20px; border-radius: 32px; border: 1px solid rgba(255,255,255,0.12); }
@@ -222,6 +218,7 @@
 </style>
 </head>
 <body>
+
 <div id="auth-screen" class="hidden">
   <div class="auth-card">
     <div class="logo-wrap"><img src="/bach/icon-192.png" onerror="this.remove();this.parentNode.textContent='🦋'" alt="Bach"></div>
@@ -246,6 +243,7 @@
     <div style="margin-top:16px;"><button onclick="openModal('privacy-modal')" style="font-size:12px;color:var(--muted);text-decoration:underline;">Политика конфиденциальности</button></div>
   </div>
 </div>
+
 <header>
   <div class="brand">
     <div class="brand-icon"><img src="/bach/icon-192.png" onerror="this.remove();this.parentNode.textContent='🦋'" alt="Bach"></div>
@@ -263,6 +261,7 @@
     <button onclick="document.getElementById('install-banner').classList.add('hidden')" style="color:var(--muted);padding:4px 8px;">✕</button>
   </div>
 </div>
+
 <div class="stories-bar" id="stories-bar"></div>
 <div class="search-wrap"><input type="text" id="global-search" placeholder="Поиск чатов, номеров или слово secret..." oninput="renderChatList()"></div>
 <div class="tabs">
@@ -273,6 +272,7 @@
   <button class="tab" onclick="setTab('channels', this)">Каналы</button>
 </div>
 <div id="chat-list"></div>
+
 <div id="chat-view" class="hidden">
   <header>
     <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
@@ -302,6 +302,7 @@
   </div>
   <div id="pinned-bar" class="pinned-bar hidden" style="cursor:pointer;" onclick="scrollToPinnedMsg()"><span id="pinned-text">📌 Закреплённое сообщение</span><button onclick="event.stopPropagation();unpinMsg()" style="font-size:12px;color:#ec4899;padding:2px 6px;">✕</button></div>
   <div id="messages"></div>
+
   <div id="sticker-drawer" class="sticker-drawer hidden">
     <div class="sticker-tabs">
       <button class="sticker-tab active" onclick="selectStickerPack('emoji', this)">😀 Эмодзи</button>
@@ -335,6 +336,7 @@
     <button class="send-btn" id="main-action-btn" onclick="handleSendOrVoice()" title="Голосовое / Видеокружок / Отправить">🎤</button>
   </div>
 </div>
+
 <div id="circle-rec-overlay" class="hidden">
   <div style="font-size:16px;font-weight:700;color:#f472b6;">🎥 Запись видеокружочка <span id="circle-timer">00:00</span></div>
   <video id="circle-preview-vid" autoplay playsinline muted></video>
@@ -352,13 +354,16 @@
   <img id="lightbox-img" src="">
   <div style="height:20px;"></div>
 </div>
+
 <div id="call-overlay" class="hidden">
   <video id="remote-video" autoplay playsinline></video>
   <video id="local-video" autoplay playsinline muted class="hidden"></video>
-  <div class="call-top-info">
+  <div class="call-top-info" id="call-top-box">
     <div class="call-avatar-big" id="call-avatar">🦋</div>
-    <div id="call-peer-name" style="font-size:20px;font-weight:700;margin-bottom:4px;">Собеседник</div>
-    <div id="call-status" style="font-size:13px;color:#f472b6;">Вызов...</div>
+    <div>
+      <div id="call-peer-name" style="font-size:18px;font-weight:700;margin-bottom:2px;">Собеседник</div>
+      <div id="call-status" style="font-size:13px;color:#f472b6;">Вызов...</div>
+    </div>
   </div>
   <div class="call-controls" id="call-active-controls">
     <button class="call-btn" id="btn-mute" onclick="toggleMute()" title="Микрофон">🎙️</button>
@@ -372,6 +377,7 @@
     <button class="call-btn end" onclick="rejectIncomingCall()" title="Отклонить">📵</button>
   </div>
 </div>
+
 <div id="peer-profile-modal" class="modal-bg hidden" onclick="if(event.target===this)closeModal('peer-profile-modal')">
   <div class="modal">
     <div class="modal-head"><h3>Профиль</h3><button onclick="closeModal('peer-profile-modal')">✕</button></div>
@@ -416,6 +422,7 @@
     <button class="btn-primary" style="background:linear-gradient(135deg,#f59e0b,#ec4899);" onclick="giftVipToPeer()">👑 Подарить Bach VIP (199 ₽)</button>
   </div>
 </div>
+
 <div id="comments-modal" class="modal-bg hidden" onclick="if(event.target===this)closeModal('comments-modal')">
   <div class="modal" style="display:flex;flex-direction:column;height:75dvh;">
     <div class="modal-head"><h3>Комментарии к посту 💬</h3><button onclick="closeModal('comments-modal')">✕</button></div>
@@ -445,6 +452,7 @@
     <div id="directory-list"></div>
   </div>
 </div>
+
 <div id="channel-modal" class="modal-bg hidden" onclick="if(event.target===this)closeModal('channel-modal')">
   <div class="modal">
     <div class="modal-head"><h3>Создать группу или канал</h3><button onclick="closeModal('channel-modal')">✕</button></div>
@@ -469,6 +477,7 @@
     <button class="btn-primary" onclick="publishStory()">Опубликовать</button>
   </div>
 </div>
+
 <div id="view-story-modal" class="modal-bg hidden" onclick="if(event.target===this)closeModal('view-story-modal')">
   <div class="modal" style="text-align:center;">
     <h3 id="vs-author" style="margin-bottom:10px;">Статус</h3>
@@ -502,6 +511,7 @@
     </div>
   </div>
 </div>
+
 <div id="settings-modal" class="modal-bg hidden" onclick="if(event.target===this)closeModal('settings-modal')">
   <div class="modal">
     <div class="modal-head"><h3>Настройки Bach</h3><button onclick="closeModal('settings-modal')">✕</button></div>
@@ -525,6 +535,7 @@
         <button type="button" class="btn-secondary" style="padding:7px 2px;font-size:11px;color:#fbbf24;" onclick="setChatWallpaper('wp-gold', true)">👑 Золото</button>
       </div>
     </div>
+
     <div class="field">
       <label>👑 Цвет ваших сообщений (VIP)</label>
       <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px;">
@@ -560,6 +571,7 @@
     <button class="btn-secondary" style="width:100%;color:#f43f5e;" onclick="logout()">Выйти из аккаунта</button>
   </div>
 </div>
+
 <div id="blacklist-modal" class="modal-bg hidden" onclick="if(event.target===this)closeModal('blacklist-modal')">
   <div class="modal">
     <div class="modal-head"><h3>Чёрный список</h3><button onclick="closeModal('blacklist-modal')">✕</button></div>
@@ -583,6 +595,7 @@
     <button class="action-btn" id="btn-del-all" style="color:#f43f5e;" onclick="deleteForAll()">🗑️ Удалить у всех</button>
   </div>
 </div>
+
 <div id="poll-modal" class="modal-bg hidden" onclick="if(event.target===this)closeModal('poll-modal')">
   <div class="modal">
     <div class="modal-head"><h3>Новый опрос 📊</h3><button onclick="closeModal('poll-modal')">✕</button></div>
@@ -648,8 +661,8 @@ function playTone(freq, duration, type = 'sine', delay = 0, vol = 0.15) {
 }
 
 function playMsgSound() {
-  playTone(587.33, 0.14, 'sine', 0, 0.15);
-  playTone(880.00, 0.22, 'sine', 0.12, 0.15);
+  playTone(587.33, 0.14, 'sine', 0, 0.18);
+  playTone(880.00, 0.22, 'sine', 0.12, 0.18);
 }
 
 function playSendSound() {
@@ -820,62 +833,40 @@ const EMOJI_LIST = new Array(
   '🔥','⭐','🌟','💫','🎉','🎊','🎁','🎈','🥂','🍾','☕','🍰','🍓','🍒','🍑','🍕','👑','💎','🚀','🌈','☀️','🌙','⚡','❄️',
   '👍','👎','👏','🙌','🤝','🙏','💪','✌️','🤞','🤟','🤘','👌','👋','🫶','👀','💋','💯','✅','❌','🎵','🎶','📞','📹','💬'
 );
-const SVG_STICKERS = {
+const NOTO_BASE = 'https://fonts.' + 'gstatic' + '.com/s/e/notoemoji/latest/';
+
+const ANIM_STICKERS = {
   vip: new Array(
-    { id: 'v1', svg: '<svg viewBox="0 0 120 120"><defs><linearGradient id="vg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fde047"/><stop offset="50%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs><g class="anim-float"><ellipse cx="60" cy="102" rx="32" ry="7" fill="rgba(245,158,11,0.28)"/><path d="M20 82 L28 34 L48 56 L60 22 L72 56 L92 34 L100 82 Z" fill="url(#vg1)" stroke="#fef08a" stroke-width="2.5"/><rect x="20" y="85" width="80" height="11" rx="5.5" fill="#ec4899"/><circle cx="60" cy="18" r="6" fill="#38bdf8"/><circle cx="60" cy="68" r="7" fill="#ec4899"/></g></svg>' },
-    { id: 'v2', svg: '<svg viewBox="0 0 120 120"><defs><linearGradient id="vg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="100%" stop-color="#1e3a8a"/></linearGradient></defs><g class="anim-pulse"><polygon points="60,14 102,46 60,104 18,46" fill="url(#vg2)" stroke="#bae6fd" stroke-width="2"/><polygon points="60,14 80,46 60,104 40,46" fill="#e0f2fe" opacity="0.55"/><circle cx="44" cy="36" r="4" fill="#fff"/></g></svg>' },
-    { id: 'v3', svg: '<svg viewBox="0 0 120 120"><defs><radialGradient id="vg3" cx="35%" cy="35%"><stop offset="0%" stop-color="#fef08a"/><stop offset="100%" stop-color="#92400e"/></radialGradient></defs><g class="anim-spin"><circle cx="60" cy="60" r="44" fill="url(#vg3)" stroke="#fde047" stroke-width="4"/><text x="60" y="68" font-size="26" font-weight="900" fill="#1e1b4b" text-anchor="middle">VIP</text></g></svg>' },
-    { id: 'v4', svg: '<svg viewBox="0 0 120 120"><g class="anim-float"><path d="M60 58 C20 12, 4 50, 36 70 C12 88, 36 112, 60 82 C84 112, 108 88, 84 70 C116 50, 100 12, 60 58 Z" fill="#fbbf24" stroke="#fef08a" stroke-width="2"/><circle cx="60" cy="64" r="6" fill="#ec4899"/></g></svg>' },
-    { id: 'v5', svg: '<svg viewBox="0 0 120 120"><g class="anim-wiggle"><rect x="26" y="48" width="68" height="52" rx="10" fill="#8b5cf6"/><rect x="20" y="34" width="80" height="16" rx="6" fill="#ec4899"/><rect x="54" y="34" width="12" height="66" fill="#fbbf24"/></g></svg>' },
-    { id: 'v6', svg: '<svg viewBox="0 0 120 120"><g class="anim-pulse"><path d="M60 12 L73 44 L108 47 L81 69 L89 103 L60 84 L31 103 L39 69 L12 47 L47 44 Z" fill="#fbbf24" stroke="#fff" stroke-width="2.5"/><circle cx="48" cy="54" r="4" fill="#1e1b4b"/><circle cx="72" cy="54" r="4" fill="#1e1b4b"/><path d="M50 68 Q60 77 70 68" stroke="#1e1b4b" stroke-width="4" fill="none"/></g></svg>' }
+    { id: 'v1', code: '1f451' }, { id: 'v2', code: '1f48e' }, { id: 'v3', code: '1f680' }, { id: 'v4', code: '1f31f' },
+    { id: 'v5', code: '1f929' }, { id: 'v6', code: '1f381' }, { id: 'v7', code: '1f3c6' }, { id: 'v8', code: '1f984' }
   ),
   bach: new Array(
-    { id: 'b1', svg: '<svg viewBox="0 0 120 120"><defs><linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f472b6"/><stop offset="100%" stop-color="#6366f1"/></linearGradient></defs><g class="anim-float"><ellipse cx="60" cy="105" rx="28" ry="6" fill="rgba(236,72,153,0.25)"/><path d="M60 58 C22 14, 6 52, 36 70 C14 88, 36 110, 60 82 C84 110, 106 88, 84 70 C114 52, 98 14, 60 58 Z" fill="url(#bg1)" stroke="#fbcfe8" stroke-width="2"/><rect x="57" y="44" width="6" height="36" rx="3" fill="#fff"/></g></svg>' },
-    { id: 'b2', svg: '<svg viewBox="0 0 120 120"><g class="anim-wiggle"><circle cx="60" cy="62" r="42" fill="#ec4899"/><ellipse cx="45" cy="54" rx="6" ry="8" fill="#1e1b4b"/><ellipse cx="75" cy="54" rx="6" ry="8" fill="#1e1b4b"/><circle cx="43" cy="51" r="2.5" fill="#fff"/><circle cx="73" cy="51" r="2.5" fill="#fff"/><path d="M42 74 Q60 92 78 74" stroke="#1e1b4b" stroke-width="5" fill="none"/></g></svg>' },
-    { id: 'b3', svg: '<svg viewBox="0 0 120 120"><g class="anim-pulse"><circle cx="60" cy="62" r="42" fill="#fbbf24"/><rect x="26" y="46" width="28" height="16" rx="5" fill="#1e1b4b"/><rect x="66" y="46" width="28" height="16" rx="5" fill="#1e1b4b"/><line x1="54" y1="52" x2="66" y2="52" stroke="#1e1b4b" stroke-width="5"/><path d="M44 76 Q60 88 76 76" stroke="#1e1b4b" stroke-width="5" fill="none"/></g></svg>' },
-    { id: 'b4', svg: '<svg viewBox="0 0 120 120"><g class="anim-float"><path d="M60 16 C82 34, 86 64, 78 84 L42 84 C34 64, 38 34, 60 16 Z" fill="#f43f5e"/><circle cx="60" cy="50" r="12" fill="#e0f2fe"/><polygon points="42,70 24,88 42,86" fill="#8b5cf6"/><polygon points="78,70 96,88 78,86" fill="#8b5cf6"/></g></svg>' },
-    { id: 'b5', svg: '<svg viewBox="0 0 120 120"><g class="anim-wiggle"><circle cx="60" cy="64" r="40" fill="#38bdf8"/><circle cx="46" cy="54" r="6" fill="#1e1b4b"/><circle cx="74" cy="54" r="6" fill="#1e1b4b"/><path d="M42 72 Q60 86 78 72" stroke="#1e1b4b" stroke-width="5" fill="none"/></g></svg>' },
-    { id: 'b6', svg: '<svg viewBox="0 0 120 120"><g class="anim-pulse"><rect x="18" y="34" width="84" height="52" rx="20" fill="#22c55e"/><text x="60" y="68" font-size="25" font-weight="900" fill="#fff" text-anchor="middle">СУПЕР!</text></g></svg>' }
+    { id: 'b1', code: '1f98b' }, { id: 'b2', code: '1f602' }, { id: 'b3', code: '1f60e' }, { id: 'b4', code: '1f973' },
+    { id: 'b5', code: '1f917' }, { id: 'b6', code: '1f97a' }, { id: 'b7', code: '1f92f' }, { id: 'b8', code: '1f631' }
   ),
   love: new Array(
-    { id: 'l1', svg: '<svg viewBox="0 0 120 120"><g class="anim-pulse"><path d="M60 102 C18 72, 10 38, 34 24 C48 16, 60 32, 60 40 C60 32, 72 16, 86 24 C110 38, 102 72, 60 102 Z" fill="#f43f5e" stroke="#fecdd3" stroke-width="2"/><path d="M34 36 Q42 28 48 38" stroke="#fff" stroke-width="4" fill="none"/></g></svg>' },
-    { id: 'l2', svg: '<svg viewBox="0 0 120 120"><g class="anim-wiggle"><circle cx="60" cy="60" r="42" fill="#fb7185"/><path d="M34 48 C34 38, 45 38, 45 48 C45 38, 56 38, 56 48 C56 56, 45 64, 45 64 C45 64, 34 56, 34 48 Z" fill="#fff"/><path d="M64 48 C64 38, 75 38, 75 48 C75 38, 86 38, 86 48 C86 56, 75 64, 75 64 C75 64, 64 56, 64 48 Z" fill="#fff"/><path d="M42 76 Q60 92 78 76" stroke="#fff" stroke-width="6" fill="none"/></g></svg>' },
-    { id: 'l3', svg: '<svg viewBox="0 0 120 120"><g class="anim-float"><rect x="16" y="34" width="88" height="58" rx="12" fill="#f472b6"/><polyline points="16,36 60,68 104,36" fill="none" stroke="#fff" stroke-width="4"/><path d="M60 80 C48 70, 45 58, 53 54 C57 52, 60 56, 60 59 C60 56, 63 52, 67 54 C75 58, 72 70, 60 80 Z" fill="#be185d"/></g></svg>' },
-    { id: 'l4', svg: '<svg viewBox="0 0 120 120"><g class="anim-pulse"><circle cx="44" cy="64" r="28" fill="#f43f5e"/><circle cx="76" cy="64" r="28" fill="#ec4899" opacity="0.88"/><text x="60" y="72" font-size="25" font-weight="900" fill="#fff" text-anchor="middle">LOVE</text></g></svg>' },
-    { id: 'l5', svg: '<svg viewBox="0 0 120 120"><g class="anim-wiggle"><circle cx="60" cy="44" r="26" fill="#e11d48"/><path d="M60 70 L60 104 M60 84 L42 74 M60 88 L78 78" stroke="#22c55e" stroke-width="6" stroke-linecap="round"/></g></svg>' },
-    { id: 'l6', svg: '<svg viewBox="0 0 120 120"><g class="anim-float"><circle cx="60" cy="62" r="40" fill="#fda4af"/><circle cx="46" cy="54" r="5" fill="#1e1b4b"/><path d="M68 54 Q75 48 82 54" stroke="#1e1b4b" stroke-width="4" fill="none"/><path d="M56 72 C62 68, 66 72, 60 76 C66 80, 62 84, 56 80" stroke="#be185d" stroke-width="4" fill="none"/></g></svg>' }
+    { id: 'l1', code: '2764_fe0f' }, { id: 'l2', code: '1f60d' }, { id: 'l3', code: '1f618' }, { id: 'l4', code: '1f970' },
+    { id: 'l5', code: '1f496' }, { id: 'l6', code: '1f498' }, { id: 'l7', code: '1f339' }, { id: 'l8', code: '1f48b' }
   ),
   fun: new Array(
-    { id: 'f1', svg: '<svg viewBox="0 0 120 120"><g class="anim-wiggle"><polygon points="24,98 50,26 92,68" fill="#f59e0b"/><circle cx="82" cy="26" r="7" fill="#ec4899"/><circle cx="98" cy="44" r="6" fill="#38bdf8"/><circle cx="64" cy="16" r="6" fill="#4ade80"/></g></svg>' },
-    { id: 'f2', svg: '<svg viewBox="0 0 120 120"><g class="anim-float"><path d="M32 94 L40 42 L80 42 L88 94 Z" fill="#fef08a"/><path d="M38 56 L82 56" stroke="#f59e0b" stroke-width="8"/><circle cx="60" cy="24" r="8" fill="#ef4444"/></g></svg>' },
-    { id: 'f3', svg: '<svg viewBox="0 0 120 120"><g class="anim-pulse"><circle cx="60" cy="60" r="42" fill="#fbbf24"/><circle cx="44" cy="50" r="6" fill="#1e1b4b"/><circle cx="76" cy="50" r="6" fill="#1e1b4b"/><path d="M38 66 Q60 94 82 66 Z" fill="#ef4444"/></g></svg>' },
-    { id: 'f4', svg: '<svg viewBox="0 0 120 120"><g class="anim-float"><ellipse cx="60" cy="48" rx="28" ry="32" fill="#ef4444"/><path d="M60 80 Q54 96 64 110" stroke="#fff" stroke-width="3" fill="none"/></g></svg>' },
-    { id: 'f5', svg: '<svg viewBox="0 0 120 120"><g class="anim-wiggle"><rect x="26" y="54" width="68" height="44" rx="10" fill="#fbcfe8"/><rect x="57" y="24" width="6" height="30" fill="#38bdf8"/><path d="M60 12 Q68 20 60 26 Q52 20 60 12 Z" fill="#fbbf24"/></g></svg>' },
-    { id: 'f6', svg: '<svg viewBox="0 0 120 120"><g class="anim-spin"><circle cx="60" cy="60" r="42" fill="#a855f7"/><circle cx="60" cy="60" r="18" fill="#120b1c"/><circle cx="60" cy="60" r="6" fill="#ec4899"/></g></svg>' }
+    { id: 'f1', code: '1f389' }, { id: 'f2', code: '1f382' }, { id: 'f3', code: '1f942' }, { id: 'f4', code: '1f388' },
+    { id: 'f5', code: '1f525' }, { id: 'f6', code: '1f44f' }, { id: 'f7', code: '1f483' }, { id: 'f8', code: '1f57a' }
   ),
   pets: new Array(
-    { id: 'p1', svg: '<svg viewBox="0 0 120 120"><g class="anim-wiggle"><circle cx="60" cy="66" r="36" fill="#fb923c"/><polygon points="28,50 24,20 50,36" fill="#fb923c"/><polygon points="92,50 96,20 70,36" fill="#fb923c"/><circle cx="47" cy="60" r="5" fill="#1e1b4b"/><circle cx="73" cy="60" r="5" fill="#1e1b4b"/><polygon points="55,70 65,70 60,76" fill="#ec4899"/></g></svg>' },
-    { id: 'p2', svg: '<svg viewBox="0 0 120 120"><g class="anim-float"><circle cx="60" cy="70" r="34" fill="#f8fafc"/><ellipse cx="45" cy="30" rx="9" ry="22" fill="#f8fafc"/><ellipse cx="75" cy="30" rx="9" ry="22" fill="#f8fafc"/><ellipse cx="45" cy="30" rx="4" ry="15" fill="#f472b6"/><ellipse cx="75" cy="30" rx="4" ry="15" fill="#f472b6"/><circle cx="48" cy="65" r="5" fill="#1e1b4b"/><circle cx="72" cy="65" r="5" fill="#1e1b4b"/></g></svg>' },
-    { id: 'p3', svg: '<svg viewBox="0 0 120 120"><g class="anim-wiggle"><circle cx="34" cy="38" r="15" fill="#92400e"/><circle cx="86" cy="38" r="15" fill="#92400e"/><circle cx="60" cy="66" r="36" fill="#b45309"/><ellipse cx="60" cy="75" rx="16" ry="13" fill="#fde68a"/><circle cx="47" cy="58" r="5" fill="#1e1b4b"/><circle cx="73" cy="58" r="5" fill="#1e1b4b"/></g></svg>' },
-    { id: 'p4', svg: '<svg viewBox="0 0 120 120"><g class="anim-pulse"><circle cx="36" cy="38" r="14" fill="#1e1b4b"/><circle cx="84" cy="38" r="14" fill="#1e1b4b"/><circle cx="60" cy="66" r="36" fill="#fff"/><ellipse cx="46" cy="62" rx="9" ry="11" fill="#1e1b4b"/><ellipse cx="74" cy="62" rx="9" ry="11" fill="#1e1b4b"/></g></svg>' },
-    { id: 'p5', svg: '<svg viewBox="0 0 120 120"><g class="anim-float"><polygon points="60,98 24,50 42,22 60,42 78,22 96,50" fill="#f97316"/><polygon points="60,98 36,64 84,64" fill="#fff"/><circle cx="47" cy="56" r="5" fill="#1e1b4b"/><circle cx="73" cy="56" r="5" fill="#1e1b4b"/></g></svg>' },
-    { id: 'p6', svg: '<svg viewBox="0 0 120 120"><g class="anim-wiggle"><ellipse cx="60" cy="70" rx="38" ry="30" fill="#4ade80"/><circle cx="42" cy="40" r="14" fill="#4ade80"/><circle cx="78" cy="40" r="14" fill="#4ade80"/><circle cx="42" cy="40" r="5" fill="#1e1b4b"/><circle cx="78" cy="40" r="5" fill="#1e1b4b"/><path d="M42 74 Q60 88 78 74" stroke="#1e1b4b" stroke-width="5" fill="none"/></g></svg>' }
+    { id: 'p1', code: '1f63b' }, { id: 'p2', code: '1f639' }, { id: 'p3', code: '1f436' }, { id: 'p4', code: '1f430' },
+    { id: 'p5', code: '1f98a' }, { id: 'p6', code: '1f43c' }, { id: 'p7', code: '1f438' }, { id: 'p8', code: '1f419' }
   ),
   magic: new Array(
-    { id: 'm1', svg: '<svg viewBox="0 0 120 120"><g class="anim-pulse"><path d="M60 12 L70 50 L108 60 L70 70 L60 108 L50 70 L12 60 L50 50 Z" fill="#e879f9"/><circle cx="92" cy="28" r="7" fill="#fde047"/><circle cx="28" cy="92" r="6" fill="#38bdf8"/></g></svg>' },
-    { id: 'm2', svg: '<svg viewBox="0 0 120 120"><g class="anim-float"><path d="M64 20 A38 38 0 1 0 98 80 A30 30 0 1 1 64 20 Z" fill="#fde047"/><circle cx="84" cy="36" r="5" fill="#f472b6"/></g></svg>' },
-    { id: 'm3', svg: '<svg viewBox="0 0 120 120"><g class="anim-wiggle"><path d="M60 16 C78 38, 92 56, 86 80 C82 95, 70 104, 60 104 C50 104, 38 95, 34 80 C28 56, 42 38, 60 16 Z" fill="#f97316"/><path d="M60 48 C70 60, 76 72, 70 88 C66 96, 54 96, 50 88 C44 72, 50 60, 60 48 Z" fill="#fde047"/></g></svg>' },
-    { id: 'm4', svg: '<svg viewBox="0 0 120 120"><g class="anim-spin"><circle cx="60" cy="60" r="38" fill="none" stroke="#c084fc" stroke-width="10" stroke-dasharray="18 10"/><circle cx="60" cy="60" r="18" fill="#f472b6"/></g></svg>' },
-    { id: 'm5', svg: '<svg viewBox="0 0 120 120"><g class="anim-pulse"><circle cx="60" cy="60" r="42" fill="#8b5cf6"/><path d="M38 62 L54 78 L84 44" stroke="#4ade80" stroke-width="10" fill="none" stroke-linecap="round"/></g></svg>' },
-    { id: 'm6', svg: '<svg viewBox="0 0 120 120"><g class="anim-float"><polygon points="60,16 100,60 60,104 20,60" fill="#a855f7"/><polygon points="60,32 84,60 60,88 36,60" fill="#f0abfc"/></g></svg>' }
+    { id: 'm1', code: '2728' }, { id: 'm2', code: '1f308' }, { id: 'm3', code: '26a1' }, { id: 'm4', code: '1f319' },
+    { id: 'm5', code: '1f47b' }, { id: 'm6', code: '1f47d' }, { id: 'm7', code: '1f916' }, { id: 'm8', code: '1f340' }
   )
 };
-function getStickerSvg(id) {
-  for (const pack of Object.values(SVG_STICKERS)) {
+function getAnimStickerUrl(id) {
+  for (const pack of Object.values(ANIM_STICKERS)) {
     const found = pack.find(s => s.id === id);
-    if (found) return found.svg;
+    if (found) return NOTO_BASE + found.code + '/512.webp';
   }
-  return SVG_STICKERS.bach.at(0).svg;
+  return NOTO_BASE + '1f98b/512.webp';
 }
 
 if (localStorage.getItem('bach_theme') === 'light') document.body.classList.add('light');
@@ -904,9 +895,7 @@ function fileToBase64(file, maxW = 240) {
 async function uploadToStorage(blobOrFile, ext = 'bin') {
   const fileName = `${me.id}/${Date.now()}_${Math.random().toString(36).slice(2, 7)}.${ext}`;
   const cleanMime = (blobOrFile.type || 'application/octet-stream').split(';').at(0).trim() || 'application/octet-stream';
-  const fileObj = new File([blobOrFile], fileName.split('/').pop(), { type: cleanMime });
-  const formData = new FormData();
-  formData.append('', fileObj);
+  const rawBuffer = await blobOrFile.arrayBuffer();
 
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 45000);
@@ -917,9 +906,10 @@ async function uploadToStorage(blobOrFile, ext = 'bin') {
       headers: {
         'apikey': SB_KEY,
         'Authorization': 'Bearer ' + getAuthToken(),
+        'Content-Type': cleanMime,
         'x-upsert': 'true'
       },
-      body: formData
+      body: rawBuffer
     });
     clearTimeout(timer);
     if (res.ok) {
@@ -932,7 +922,6 @@ async function uploadToStorage(blobOrFile, ext = 'bin') {
     throw new Error(e.name === 'AbortError' ? 'Слабый интернет: загрузка заняла больше 45 сек.' : e.message);
   }
 }
-
 function compressImageToBlob(file, maxW = 1080) {
   return new Promise((resolve) => {
     const reader = new FileReader();
@@ -965,7 +954,6 @@ document.getElementById('set-avatar-input').addEventListener('change', async (e)
     document.getElementById('set-avatar-prev').innerHTML = '<img src="' + tempSetAvatar + '">';
   }
 });
-
 const urlRefId = new URLSearchParams(window.location.search).get('ref');
 if (urlRefId) localStorage.setItem('bach_ref_by', urlRefId);
 
@@ -997,7 +985,6 @@ function backToStep1() {
   document.getElementById('auth-step-2').classList.add('hidden');
   document.getElementById('auth-step-1').classList.remove('hidden');
 }
-
 async function handleAuthCallback() {
   const hash = window.location.hash;
   if (!hash || !hash.includes('access_token=')) return false;
@@ -1071,7 +1058,6 @@ async function syncUserToCloud() {
     });
   } catch (err) {}
 }
-
 let sbClient = null, realtimeChannel = null, realtimeReady = false;
 
 function initRealtime() {
@@ -1103,14 +1089,13 @@ function initRealtime() {
       messages.push(m);
       if (me && m.sender_id !== me.id && (m.chat_id.startsWith('ch_') || m.chat_id.startsWith('grp_') || m.chat_id.includes(me.id))) {
         playMsgSound();
-        showSysNotification(m.sender_name || 'Новое сообщение в Bach', m.media_type === 'sticker' ? '🦋 Стикер' : (m.media_type === 'poll' ? '📊 Опрос' : (m.media_type === 'circle' ? '🎥 Видеокружочек' : (m.media_type === 'ttt' ? '❌⭕ Крестики-нолики' : (m.text || '📎 Вложение')))), m.chat_id);
+        showSysNotification(m.sender_name || 'Новое сообщение в Bach', m.media_type === 'sticker' ? '🦋 Стикер' : (m.media_type === 'poll' ? '📊 Опрос' : (m.media_type === 'circle' ? '🎥 Видеокружочек' : (m.media_type === 'ttt' ? '❌⭕ Крестики-нолики' : (m.text || '📎 Вложение')))), m.chat_id, false);
       }
       renderChatList();
       if (currentChat && currentChat.id === m.chat_id) renderMessages();
       if (currentCommentsPostId && m.chat_id === 'cmt_' + currentCommentsPostId) renderCommentsList();
     }
   });
-
   realtimeChannel.on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'bach_messages' }, (payload) => {
     const m = payload.new;
     if (!m) return;
@@ -1173,7 +1158,6 @@ function sendTypingStatus(mode = 'text') {
 function isCallSignalMsg(m) {
   return m.media_type === 'call_signal' || (m.text && (m.text.includes('"callId":') || m.text.startsWith('{"type":"')));
 }
-
 async function checkReferralProgress() {
   if (!me || !me.id) return;
   try {
@@ -1192,7 +1176,6 @@ async function checkReferralProgress() {
     }
   } catch (e) {}
 }
-
 async function loadAllData() {
   try {
     const [uData, cData, mData, sData] = await Promise.all(new Array(
@@ -1232,7 +1215,7 @@ async function loadAllData() {
       if (!isFirstLoad && newIncoming.length) {
         playMsgSound();
         const last = newIncoming.at(-1);
-        showSysNotification(last.sender_name || 'Новое сообщение в Bach', last.media_type === 'sticker' ? '🦋 Стикер' : (last.media_type === 'poll' ? '📊 Опрос' : (last.media_type === 'circle' ? '🎥 Видеокружочек' : (last.text || '📎 Вложение'))), last.chat_id);
+        showSysNotification(last.sender_name || 'Новое сообщение в Bach', last.media_type === 'sticker' ? '🦋 Стикер' : (last.media_type === 'poll' ? '📊 Опрос' : (last.media_type === 'circle' ? '🎥 Видеокружочек' : (last.text || '📎 Вложение'))), last.chat_id, false);
       }
       normalMsgs.forEach(m => knownMsgIds.add(m.id));
       isFirstLoad = false;
@@ -1256,7 +1239,6 @@ async function loadAllData() {
   if (currentCommentsPostId) renderCommentsList();
   if (!document.getElementById('newchat-modal').classList.contains('hidden')) renderDirectory();
 }
-
 function getPrivateChatId(id1, id2) { return 'dm_' + new Array(id1, id2).sort().join('__'); }
 
 function setTab(tab, el) {
@@ -1667,6 +1649,21 @@ function closeChat() {
   renderChatList();
 }
 
+function toggleVideoCirclePlay(e, wrapEl) {
+  e.stopPropagation();
+  const vid = wrapEl.querySelector('video');
+  const badge = wrapEl.querySelector('.circle-badge');
+  if (!vid) return;
+  if (vid.paused) {
+    vid.muted = false;
+    vid.play().catch(() => {});
+    if (badge) badge.textContent = '🔊 Играет';
+  } else {
+    vid.pause();
+    if (badge) badge.textContent = '▶️ Смотреть';
+  }
+}
+
 function cycleAudioSpeed(e, btn) {
   e.stopPropagation();
   const audio = btn.parentElement.querySelector('audio');
@@ -1726,13 +1723,13 @@ function renderMessages() {
     let mediaHtml = '';
     if (m.media && !isSticker) {
       if (isCircle) {
-        mediaHtml = `<video class="video-circle" src="${m.media}" controls playsinline preload="auto" onclick="event.stopPropagation()"></video>`;
+        mediaHtml = `<div class="circle-frame" onclick="toggleVideoCirclePlay(event, this)"><video class="video-circle" src="${m.media}" playsinline preload="metadata" onended="this.parentElement.querySelector('.circle-badge').textContent='▶️ Смотреть'"></video><div class="circle-badge">▶️ Смотреть</div></div>`;
       } else if (m.media_type === 'image') {
         mediaHtml = `<img class="msg-media" src="${m.media}" onclick="event.stopPropagation();openLightbox('${m.media}')">`;
       } else if (m.media_type === 'video') {
-        mediaHtml = `<video class="msg-media" src="${m.media}" controls playsinline preload="auto" onclick="event.stopPropagation()"></video>`;
+        mediaHtml = `<video class="msg-media" src="${m.media}" controls playsinline preload="metadata" onclick="event.stopPropagation()"></video>`;
       } else if (m.media_type === 'audio') {
-        mediaHtml = `<div class="audio-wrap" onclick="event.stopPropagation()"><audio class="msg-audio" src="${m.media}" controls preload="auto"></audio><button class="speed-btn" onclick="cycleAudioSpeed(event, this)">1x</button></div>`;
+        mediaHtml = `<div class="audio-wrap" onclick="event.stopPropagation()"><audio class="msg-audio" src="${m.media}" controls preload="metadata"></audio><button class="speed-btn" onclick="cycleAudioSpeed(event, this)">1x</button></div>`;
       } else {
         mediaHtml = `<a class="msg-file" href="${m.media}" download="${esc(m.file_name || 'file')}" onclick="event.stopPropagation()">📎 ${esc(m.file_name || 'Скачать файл')}</a>`;
       }
@@ -1786,12 +1783,13 @@ function renderMessages() {
 
     const expTs = (m.reactions && m.reactions._ttl) || 0;
     const ttlBadge = expTs ? `<span>⏱️</span>` : '';
-    const stickerHtml = m.media ? `<img class="custom-sticker-msg" src="${m.media}">` : `<div class="sticker-svg-msg">${getStickerSvg(m.text)}</div>`;
+    const stickerHtml = m.media ? `<img class="custom-sticker-msg" src="${m.media}">` : `<img class="sticker-anim-msg" src="${getAnimStickerUrl(m.text)}">`;
     const bodyHtml = specialHtml || (isSticker ? stickerHtml : (isCircle ? '' : textHtml));
     return `${dateDividerHtml}<div id="msg-el-${esc(m.id)}" class="msg ${isMe ? 'me' : ''} ${isSticker ? 'sticker-msg' : ''} ${isCircle ? 'circle-msg' : ''}" onclick='openMsgActions(${JSON.stringify(m.id)})' ondblclick='quickHeart(event, ${JSON.stringify(m.id)})'><div class="msg-sender">${esc(m.sender_name || 'Участник')}${senderCrown}</div>${quoteHtml}${bodyHtml}${mediaHtml}${reactHtml}${discussHtml}<div class="msg-meta">${ttlBadge}${m.edited ? '<span>изм.</span>' : ''}<span>${esc(m.time || '')}</span>${ticksHtml}</div></div>`;
   }).join('');
   box.scrollTop = box.scrollHeight;
 }
+
 async function startTicTacToeGame() {
   if (!currentChat) return;
   closeModal('games-modal');
@@ -1829,6 +1827,7 @@ async function rollDiceInChat() {
   const num = Math.floor(Math.random() * 6) + 1;
   await pushMessage({ text: `🎲 Бросил(а) кубик: выпало число ${num}!` });
 }
+
 let currentCommentsPostId = null;
 
 function openPostComments(e, postId) {
@@ -1878,6 +1877,7 @@ async function sendPostComment() {
   if (currentChat) renderMessages();
   await sbFetch('bach_messages', { method: 'POST', body: JSON.stringify(cmt) });
 }
+
 async function sendGiftToPeer(giftTitle, giftEmoji) {
   if (!currentChat || currentChat.type !== 'private') return;
   closeModal('gift-modal');
@@ -1912,6 +1912,7 @@ function generateBachAiReply(userText) {
   }
   return `🤖 Bach AI принял запрос: «${userText}».\n\nСовет: используйте видеокружочки 🎥, мини-игры 🎮 и реакции на статусы друзей, чтобы общение в Bach было ещё живее!`;
 }
+
 const TTL_STEPS = new Array(0, 15000, 60000, 3600000);
 const TTL_LABELS = { 0: '⏱️', 15000: '⏱️ 15с', 60000: '⏱️ 1м', 3600000: '⏱️ 1ч' };
 
@@ -1974,6 +1975,7 @@ function exportCurrentChatTxt() {
   a.download = `Bach_${currentChat.title.replace(/[^a-zA-Zа-яА-Я0-9_-]/g, '_')}.txt`;
   a.click();
 }
+
 let mediaRecorder = null, audioChunks = new Array(), recTimerInt = null, isRecording = false, voiceCanceled = false, recordMode = 'voice';
 
 function toggleRecordMode() {
@@ -2023,6 +2025,7 @@ async function handleSendOrVoice() {
   else if (recordMode === 'circle') await startCircleRec();
   else await startVoiceRec();
 }
+
 let circleRecorder = null, circleChunks = new Array(), circleStream = null, circleTimerInt = null, circleCanceled = false, isCircleBusy = false;
 
 async function startCircleRec() {
@@ -2046,7 +2049,7 @@ async function startCircleRec() {
           : (MediaRecorder.isTypeSupported('video/webm') ? 'video/webm' : '')))
       : '';
     const vExt = vMime.includes('mp4') ? 'mp4' : 'webm';
-    const cOpts = { videoBitsPerSecond: 280000, audioBitsPerSecond: 32000 };
+    const cOpts = { videoBitsPerSecond: 260000, audioBitsPerSecond: 32000 };
     if (vMime) cOpts.mimeType = vMime;
     try { circleRecorder = new MediaRecorder(circleStream, cOpts); }
     catch (e) { circleRecorder = vMime ? new MediaRecorder(circleStream, { mimeType: vMime }) : new MediaRecorder(circleStream); }
@@ -2080,6 +2083,7 @@ async function startCircleRec() {
         instantMsg.media = cloudUrl;
         const dbMsg = { ...instantMsg };
         await sbFetch('bach_messages', { method: 'POST', body: JSON.stringify(dbMsg) });
+        if (currentChat && currentChat.id === targetChat.id) renderMessages();
         if (targetChat.type === 'private' && targetChat.peerId) {
           sendBackgroundPush(targetChat.peerId, me.name || 'Bach', '🎥 Видеокружочек', false, targetChat.id);
         }
@@ -2117,6 +2121,7 @@ function cancelCircleRec() {
   circleCanceled = true;
   stopAndSendCircle();
 }
+
 let isVoiceBusy = false;
 
 async function startVoiceRec() {
@@ -2167,6 +2172,7 @@ async function startVoiceRec() {
         instantMsg.media = cloudUrl;
         const dbMsg = { ...instantMsg };
         await sbFetch('bach_messages', { method: 'POST', body: JSON.stringify(dbMsg) });
+        if (currentChat && currentChat.id === targetChat.id) renderMessages();
         if (targetChat.type === 'private' && targetChat.peerId) {
           sendBackgroundPush(targetChat.peerId, me.name || 'Bach', '🎤 Голосовое сообщение', false, targetChat.id);
         }
@@ -2210,6 +2216,7 @@ function stopAndSendVoice() {
 }
 
 function cancelVoiceRec() { if (!isRecording) return; voiceCanceled = true; stopAndSendVoice(); }
+
 async function sendText() {
   const inp = document.getElementById('msg-input');
   const text = inp.value.trim();
@@ -2242,6 +2249,7 @@ async function handleFileUpload(e) {
   } catch (err) { alert('Ошибка загрузки файла: ' + err.message); }
   finally { inp.placeholder = oldPlaceholder; inp.disabled = false; e.target.value = ''; }
 }
+
 let replyingToMsg = null, forwardingMsgObj = null;
 
 function startReplyMsg() {
@@ -2380,7 +2388,7 @@ async function pushMessage(payload) {
 function toggleStickers() {
   const drawer = document.getElementById('sticker-drawer');
   drawer.classList.toggle('hidden');
-  if (!drawer.classList.contains('hidden')) selectStickerPack('emoji', document.querySelector('.sticker-tab'));
+  if (!drawer.classList.contains('hidden')) selectStickerPack('bach', document.querySelectorAll('.sticker-tab').item(3));
 }
 
 function insertEmoji(em) {
@@ -2425,13 +2433,13 @@ function selectStickerPack(packKey, btnEl) {
     grid.innerHTML = EMOJI_LIST.map(em => `<button class="emoji-cell" onclick="insertEmoji('${em}')">${em}</button>`).join('');
   } else if (packKey === 'my') {
     grid.className = 'sticker-grid';
-    const addBtn = `<button class="sticker-cell" style="border:2px dashed #ec4899;font-size:11px;font-weight:700;flex-direction:column;gap:2px;" onclick="document.getElementById('custom-sticker-input').click()"><span style="font-size:20px;">➕</span><span>Из фото</span></button>`;
+    const addBtn = `<button class="sticker-anim-cell" style="border:2px dashed #ec4899;font-size:11px;font-weight:700;flex-direction:column;gap:2px;" onclick="document.getElementById('custom-sticker-input').click()"><span style="font-size:20px;">➕</span><span>Из фото</span></button>`;
     const items = myCustomStickers.map(url => `<button class="custom-sticker-cell" onclick="sendCustomSticker('${url}')"><img src="${url}"></button>`).join('');
     grid.innerHTML = addBtn + items;
   } else {
     grid.className = 'sticker-grid';
-    const list = SVG_STICKERS[packKey] || SVG_STICKERS.bach;
-    grid.innerHTML = list.map(s => `<button class="sticker-cell" onclick="sendSticker('${s.id}')">${s.svg}</button>`).join('');
+    const list = ANIM_STICKERS[packKey] || ANIM_STICKERS.bach;
+    grid.innerHTML = list.map(s => `<button class="sticker-anim-cell" onclick="sendSticker('${s.id}')"><img src="${NOTO_BASE}${s.code}/512.webp" loading="lazy"></button>`).join('');
   }
 }
 let peerConnection = null, localStream = null, activeCallId = null, activeCallChatId = null, activeCallPeerId = null, activeCallIsVideo = false, incomingOfferPayload = null, pendingIceCandidates = new Array(), callTimerInterval = null, isMuted = false, isCamOff = false, facingMode = 'user';
@@ -2489,7 +2497,6 @@ async function sendCallSignal(chatId, signalObj) {
     sbFetch('bach_messages', { method: 'POST', body: JSON.stringify(sigMsg) }).catch(() => {});
   }
 }
-
 let callWasConnected = false, callLogChatId = null, callLogIsVideo = false, isOutgoingCall = false;
 
 async function startCall(isVideo) {
@@ -2532,16 +2539,29 @@ function createPeerConnection() {
   };
   peerConnection.ontrack = (e) => {
     const rv = document.getElementById('remote-video');
-    if (rv.srcObject !== e.streams.item(0)) { rv.srcObject = e.streams.item(0); rv.muted = false; rv.play().catch(() => {}); }
+    const remoteStream = e.streams.item(0) || new MediaStream(new Array(e.track));
+    if (rv.srcObject !== remoteStream) {
+      rv.srcObject = remoteStream;
+      rv.muted = false;
+      rv.onloadedmetadata = () => { rv.play().catch(() => {}); };
+      rv.play().catch(() => {});
+    }
+    if (activeCallIsVideo) {
+      document.getElementById('call-top-box').classList.add('video-active');
+    }
     stopRingSound();
   };
   peerConnection.onconnectionstatechange = () => {
     if (!peerConnection) return;
-    if (peerConnection.connectionState === 'connected') { stopRingSound(); startCallTimer(); }
-    else if (new Array('disconnected', 'failed', 'closed').includes(peerConnection.connectionState)) endCall(false);
+    if (peerConnection.connectionState === 'connected') {
+      stopRingSound();
+      startCallTimer();
+      if (activeCallIsVideo) document.getElementById('call-top-box').classList.add('video-active');
+    } else if (new Array('disconnected', 'failed', 'closed').includes(peerConnection.connectionState)) {
+      endCall(false);
+    }
   };
 }
-
 async function handleIncomingSignalData(chatId, data) {
   if (!me || !data) return;
   if (data.type === 'offer') {
@@ -2550,7 +2570,7 @@ async function handleIncomingSignalData(chatId, data) {
     setupCallUI(data.callerName || 'Входящий вызов', data.callerAvatar || '🦋', !!data.callerAvatar, activeCallIsVideo, true);
     document.getElementById('call-status').textContent = activeCallIsVideo ? 'Входящий видеозвонок...' : 'Входящий аудиозвонок...';
     startRingSound('incoming');
-    showSysNotification('Входящий звонок Bach 📞', (data.callerName || 'Собеседник') + ' вызывает вас', chatId);
+    showSysNotification('Входящий звонок Bach 📞', (data.callerName || 'Собеседник') + ' вызывает вас', chatId, true);
   } else if (data.type === 'answer' && data.callId === activeCallId && peerConnection) {
     stopRingSound();
     await peerConnection.setRemoteDescription(new RTCSessionDescription(data.sdp));
@@ -2602,8 +2622,8 @@ async function rejectIncomingCall() {
   if (activeCallChatId && activeCallId) await sendCallSignal(activeCallChatId, { type: 'hangup', callId: activeCallId });
   endCall(false);
 }
-
 function setupCallUI(name, avatar, isImg, isVideo, isIncoming) {
+  document.getElementById('call-top-box').classList.remove('video-active');
   document.getElementById('call-peer-name').textContent = name;
   document.getElementById('call-avatar').innerHTML = isImg ? `<img src="${avatar}">` : esc(avatar);
   document.getElementById('btn-cam').classList.toggle('hidden', !isVideo);
@@ -2665,7 +2685,6 @@ async function flipCamera() {
     document.getElementById('local-video').srcObject = localStream;
   } catch (e) {}
 }
-
 async function endCall(notifyPeer) {
   stopRingSound();
   const savedChatId = callLogChatId || activeCallChatId;
@@ -2712,7 +2731,6 @@ async function endCall(notifyPeer) {
   activeCallId = null; activeCallChatId = null; activeCallPeerId = null; incomingOfferPayload = null; pendingIceCandidates = new Array();
   callWasConnected = false; isOutgoingCall = false; callLogChatId = null;
 }
-
 let myReactedMap = JSON.parse(localStorage.getItem('bach_my_reacted') || '{}');
 
 function openMsgActions(msgId) {
@@ -2767,7 +2785,6 @@ async function editSelectedMsg() {
 
 function deleteForMe() { if (!selectedMsg) return; hiddenMsgIds.push(selectedMsg.id); localStorage.setItem('bach_hidden_msgs', JSON.stringify(hiddenMsgIds)); closeModal('msg-modal'); renderMessages(); }
 async function deleteForAll() { if (!selectedMsg) return; const delId = selectedMsg.id; messages = messages.filter(m => m.id !== delId); closeModal('msg-modal'); renderMessages(); await sbFetch('bach_messages?id=eq.' + encodeURIComponent(delId), { method: 'DELETE' }); }
-
 function pinSelectedMsg() {
   if (!selectedMsg || !currentChat) return;
   const label = selectedMsg.media_type === 'sticker' ? '🦋 Стикер' : (selectedMsg.media_type === 'poll' ? '📊 Опрос' : (selectedMsg.media_type === 'circle' ? '🎥 Видеокружочек' : (selectedMsg.media_type === 'ttt' ? '❌⭕ Крестики-нолики' : (selectedMsg.text || '📎 Вложение'))));
@@ -2800,7 +2817,6 @@ function updatePinnedBar() {
     bar.classList.remove('hidden');
   } else { bar.classList.add('hidden'); }
 }
-
 function openNewChatModal() { document.getElementById('modal-user-search').value = ''; openModal('newchat-modal'); loadAllData(); renderDirectory(); }
 
 async function importPhonebook() {
@@ -2873,7 +2889,6 @@ function renderDirectory() {
     box.innerHTML = '<p style="text-align:center;color:var(--muted);font-size:13px;padding:16px;">Никого не найдено. Введите номер телефона или пригласите друзей!</p>';
   }
 }
-
 function openDonateVip() {
   if (!me || !me.id) return alert('Сначала войдите в аккаунт Bach');
   if (me.is_vip) return alert('👑 У вас уже активирован статус Bach VIP! Все привилегии открыты.');
@@ -2912,7 +2927,6 @@ async function createChannel() {
   renderChatList();
   await sbFetch('bach_channels', { method: 'POST', body: JSON.stringify(ch) });
 }
-
 function configureAppPin() {
   const cur = localStorage.getItem('bach_app_pin') || '';
   if (cur) {
@@ -2960,7 +2974,6 @@ function openSettingsModal() {
   bindOneSignalUser();
   checkReferralProgress();
 }
-
 async function saveSettings() {
   const name = document.getElementById('set-name').value.trim();
   const phone = document.getElementById('set-phone').value.trim();
@@ -2995,7 +3008,6 @@ async function installPWA() {
     alert('Чтобы установить Bach на экран:\n• На iPhone (Safari): нажмите «Поделиться» → «На экран „Домой“».\n• На Android (Chrome): нажмите три точки ⋮ справа вверху → «Установить приложение».');
   }
 }
-
 function updatePushStatusLabel(isOk) {
   const lbl = document.getElementById('push-status-lbl');
   if (!lbl) return;
@@ -3084,7 +3096,7 @@ async function requestSysNotifications() {
   });
 }
 
-function showSysNotification(title, body, chatId = '') {
+function showSysNotification(title, body, chatId = '', isUrgent = false) {
   if (!('Notification' in window) || Notification.permission !== 'granted') return;
   const openTargetChat = () => {
     window.focus();
@@ -3092,21 +3104,28 @@ function showSysNotification(title, body, chatId = '') {
     const found = getAllChatItems('all', '').find(c => c.id === chatId);
     if (found) openChat(found);
   };
-  if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+  const opts = {
+    body,
+    icon: '/bach/icon-192.png',
+    badge: '/bach/icon-192.png',
+    tag: isUrgent ? 'bach_call' : ('bach_msg_' + Date.now()),
+    renotify: true,
+    requireInteraction: isUrgent,
+    silent: false,
+    vibrate: isUrgent ? new Array(500, 200, 500, 200, 500) : new Array(250, 100, 250)
+  };
+  if ('serviceWorker' in navigator) {
     navigator.serviceWorker.ready.then((reg) => {
-      reg.showNotification(title, {
-        body,
-        icon: '/bach/icon-192.png',
-        badge: '/bach/icon-192.png',
-        vibrate: new Array(200, 100, 200)
+      reg.showNotification(title, opts).catch(() => {
+        const n = new Notification(title, opts);
+        n.onclick = openTargetChat;
       });
-    });
+    }).catch(() => {});
   } else {
-    const n = new Notification(title, { body, icon: '/bach/icon-192.png' });
+    const n = new Notification(title, opts);
     n.onclick = openTargetChat;
   }
 }
-
 (async function init() {
   const loggedFromEmail = await handleAuthCallback();
   const sess = JSON.parse(localStorage.getItem('bach_session') || 'null');
