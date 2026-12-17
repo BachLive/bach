@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Bach">
-<link rel="manifest" href="/bach/manifest.json?v=20">
+<link rel="manifest" href="/bach/manifest.json?v=21">
 <script>
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.getRegistrations().then(regs => {
@@ -15,7 +15,6 @@
     });
   }
 </script>
-
 <script>
   const osSdk = document.createElement('script');
   osSdk.src = 'https://' + 'cdn.' + 'onesignal' + '.com/sdks/web/v16/OneSignalSDK.page.js';
@@ -373,7 +372,6 @@
     <button class="call-btn end" onclick="rejectIncomingCall()" title="Отклонить">📵</button>
   </div>
 </div>
-
 <div id="peer-profile-modal" class="modal-bg hidden" onclick="if(event.target===this)closeModal('peer-profile-modal')">
   <div class="modal">
     <div class="modal-head"><h3>Профиль</h3><button onclick="closeModal('peer-profile-modal')">✕</button></div>
@@ -395,7 +393,6 @@
     </div>
   </div>
 </div>
-
 <div id="games-modal" class="modal-bg hidden" onclick="if(event.target===this)closeModal('games-modal')">
   <div class="modal">
     <div class="modal-head"><h3>Мини-игры в чате 🎮</h3><button onclick="closeModal('games-modal')">✕</button></div>
@@ -419,7 +416,6 @@
     <button class="btn-primary" style="background:linear-gradient(135deg,#f59e0b,#ec4899);" onclick="giftVipToPeer()">👑 Подарить Bach VIP (199 ₽)</button>
   </div>
 </div>
-
 <div id="comments-modal" class="modal-bg hidden" onclick="if(event.target===this)closeModal('comments-modal')">
   <div class="modal" style="display:flex;flex-direction:column;height:75dvh;">
     <div class="modal-head"><h3>Комментарии к посту 💬</h3><button onclick="closeModal('comments-modal')">✕</button></div>
@@ -449,7 +445,6 @@
     <div id="directory-list"></div>
   </div>
 </div>
-
 <div id="channel-modal" class="modal-bg hidden" onclick="if(event.target===this)closeModal('channel-modal')">
   <div class="modal">
     <div class="modal-head"><h3>Создать группу или канал</h3><button onclick="closeModal('channel-modal')">✕</button></div>
@@ -474,7 +469,6 @@
     <button class="btn-primary" onclick="publishStory()">Опубликовать</button>
   </div>
 </div>
-
 <div id="view-story-modal" class="modal-bg hidden" onclick="if(event.target===this)closeModal('view-story-modal')">
   <div class="modal" style="text-align:center;">
     <h3 id="vs-author" style="margin-bottom:10px;">Статус</h3>
@@ -508,7 +502,6 @@
     </div>
   </div>
 </div>
-
 <div id="settings-modal" class="modal-bg hidden" onclick="if(event.target===this)closeModal('settings-modal')">
   <div class="modal">
     <div class="modal-head"><h3>Настройки Bach</h3><button onclick="closeModal('settings-modal')">✕</button></div>
@@ -532,7 +525,6 @@
         <button type="button" class="btn-secondary" style="padding:7px 2px;font-size:11px;color:#fbbf24;" onclick="setChatWallpaper('wp-gold', true)">👑 Золото</button>
       </div>
     </div>
-
     <div class="field">
       <label>👑 Цвет ваших сообщений (VIP)</label>
       <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px;">
@@ -568,7 +560,6 @@
     <button class="btn-secondary" style="width:100%;color:#f43f5e;" onclick="logout()">Выйти из аккаунта</button>
   </div>
 </div>
-
 <div id="blacklist-modal" class="modal-bg hidden" onclick="if(event.target===this)closeModal('blacklist-modal')">
   <div class="modal">
     <div class="modal-head"><h3>Чёрный список</h3><button onclick="closeModal('blacklist-modal')">✕</button></div>
@@ -592,7 +583,6 @@
     <button class="action-btn" id="btn-del-all" style="color:#f43f5e;" onclick="deleteForAll()">🗑️ Удалить у всех</button>
   </div>
 </div>
-
 <div id="poll-modal" class="modal-bg hidden" onclick="if(event.target===this)closeModal('poll-modal')">
   <div class="modal">
     <div class="modal-head"><h3>Новый опрос 📊</h3><button onclick="closeModal('poll-modal')">✕</button></div>
@@ -666,7 +656,6 @@ function playSendSound() {
   playTone(520, 0.08, 'sine', 0, 0.09);
   playTone(740, 0.1, 'sine', 0.05, 0.08);
 }
-
 let ringAudioEl = null;
 
 function createRingWavUrl(isIncoming) {
@@ -916,19 +905,12 @@ async function uploadToStorage(blobOrFile, ext = 'bin') {
   const fileName = `${me.id}/${Date.now()}_${Math.random().toString(36).slice(2, 7)}.${ext}`;
   const cleanMime = (blobOrFile.type || 'application/octet-stream').split(';').at(0).trim() || 'application/octet-stream';
 
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 6000);
   try {
-    if (sbClient && sbClient.storage) {
-      const { error } = await sbClient.storage.from('bach_media').upload(fileName, blobOrFile, {
-        contentType: cleanMime,
-        upsert: true
-      });
-      if (!error) {
-        return `${SB_URL}/storage/v1/object/public/bach_media/${fileName}`;
-      }
-    }
-
     const res = await fetch(`${SB_URL}/storage/v1/object/bach_media/${fileName}`, {
       method: 'POST',
+      signal: ctrl.signal,
       headers: {
         'apikey': SB_KEY,
         'Authorization': 'Bearer ' + getAuthToken(),
@@ -936,10 +918,13 @@ async function uploadToStorage(blobOrFile, ext = 'bin') {
       },
       body: blobOrFile
     });
+    clearTimeout(timer);
     if (res.ok) {
       return `${SB_URL}/storage/v1/object/public/bach_media/${fileName}`;
     }
-  } catch (e) {}
+  } catch (e) {
+    clearTimeout(timer);
+  }
 
   if (blobOrFile.size <= 3.5 * 1024 * 1024) {
     return await new Promise((resolve, reject) => {
@@ -949,8 +934,9 @@ async function uploadToStorage(blobOrFile, ext = 'bin') {
       reader.readAsDataURL(blobOrFile);
     });
   }
-  throw new Error('Файл слишком большой и облако недоступно');
+  throw new Error('Запись слишком длинная для медленного интернета. Запишите покороче (до 15 сек).');
 }
+
 function compressImageToBlob(file, maxW = 1080) {
   return new Promise((resolve) => {
     const reader = new FileReader();
@@ -983,6 +969,7 @@ document.getElementById('set-avatar-input').addEventListener('change', async (e)
     document.getElementById('set-avatar-prev').innerHTML = '<img src="' + tempSetAvatar + '">';
   }
 });
+
 const urlRefId = new URLSearchParams(window.location.search).get('ref');
 if (urlRefId) localStorage.setItem('bach_ref_by', urlRefId);
 
@@ -1014,6 +1001,7 @@ function backToStep1() {
   document.getElementById('auth-step-2').classList.add('hidden');
   document.getElementById('auth-step-1').classList.remove('hidden');
 }
+
 async function handleAuthCallback() {
   const hash = window.location.hash;
   if (!hash || !hash.includes('access_token=')) return false;
@@ -1087,6 +1075,7 @@ async function syncUserToCloud() {
     });
   } catch (err) {}
 }
+
 let sbClient = null, realtimeChannel = null, realtimeReady = false;
 
 function initRealtime() {
@@ -1125,6 +1114,7 @@ function initRealtime() {
       if (currentCommentsPostId && m.chat_id === 'cmt_' + currentCommentsPostId) renderCommentsList();
     }
   });
+
   realtimeChannel.on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'bach_messages' }, (payload) => {
     const m = payload.new;
     if (!m) return;
@@ -1187,6 +1177,7 @@ function sendTypingStatus(mode = 'text') {
 function isCallSignalMsg(m) {
   return m.media_type === 'call_signal' || (m.text && (m.text.includes('"callId":') || m.text.startsWith('{"type":"')));
 }
+
 async function checkReferralProgress() {
   if (!me || !me.id) return;
   try {
@@ -1739,13 +1730,13 @@ function renderMessages() {
     let mediaHtml = '';
     if (m.media && !isSticker) {
       if (isCircle) {
-        mediaHtml = `<video class="video-circle" src="${m.media}" controls playsinline preload="metadata" onclick="event.stopPropagation()"></video>`;
+        mediaHtml = `<video class="video-circle" src="${m.media}" controls playsinline preload="auto" onclick="event.stopPropagation()"></video>`;
       } else if (m.media_type === 'image') {
         mediaHtml = `<img class="msg-media" src="${m.media}" onclick="event.stopPropagation();openLightbox('${m.media}')">`;
       } else if (m.media_type === 'video') {
-        mediaHtml = `<video class="msg-media" src="${m.media}" controls playsinline preload="metadata" onclick="event.stopPropagation()"></video>`;
+        mediaHtml = `<video class="msg-media" src="${m.media}" controls playsinline preload="auto" onclick="event.stopPropagation()"></video>`;
       } else if (m.media_type === 'audio') {
-        mediaHtml = `<div class="audio-wrap" onclick="event.stopPropagation()"><audio class="msg-audio" src="${m.media}" controls preload="metadata"></audio><button class="speed-btn" onclick="cycleAudioSpeed(event, this)">1x</button></div>`;
+        mediaHtml = `<div class="audio-wrap" onclick="event.stopPropagation()"><audio class="msg-audio" src="${m.media}" controls preload="auto"></audio><button class="speed-btn" onclick="cycleAudioSpeed(event, this)">1x</button></div>`;
       } else {
         mediaHtml = `<a class="msg-file" href="${m.media}" download="${esc(m.file_name || 'file')}" onclick="event.stopPropagation()">📎 ${esc(m.file_name || 'Скачать файл')}</a>`;
       }
@@ -1805,7 +1796,6 @@ function renderMessages() {
   }).join('');
   box.scrollTop = box.scrollHeight;
 }
-
 async function startTicTacToeGame() {
   if (!currentChat) return;
   closeModal('games-modal');
@@ -1843,7 +1833,6 @@ async function rollDiceInChat() {
   const num = Math.floor(Math.random() * 6) + 1;
   await pushMessage({ text: `🎲 Бросил(а) кубик: выпало число ${num}!` });
 }
-
 let currentCommentsPostId = null;
 
 function openPostComments(e, postId) {
@@ -1893,7 +1882,6 @@ async function sendPostComment() {
   if (currentChat) renderMessages();
   await sbFetch('bach_messages', { method: 'POST', body: JSON.stringify(cmt) });
 }
-
 async function sendGiftToPeer(giftTitle, giftEmoji) {
   if (!currentChat || currentChat.type !== 'private') return;
   closeModal('gift-modal');
@@ -1928,7 +1916,6 @@ function generateBachAiReply(userText) {
   }
   return `🤖 Bach AI принял запрос: «${userText}».\n\nСовет: используйте видеокружочки 🎥, мини-игры 🎮 и реакции на статусы друзей, чтобы общение в Bach было ещё живее!`;
 }
-
 const TTL_STEPS = new Array(0, 15000, 60000, 3600000);
 const TTL_LABELS = { 0: '⏱️', 15000: '⏱️ 15с', 60000: '⏱️ 1м', 3600000: '⏱️ 1ч' };
 
@@ -1991,7 +1978,6 @@ function exportCurrentChatTxt() {
   a.download = `Bach_${currentChat.title.replace(/[^a-zA-Zа-яА-Я0-9_-]/g, '_')}.txt`;
   a.click();
 }
-
 let mediaRecorder = null, audioChunks = new Array(), recTimerInt = null, isRecording = false, voiceCanceled = false, recordMode = 'voice';
 
 function toggleRecordMode() {
@@ -2041,7 +2027,6 @@ async function handleSendOrVoice() {
   else if (recordMode === 'circle') await startCircleRec();
   else await startVoiceRec();
 }
-
 let circleRecorder = null, circleChunks = new Array(), circleStream = null, circleTimerInt = null, circleCanceled = false, isCircleBusy = false;
 
 async function startCircleRec() {
@@ -2050,7 +2035,7 @@ async function startCircleRec() {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return alert('Камера не поддерживается браузером.');
   try {
     isCircleBusy = true;
-    circleStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: true });
+    circleStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: 240, height: 240 }, audio: true });
     circleCanceled = false;
     circleChunks = new Array();
     const prev = document.getElementById('circle-preview-vid');
@@ -2065,36 +2050,45 @@ async function startCircleRec() {
           : (MediaRecorder.isTypeSupported('video/webm') ? 'video/webm' : '')))
       : '';
     const vExt = vMime.includes('mp4') ? 'mp4' : 'webm';
+    const cOpts = { videoBitsPerSecond: 280000, audioBitsPerSecond: 32000 };
+    if (vMime) cOpts.mimeType = vMime;
+    try { circleRecorder = new MediaRecorder(circleStream, cOpts); }
+    catch (e) { circleRecorder = vMime ? new MediaRecorder(circleStream, { mimeType: vMime }) : new MediaRecorder(circleStream); }
 
-    circleRecorder = vMime ? new MediaRecorder(circleStream, { mimeType: vMime }) : new MediaRecorder(circleStream);
     circleRecorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) circleChunks.push(e.data); };
     circleRecorder.onstop = async () => {
       if (circleStream) { circleStream.getTracks().forEach(t => t.stop()); circleStream = null; }
       const prevEl = document.getElementById('circle-preview-vid');
       if (prevEl) prevEl.srcObject = null;
-      const timerEl = document.getElementById('circle-timer');
-      if (circleCanceled) {
-        isCircleBusy = false;
-        document.getElementById('circle-rec-overlay').classList.add('hidden');
-        return;
-      }
-      if (timerEl) timerEl.textContent = '⏳ Отправка...';
-      await new Promise(r => setTimeout(r, 300));
+      document.getElementById('circle-rec-overlay').classList.add('hidden');
+      isCircleBusy = false;
+      const chunksCopy = circleChunks.slice();
+      circleRecorder = null;
+      if (circleCanceled || !chunksCopy.length) return;
+
+      const finalType = (vMime || 'video/webm').split(';').at(0);
+      const blob = new Blob(chunksCopy, { type: finalType });
+      const localUrl = URL.createObjectURL(blob);
+      const targetChat = { ...currentChat };
+      const now = new Date();
+      const time = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+      const msgId = 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      const instantMsg = { id: msgId, chat_id: targetChat.id, sender_id: me.id, sender_name: me.name, sender_avatar: me.avatar || '', text: '', media: localUrl, media_type: 'circle', file_name: 'circle.' + vExt, time, edited: false, reactions: {}, created_at: Date.now() };
+      knownMsgIds.add(msgId);
+      messages.push(instantMsg);
+      if (currentChat && currentChat.id === targetChat.id) renderMessages();
+      playSendSound();
+
       try {
-        if (!circleChunks.length) {
-          alert('Видеокружочек не записался. Попробуйте записать 2–3 секунды.');
-          return;
+        const cloudUrl = await uploadToStorage(blob, vExt);
+        instantMsg.media = cloudUrl;
+        const dbMsg = { ...instantMsg };
+        await sbFetch('bach_messages', { method: 'POST', body: JSON.stringify(dbMsg) });
+        if (targetChat.type === 'private' && targetChat.peerId) {
+          sendBackgroundPush(targetChat.peerId, me.name || 'Bach', '🎥 Видеокружочек', false, targetChat.id);
         }
-        const finalType = (circleRecorder.mimeType || vMime || 'video/webm').split(';').at(0);
-        const blob = new Blob(circleChunks, { type: finalType });
-        const url = await uploadToStorage(blob, vExt);
-        await pushMessage({ text: '', media: url, media_type: 'circle', file_name: 'circle.' + vExt });
       } catch (err) {
-        alert('Ошибка отправки кружочка: ' + err.message);
-      } finally {
-        isCircleBusy = false;
-        circleRecorder = null;
-        document.getElementById('circle-rec-overlay').classList.add('hidden');
+        alert('Не удалось доставить кружочек на сервер: ' + err.message);
       }
     };
     circleRecorder.start();
@@ -2104,7 +2098,7 @@ async function startCircleRec() {
       sec++;
       if (sec % 2 === 0) sendTypingStatus('circle');
       document.getElementById('circle-timer').textContent = String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
-      if (sec >= 60) stopAndSendCircle();
+      if (sec >= 45) stopAndSendCircle();
     }, 1000);
   } catch (err) {
     isCircleBusy = false;
@@ -2127,7 +2121,6 @@ function cancelCircleRec() {
   circleCanceled = true;
   stopAndSendCircle();
 }
-
 let isVoiceBusy = false;
 
 async function startVoiceRec() {
@@ -2145,38 +2138,44 @@ async function startVoiceRec() {
           : (MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : '')))
       : '';
     const ext = mimeType.includes('mp4') ? 'm4a' : 'webm';
-    mediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+    const vOpts = { audioBitsPerSecond: 32000 };
+    if (mimeType) vOpts.mimeType = mimeType;
+    try { mediaRecorder = new MediaRecorder(stream, vOpts); }
+    catch (e) { mediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream); }
+
     mediaRecorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) audioChunks.push(e.data); };
     mediaRecorder.onstop = async () => {
       stream.getTracks().forEach(t => t.stop());
-      if (voiceCanceled) {
-        isVoiceBusy = false;
-        mediaRecorder = null;
-        return;
-      }
-      const inp = document.getElementById('msg-input');
-      const oldPh = inp.placeholder;
-      inp.placeholder = '⏳ Отправка голосового...';
-      await new Promise(r => setTimeout(r, 300));
+      isVoiceBusy = false;
+      const chunksCopy = audioChunks.slice();
+      mediaRecorder = null;
+      if (voiceCanceled || !chunksCopy.length) return;
+
+      const finalMime = (mimeType || 'audio/webm').split(';').at(0);
+      const blob = new Blob(chunksCopy, { type: finalMime });
+      if (blob.size < 300) return;
+
+      const localUrl = URL.createObjectURL(blob);
+      const targetChat = { ...currentChat };
+      const now = new Date();
+      const time = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+      const msgId = 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      const instantMsg = { id: msgId, chat_id: targetChat.id, sender_id: me.id, sender_name: me.name, sender_avatar: me.avatar || '', text: '', media: localUrl, media_type: 'audio', file_name: 'voice.' + ext, time, edited: false, reactions: {}, created_at: Date.now() };
+      knownMsgIds.add(msgId);
+      messages.push(instantMsg);
+      if (currentChat && currentChat.id === targetChat.id) renderMessages();
+      playSendSound();
+
       try {
-        if (!audioChunks.length) {
-          alert('Запись получилась пустой. Удерживайте запись хотя бы 1–2 секунды.');
-          return;
+        const cloudUrl = await uploadToStorage(blob, ext);
+        instantMsg.media = cloudUrl;
+        const dbMsg = { ...instantMsg };
+        await sbFetch('bach_messages', { method: 'POST', body: JSON.stringify(dbMsg) });
+        if (targetChat.type === 'private' && targetChat.peerId) {
+          sendBackgroundPush(targetChat.peerId, me.name || 'Bach', '🎤 Голосовое сообщение', false, targetChat.id);
         }
-        const finalMime = (mediaRecorder.mimeType || mimeType || 'audio/webm').split(';').at(0);
-        const blob = new Blob(audioChunks, { type: finalMime });
-        if (blob.size < 400) {
-          alert('Слишком короткая запись.');
-          return;
-        }
-        const publicUrl = await uploadToStorage(blob, ext);
-        await pushMessage({ text: '', media: publicUrl, media_type: 'audio', file_name: 'voice.' + ext });
       } catch (err) {
-        alert('Ошибка отправки голосового: ' + err.message);
-      } finally {
-        inp.placeholder = oldPh;
-        isVoiceBusy = false;
-        mediaRecorder = null;
+        alert('Не удалось доставить голосовое на сервер: ' + err.message);
       }
     };
     mediaRecorder.start();
@@ -2215,7 +2214,6 @@ function stopAndSendVoice() {
 }
 
 function cancelVoiceRec() { if (!isRecording) return; voiceCanceled = true; stopAndSendVoice(); }
-
 async function sendText() {
   const inp = document.getElementById('msg-input');
   const text = inp.value.trim();
@@ -2487,6 +2485,7 @@ async function sendCallSignal(chatId, signalObj) {
     sbFetch('bach_messages', { method: 'POST', body: JSON.stringify(sigMsg) }).catch(() => {});
   }
 }
+
 let callWasConnected = false, callLogChatId = null, callLogIsVideo = false, isOutgoingCall = false;
 
 async function startCall(isVideo) {
@@ -2538,6 +2537,7 @@ function createPeerConnection() {
     else if (new Array('disconnected', 'failed', 'closed').includes(peerConnection.connectionState)) endCall(false);
   };
 }
+
 async function handleIncomingSignalData(chatId, data) {
   if (!me || !data) return;
   if (data.type === 'offer') {
@@ -2598,6 +2598,7 @@ async function rejectIncomingCall() {
   if (activeCallChatId && activeCallId) await sendCallSignal(activeCallChatId, { type: 'hangup', callId: activeCallId });
   endCall(false);
 }
+
 function setupCallUI(name, avatar, isImg, isVideo, isIncoming) {
   document.getElementById('call-peer-name').textContent = name;
   document.getElementById('call-avatar').innerHTML = isImg ? `<img src="${avatar}">` : esc(avatar);
@@ -2660,6 +2661,7 @@ async function flipCamera() {
     document.getElementById('local-video').srcObject = localStream;
   } catch (e) {}
 }
+
 async function endCall(notifyPeer) {
   stopRingSound();
   const savedChatId = callLogChatId || activeCallChatId;
@@ -2706,6 +2708,7 @@ async function endCall(notifyPeer) {
   activeCallId = null; activeCallChatId = null; activeCallPeerId = null; incomingOfferPayload = null; pendingIceCandidates = new Array();
   callWasConnected = false; isOutgoingCall = false; callLogChatId = null;
 }
+
 let myReactedMap = JSON.parse(localStorage.getItem('bach_my_reacted') || '{}');
 
 function openMsgActions(msgId) {
@@ -2793,6 +2796,7 @@ function updatePinnedBar() {
     bar.classList.remove('hidden');
   } else { bar.classList.add('hidden'); }
 }
+
 function openNewChatModal() { document.getElementById('modal-user-search').value = ''; openModal('newchat-modal'); loadAllData(); renderDirectory(); }
 
 async function importPhonebook() {
@@ -2865,6 +2869,7 @@ function renderDirectory() {
     box.innerHTML = '<p style="text-align:center;color:var(--muted);font-size:13px;padding:16px;">Никого не найдено. Введите номер телефона или пригласите друзей!</p>';
   }
 }
+
 function openDonateVip() {
   if (!me || !me.id) return alert('Сначала войдите в аккаунт Bach');
   if (me.is_vip) return alert('👑 У вас уже активирован статус Bach VIP! Все привилегии открыты.');
@@ -2903,6 +2908,7 @@ async function createChannel() {
   renderChatList();
   await sbFetch('bach_channels', { method: 'POST', body: JSON.stringify(ch) });
 }
+
 function configureAppPin() {
   const cur = localStorage.getItem('bach_app_pin') || '';
   if (cur) {
@@ -2950,6 +2956,7 @@ function openSettingsModal() {
   bindOneSignalUser();
   checkReferralProgress();
 }
+
 async function saveSettings() {
   const name = document.getElementById('set-name').value.trim();
   const phone = document.getElementById('set-phone').value.trim();
@@ -2984,6 +2991,7 @@ async function installPWA() {
     alert('Чтобы установить Bach на экран:\n• На iPhone (Safari): нажмите «Поделиться» → «На экран „Домой“».\n• На Android (Chrome): нажмите три точки ⋮ справа вверху → «Установить приложение».');
   }
 }
+
 function updatePushStatusLabel(isOk) {
   const lbl = document.getElementById('push-status-lbl');
   if (!lbl) return;
@@ -3094,6 +3102,7 @@ function showSysNotification(title, body, chatId = '') {
     n.onclick = openTargetChat;
   }
 }
+
 (async function init() {
   const loggedFromEmail = await handleAuthCallback();
   const sess = JSON.parse(localStorage.getItem('bach_session') || 'null');
