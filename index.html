@@ -7,7 +7,15 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Bach">
-<link rel="manifest" href="/bach/manifest.json?v=19">
+<link rel="manifest" href="/bach/manifest.json?v=20">
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistrations().then(regs => {
+      regs.forEach(r => { if (r.active && r.active.scriptURL.endsWith('/sw.js')) r.unregister(); });
+    });
+  }
+</script>
+
 <script>
   const osSdk = document.createElement('script');
   osSdk.src = 'https://' + 'cdn.' + 'onesignal' + '.com/sdks/web/v16/OneSignalSDK.page.js';
@@ -907,33 +915,26 @@ function fileToBase64(file, maxW = 240) {
 async function uploadToStorage(blobOrFile, ext = 'bin') {
   const fileName = `${me.id}/${Date.now()}_${Math.random().toString(36).slice(2, 7)}.${ext}`;
   const cleanMime = (blobOrFile.type || 'application/octet-stream').split(';').at(0).trim() || 'application/octet-stream';
-  const arrayBuf = await blobOrFile.arrayBuffer();
 
-  let res = await fetch(`${SB_URL}/storage/v1/object/bach_media/${fileName}`, {
+  if (sbClient && sbClient.storage) {
+    const { error } = await sbClient.storage.from('bach_media').upload(fileName, blobOrFile, {
+      contentType: cleanMime,
+      upsert: true
+    });
+    if (!error) {
+      return `${SB_URL}/storage/v1/object/public/bach_media/${fileName}`;
+    }
+  }
+
+  const res = await fetch(`${SB_URL}/storage/v1/object/bach_media/${fileName}`, {
     method: 'POST',
     headers: {
       'apikey': SB_KEY,
       'Authorization': 'Bearer ' + getAuthToken(),
-      'Content-Type': cleanMime,
-      'x-upsert': 'true'
+      'Content-Type': cleanMime
     },
-    body: arrayBuf
+    body: blobOrFile
   });
-
-  if (res.status === 401 || res.status === 403) {
-    await refreshSupabaseSession();
-    res = await fetch(`${SB_URL}/storage/v1/object/bach_media/${fileName}`, {
-      method: 'POST',
-      headers: {
-        'apikey': SB_KEY,
-        'Authorization': 'Bearer ' + getAuthToken(),
-        'Content-Type': cleanMime,
-        'x-upsert': 'true'
-      },
-      body: arrayBuf
-    });
-  }
-
   if (!res.ok) {
     const errTxt = await res.text();
     throw new Error('Storage (' + res.status + '): ' + errTxt);
