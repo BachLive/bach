@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Bach">
-<link rel="manifest" href="/bach/manifest.json?v=18">
+<link rel="manifest" href="/bach/manifest.json?v=19">
 <script>
   const osSdk = document.createElement('script');
   osSdk.src = 'https://' + 'cdn.' + 'onesignal' + '.com/sdks/web/v16/OneSignalSDK.page.js';
@@ -328,7 +328,6 @@
     <button class="send-btn" id="main-action-btn" onclick="handleSendOrVoice()" title="Голосовое / Видеокружок / Отправить">🎤</button>
   </div>
 </div>
-
 <div id="circle-rec-overlay" class="hidden">
   <div style="font-size:16px;font-weight:700;color:#f472b6;">🎥 Запись видеокружочка <span id="circle-timer">00:00</span></div>
   <video id="circle-preview-vid" autoplay playsinline muted></video>
@@ -346,7 +345,6 @@
   <img id="lightbox-img" src="">
   <div style="height:20px;"></div>
 </div>
-
 <div id="call-overlay" class="hidden">
   <video id="remote-video" autoplay playsinline></video>
   <video id="local-video" autoplay playsinline muted class="hidden"></video>
@@ -711,7 +709,6 @@ function stopRingSound() {
   if (ringInterval) { clearInterval(ringInterval); ringInterval = null; }
   if (navigator.vibrate) navigator.vibrate(0);
 }
-
 function getAuthToken() {
   const sess = JSON.parse(localStorage.getItem('bach_session') || 'null');
   return (sess && sess.access_token) ? sess.access_token : SB_KEY;
@@ -765,7 +762,6 @@ async function sbAuthFetch(endpoint, bodyObj) {
   if (!res.ok) throw new Error(data.msg || data.error_description || 'Ошибка авторизации');
   return data;
 }
-
 function normPhone10(val) {
   const digits = String(val || '').replace(/\D/g, '');
   return digits.length >= 10 ? digits.slice(-10) : digits;
@@ -819,7 +815,6 @@ function openBlacklistModal() {
   }
   openModal('blacklist-modal');
 }
-
 let phonebookContacts = JSON.parse(localStorage.getItem('bach_pb') || '[]');
 let activeTab = 'all', currentChat = null, selectedMsg = null, tempAuthAvatar = '', tempSetAvatar = '';
 const EMOJI_LIST = new Array(
@@ -845,7 +840,6 @@ const SVG_STICKERS = {
     { id: 'b7', svg: '<svg viewBox="0 0 100 100"><g class="anim-float"><path d="M55 18 A32 32 0 1 0 82 68 A26 26 0 1 1 55 18 Z" fill="#fde047"/><circle cx="72" cy="30" r="4" fill="#f472b6"/></g></svg>' },
     { id: 'b8', svg: '<svg viewBox="0 0 100 100"><g class="anim-pulse"><polygon points="50,15 82,42 50,88 18,42" fill="#38bdf8"/><polygon points="50,15 66,42 50,88 34,42" fill="#bae6fd" opacity="0.6"/></g></svg>' }
   ),
-
   love: new Array(
     { id: 'l1', svg: '<svg viewBox="0 0 100 100"><g class="anim-pulse"><path d="M50 86 C15 62, 10 34, 30 22 C42 15, 50 28, 50 34 C50 28, 58 15, 70 22 C90 34, 85 62, 50 86 Z" fill="#ec4899"/><path d="M50 74 C28 58, 25 40, 37 33 C44 29, 50 37, 50 41 C50 37, 56 29, 63 33 C75 40, 72 58, 50 74 Z" fill="#fbcfe8"/></g></svg>' },
     { id: 'l2', svg: '<svg viewBox="0 0 100 100"><g class="anim-wiggle"><circle cx="50" cy="50" r="38" fill="#fb7185"/><path d="M30 42 C30 35, 38 35, 38 42 C38 35, 46 35, 46 42 C46 48, 38 54, 38 54 C38 54, 30 48, 30 42 Z" fill="#fff"/><path d="M54 42 C54 35, 62 35, 62 42 C62 35, 70 35, 70 42 C70 48, 62 54, 62 54 C62 54, 54 48, 54 42 Z" fill="#fff"/><path d="M36 64 Q50 76 64 64" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></g></svg>' },
@@ -862,7 +856,6 @@ const SVG_STICKERS = {
     { id: 'f5', svg: '<svg viewBox="0 0 100 100"><g class="anim-float"><circle cx="50" cy="42" r="24" fill="#ef4444"/><path d="M50 66 Q46 78 52 88" stroke="#fff" stroke-width="3" fill="none"/></g></svg>' },
     { id: 'f6', svg: '<svg viewBox="0 0 100 100"><g class="anim-pulse"><rect x="18" y="32" width="64" height="40" rx="14" fill="#22c55e"/><text x="50" y="59" font-size="22" font-weight="bold" fill="#fff" text-anchor="middle">OK!</text></g></svg>' }
   ),
-
   pets: new Array(
     { id: 'p1', svg: '<svg viewBox="0 0 100 100"><g class="anim-wiggle"><circle cx="50" cy="56" r="30" fill="#fb923c"/><polygon points="24,44 22,18 42,32" fill="#fb923c"/><polygon points="76,44 78,18 58,32" fill="#fb923c"/><circle cx="40" cy="52" r="4" fill="#1e1b4b"/><circle cx="60" cy="52" r="4" fill="#1e1b4b"/><polygon points="46,60 54,60 50,65" fill="#ec4899"/></g></svg>' },
     { id: 'p2', svg: '<svg viewBox="0 0 100 100"><g class="anim-float"><circle cx="50" cy="58" r="28" fill="#f8fafc"/><ellipse cx="38" cy="26" rx="7" ry="18" fill="#f8fafc"/><ellipse cx="62" cy="26" rx="7" ry="18" fill="#f8fafc"/><ellipse cx="38" cy="26" rx="3" ry="12" fill="#f472b6"/><ellipse cx="62" cy="26" rx="3" ry="12" fill="#f472b6"/><circle cx="41" cy="54" r="4" fill="#1e1b4b"/><circle cx="59" cy="54" r="4" fill="#1e1b4b"/></g></svg>' },
@@ -880,7 +873,6 @@ const SVG_STICKERS = {
     { id: 'm6', svg: '<svg viewBox="0 0 100 100"><g class="anim-float"><polygon points="50,14 84,50 50,86 16,50" fill="#a855f7"/><polygon points="50,28 70,50 50,72 30,50" fill="#f0abfc"/></g></svg>' }
   )
 };
-
 function getStickerSvg(id) {
   for (const pack of Object.values(SVG_STICKERS)) {
     const found = pack.find(s => s.id === id);
@@ -1185,6 +1177,7 @@ async function checkReferralProgress() {
     }
   } catch (e) {}
 }
+
 async function loadAllData() {
   try {
     const [uData, cData, mData, sData] = await Promise.all(new Array(
@@ -1248,6 +1241,7 @@ async function loadAllData() {
   if (currentCommentsPostId) renderCommentsList();
   if (!document.getElementById('newchat-modal').classList.contains('hidden')) renderDirectory();
 }
+
 function getPrivateChatId(id1, id2) { return 'dm_' + new Array(id1, id2).sort().join('__'); }
 
 function setTab(tab, el) {
@@ -1341,6 +1335,7 @@ async function publishStory() {
   document.getElementById('story-file').value = '';
   await sbFetch('bach_statuses', { method: 'POST', body: JSON.stringify(st) });
 }
+
 let pinnedChatIds = JSON.parse(localStorage.getItem('bach_pinned_chats') || '[]');
 let secretChatIds = JSON.parse(localStorage.getItem('bach_secret_chats') || '[]');
 let lastReadMap = JSON.parse(localStorage.getItem('bach_last_read') || '{}');
@@ -1435,6 +1430,7 @@ function getAllChatItems(tabFilter = 'all', searchQ = '') {
   });
   return items;
 }
+
 function renderChatList() {
   const q = document.getElementById('global-search').value;
   const list = document.getElementById('chat-list');
@@ -1465,6 +1461,7 @@ function renderChatList() {
     return `<div class="chat-item" onclick='openChat(${JSON.stringify(it).replace(/'/g, "&#39;")})'><div class="chat-avatar">${avHtml}</div><div class="chat-info"><div class="chat-top"><div class="chat-title">${esc(it.title)}${vipTag}</div><div style="display:flex;align-items:center;gap:4px;"><span class="chat-time">${esc(time)}</span><button class="pin-chat-btn ${isPinned ? 'pinned' : ''}" title="Закрепить чат" onclick='togglePinChat(event, ${JSON.stringify(it.id)})'>📌</button></div></div><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;"><div class="chat-preview">${esc(preview)}</div>${badgeHtml}</div></div></div>`;
   }).join('');
 }
+
 function setFontSize(cls) {
   document.body.classList.remove('font-sm', 'font-lg');
   if (cls) document.body.classList.add(cls);
@@ -1512,6 +1509,7 @@ async function deleteCurrentCommunity() {
   closeChat();
   try { await sbFetch('bach_channels?id=eq.' + encodeURIComponent(delId), { method: 'DELETE' }); } catch (e) {}
 }
+
 function openPeerProfile() {
   if (!currentChat || currentChat.type === 'ai' || currentChat.type === 'saved') return;
   if (currentChat.type === 'group' || currentChat.type === 'channel') {
@@ -1564,6 +1562,7 @@ function setChatWallpaper(wp, vipOnly = false) {
   const box = document.getElementById('messages');
   if (box) box.className = wp;
 }
+
 let subscribedChannelIds = JSON.parse(localStorage.getItem('bach_sub_channels') || '["ch_blog","ch_general"]');
 
 function getChannelSubCount(chId) {
@@ -1652,6 +1651,7 @@ function closeChat() {
   document.getElementById('chat-view').classList.add('hidden');
   renderChatList();
 }
+
 function cycleAudioSpeed(e, btn) {
   e.stopPropagation();
   const audio = btn.parentElement.querySelector('audio');
@@ -1777,6 +1777,7 @@ function renderMessages() {
   }).join('');
   box.scrollTop = box.scrollHeight;
 }
+
 async function startTicTacToeGame() {
   if (!currentChat) return;
   closeModal('games-modal');
@@ -1814,6 +1815,7 @@ async function rollDiceInChat() {
   const num = Math.floor(Math.random() * 6) + 1;
   await pushMessage({ text: `🎲 Бросил(а) кубик: выпало число ${num}!` });
 }
+
 let currentCommentsPostId = null;
 
 function openPostComments(e, postId) {
@@ -1863,6 +1865,7 @@ async function sendPostComment() {
   if (currentChat) renderMessages();
   await sbFetch('bach_messages', { method: 'POST', body: JSON.stringify(cmt) });
 }
+
 async function sendGiftToPeer(giftTitle, giftEmoji) {
   if (!currentChat || currentChat.type !== 'private') return;
   closeModal('gift-modal');
@@ -1897,6 +1900,7 @@ function generateBachAiReply(userText) {
   }
   return `🤖 Bach AI принял запрос: «${userText}».\n\nСовет: используйте видеокружочки 🎥, мини-игры 🎮 и реакции на статусы друзей, чтобы общение в Bach было ещё живее!`;
 }
+
 const TTL_STEPS = new Array(0, 15000, 60000, 3600000);
 const TTL_LABELS = { 0: '⏱️', 15000: '⏱️ 15с', 60000: '⏱️ 1м', 3600000: '⏱️ 1ч' };
 
@@ -1959,6 +1963,7 @@ function exportCurrentChatTxt() {
   a.download = `Bach_${currentChat.title.replace(/[^a-zA-Zа-яА-Я0-9_-]/g, '_')}.txt`;
   a.click();
 }
+
 let mediaRecorder = null, audioChunks = new Array(), recTimerInt = null, isRecording = false, voiceCanceled = false, recordMode = 'voice';
 
 function toggleRecordMode() {
@@ -2008,25 +2013,28 @@ async function handleSendOrVoice() {
   else if (recordMode === 'circle') await startCircleRec();
   else await startVoiceRec();
 }
-let circleRecorder = null, circleChunks = new Array(), circleStream = null, circleTimerInt = null, circleCanceled = false;
+
+let circleRecorder = null, circleChunks = new Array(), circleStream = null, circleTimerInt = null, circleCanceled = false, isCircleBusy = false;
 
 async function startCircleRec() {
-  if (!currentChat) return;
+  if (!currentChat || isCircleBusy) return;
   initAudio();
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return alert('Камера не поддерживается браузером.');
   try {
-    circleStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: 360, height: 360 }, audio: true });
+    isCircleBusy = true;
+    circleStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: true });
     circleCanceled = false;
     circleChunks = new Array();
     const prev = document.getElementById('circle-preview-vid');
     prev.srcObject = circleStream;
+    await prev.play().catch(() => {});
     document.getElementById('circle-rec-overlay').classList.remove('hidden');
     sendTypingStatus('circle');
 
     const vMime = (window.MediaRecorder && MediaRecorder.isTypeSupported)
-      ? (MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus') ? 'video/webm;codecs=vp8,opus'
-        : (MediaRecorder.isTypeSupported('video/webm') ? 'video/webm'
-          : (MediaRecorder.isTypeSupported('video/mp4') ? 'video/mp4' : '')))
+      ? (MediaRecorder.isTypeSupported('video/mp4') ? 'video/mp4'
+        : (MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus') ? 'video/webm;codecs=vp8,opus'
+          : (MediaRecorder.isTypeSupported('video/webm') ? 'video/webm' : '')))
       : '';
     const vExt = vMime.includes('mp4') ? 'mp4' : 'webm';
 
@@ -2034,25 +2042,34 @@ async function startCircleRec() {
     circleRecorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) circleChunks.push(e.data); };
     circleRecorder.onstop = async () => {
       if (circleStream) { circleStream.getTracks().forEach(t => t.stop()); circleStream = null; }
+      const prevEl = document.getElementById('circle-preview-vid');
+      if (prevEl) prevEl.srcObject = null;
       const timerEl = document.getElementById('circle-timer');
       if (circleCanceled) {
+        isCircleBusy = false;
         document.getElementById('circle-rec-overlay').classList.add('hidden');
         return;
       }
       if (timerEl) timerEl.textContent = '⏳ Отправка...';
-      await new Promise(r => setTimeout(r, 250));
-      document.getElementById('circle-rec-overlay').classList.add('hidden');
-      if (!circleChunks.length) return alert('Не удалось записать кадры кружочка. Попробуйте записать 2–3 секунды.');
-      const finalType = (circleRecorder.mimeType || vMime || 'video/webm').split(';').at(0);
-      const blob = new Blob(circleChunks, { type: finalType });
+      await new Promise(r => setTimeout(r, 300));
       try {
+        if (!circleChunks.length) {
+          alert('Видеокружочек не записался. Попробуйте записать 2–3 секунды.');
+          return;
+        }
+        const finalType = (circleRecorder.mimeType || vMime || 'video/webm').split(';').at(0);
+        const blob = new Blob(circleChunks, { type: finalType });
         const url = await uploadToStorage(blob, vExt);
         await pushMessage({ text: '', media: url, media_type: 'circle', file_name: 'circle.' + vExt });
       } catch (err) {
         alert('Ошибка отправки кружочка: ' + err.message);
+      } finally {
+        isCircleBusy = false;
+        circleRecorder = null;
+        document.getElementById('circle-rec-overlay').classList.add('hidden');
       }
     };
-    circleRecorder.start(200);
+    circleRecorder.start();
     let sec = 0;
     document.getElementById('circle-timer').textContent = '00:00';
     circleTimerInt = setInterval(() => {
@@ -2062,17 +2079,19 @@ async function startCircleRec() {
       if (sec >= 60) stopAndSendCircle();
     }, 1000);
   } catch (err) {
-    alert('Нет доступа к камере для кружочка: ' + err.message);
+    isCircleBusy = false;
+    alert('Нет доступа к камере: ' + err.message);
   }
 }
 
 function stopAndSendCircle() {
   clearInterval(circleTimerInt);
-  if (circleRecorder && circleRecorder.state !== 'inactive') {
-    try { circleRecorder.requestData(); } catch (e) {}
-    setTimeout(() => {
-      if (circleRecorder && circleRecorder.state !== 'inactive') circleRecorder.stop();
-    }, 120);
+  if (circleRecorder && circleRecorder.state === 'recording') {
+    circleRecorder.stop();
+  } else {
+    isCircleBusy = false;
+    if (circleStream) { circleStream.getTracks().forEach(t => t.stop()); circleStream = null; }
+    document.getElementById('circle-rec-overlay').classList.add('hidden');
   }
 }
 
@@ -2080,43 +2099,59 @@ function cancelCircleRec() {
   circleCanceled = true;
   stopAndSendCircle();
 }
+
+let isVoiceBusy = false;
+
 async function startVoiceRec() {
-  if (!currentChat) return;
+  if (!currentChat || isRecording || isVoiceBusy) return;
   initAudio();
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return alert('Ваш браузер не поддерживает запись голоса.');
   try {
+    isVoiceBusy = true;
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     voiceCanceled = false;
     audioChunks = new Array();
     const mimeType = (window.MediaRecorder && MediaRecorder.isTypeSupported)
-      ? (MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus'
-        : (MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm'
-          : (MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : '')))
+      ? (MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4'
+        : (MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus'
+          : (MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : '')))
       : '';
     const ext = mimeType.includes('mp4') ? 'm4a' : 'webm';
     mediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
     mediaRecorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) audioChunks.push(e.data); };
     mediaRecorder.onstop = async () => {
       stream.getTracks().forEach(t => t.stop());
-      if (voiceCanceled) return;
+      if (voiceCanceled) {
+        isVoiceBusy = false;
+        mediaRecorder = null;
+        return;
+      }
       const inp = document.getElementById('msg-input');
       const oldPh = inp.placeholder;
       inp.placeholder = '⏳ Отправка голосового...';
-      await new Promise(r => setTimeout(r, 250));
+      await new Promise(r => setTimeout(r, 300));
       try {
-        if (!audioChunks.length) return alert('Запись получилась пустой. Говорите чуть дольше.');
+        if (!audioChunks.length) {
+          alert('Запись получилась пустой. Удерживайте запись хотя бы 1–2 секунды.');
+          return;
+        }
         const finalMime = (mediaRecorder.mimeType || mimeType || 'audio/webm').split(';').at(0);
         const blob = new Blob(audioChunks, { type: finalMime });
-        if (blob.size < 300) return alert('Слишком короткая запись.');
+        if (blob.size < 400) {
+          alert('Слишком короткая запись.');
+          return;
+        }
         const publicUrl = await uploadToStorage(blob, ext);
         await pushMessage({ text: '', media: publicUrl, media_type: 'audio', file_name: 'voice.' + ext });
       } catch (err) {
         alert('Ошибка отправки голосового: ' + err.message);
       } finally {
         inp.placeholder = oldPh;
+        isVoiceBusy = false;
+        mediaRecorder = null;
       }
     };
-    mediaRecorder.start(200);
+    mediaRecorder.start();
     isRecording = true;
     sendTypingStatus('voice');
     document.getElementById('msg-input').classList.add('hidden');
@@ -2131,7 +2166,10 @@ async function startVoiceRec() {
       document.getElementById('rec-timer').textContent = String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
       if (sec >= maxSec) stopAndSendVoice();
     }, 1000);
-  } catch (err) { alert('Нет доступа к микрофону: ' + err.message); }
+  } catch (err) {
+    isVoiceBusy = false;
+    alert('Нет доступа к микрофону: ' + err.message);
+  }
 }
 
 function stopAndSendVoice() {
@@ -2141,11 +2179,10 @@ function stopAndSendVoice() {
   document.getElementById('msg-input').classList.remove('hidden');
   const btn = document.getElementById('main-action-btn');
   btn.classList.remove('recording'); updateActionBtn();
-  if (mediaRecorder && mediaRecorder.state !== 'inactive') {
-    try { mediaRecorder.requestData(); } catch (e) {}
-    setTimeout(() => {
-      if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
-    }, 120);
+  if (mediaRecorder && mediaRecorder.state === 'recording') {
+    mediaRecorder.stop();
+  } else {
+    isVoiceBusy = false;
   }
 }
 
@@ -2183,7 +2220,6 @@ async function handleFileUpload(e) {
   } catch (err) { alert('Ошибка загрузки файла: ' + err.message); }
   finally { inp.placeholder = oldPlaceholder; inp.disabled = false; e.target.value = ''; }
 }
-
 let replyingToMsg = null, forwardingMsgObj = null;
 
 function startReplyMsg() {
@@ -2235,7 +2271,6 @@ async function confirmForwardTo(targetChatId, targetTitle) {
   await sbFetch('bach_messages', { method: 'POST', body: JSON.stringify(fwdMsg) });
   alert('Переслано в «' + targetTitle.replace(/^[^\s]+\s/, '') + '» ✅');
 }
-
 function sendMyLocation() {
   closeModal('games-modal');
   if (!currentChat || !navigator.geolocation) return alert('Геолокация не поддерживается вашим устройством.');
@@ -2283,7 +2318,6 @@ async function votePoll(e, msgId, optIdx) {
   renderMessages();
   await sbFetch('bach_messages?id=eq.' + encodeURIComponent(msgId), { method: 'PATCH', body: JSON.stringify({ reactions: r }) });
 }
-
 async function pushMessage(payload) {
   const now = new Date();
   const time = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
@@ -2351,7 +2385,6 @@ async function createStickerFromPhoto(e) {
     e.target.value = '';
   }
 }
-
 async function sendCustomSticker(url) {
   if (!currentChat) return;
   document.getElementById('sticker-drawer').classList.add('hidden');
@@ -2379,7 +2412,6 @@ function selectStickerPack(packKey, btnEl) {
     grid.innerHTML = list.map(s => `<button class="sticker-cell" onclick="sendSticker('${s.id}')">${s.svg}</button>`).join('');
   }
 }
-
 let peerConnection = null, localStream = null, activeCallId = null, activeCallChatId = null, activeCallPeerId = null, activeCallIsVideo = false, incomingOfferPayload = null, pendingIceCandidates = new Array(), callTimerInterval = null, isMuted = false, isCamOff = false, facingMode = 'user';
 
 const RTC_CONFIG = {
@@ -2427,7 +2459,6 @@ async function sendCallSignal(chatId, signalObj) {
     sbFetch('bach_messages', { method: 'POST', body: JSON.stringify(sigMsg) }).catch(() => {});
   }
 }
-
 let callWasConnected = false, callLogChatId = null, callLogIsVideo = false, isOutgoingCall = false;
 
 async function startCall(isVideo) {
@@ -2479,7 +2510,6 @@ function createPeerConnection() {
     else if (new Array('disconnected', 'failed', 'closed').includes(peerConnection.connectionState)) endCall(false);
   };
 }
-
 async function handleIncomingSignalData(chatId, data) {
   if (!me || !data) return;
   if (data.type === 'offer') {
@@ -2540,7 +2570,6 @@ async function rejectIncomingCall() {
   if (activeCallChatId && activeCallId) await sendCallSignal(activeCallChatId, { type: 'hangup', callId: activeCallId });
   endCall(false);
 }
-
 function setupCallUI(name, avatar, isImg, isVideo, isIncoming) {
   document.getElementById('call-peer-name').textContent = name;
   document.getElementById('call-avatar').innerHTML = isImg ? `<img src="${avatar}">` : esc(avatar);
