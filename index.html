@@ -906,22 +906,26 @@ function fileToBase64(file, maxW = 240) {
     reader.readAsDataURL(file);
   });
 }
-
 async function uploadToStorage(blobOrFile, ext = 'bin') {
   const fileName = `${me.id}/${Date.now()}_${Math.random().toString(36).slice(2, 7)}.${ext}`;
-  const token = getAuthToken();
-  const cleanMime = (blobOrFile.type || 'application/octet-stream').split(';').at(0).trim();
+  const cleanMime = (blobOrFile.type || 'application/octet-stream').split(';').at(0).trim() || 'application/octet-stream';
   const res = await fetch(`${SB_URL}/storage/v1/object/bach_media/${fileName}`, {
     method: 'POST',
-    headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + token, 'Content-Type': cleanMime },
+    headers: {
+      'apikey': SB_KEY,
+      'Authorization': 'Bearer ' + getAuthToken(),
+      'Content-Type': cleanMime,
+      'x-upsert': 'true'
+    },
     body: blobOrFile
   });
   if (!res.ok) {
     const errTxt = await res.text();
-    throw new Error('Ошибка облака (' + res.status + '): ' + errTxt);
+    throw new Error('Storage (' + res.status + '): ' + errTxt);
   }
   return `${SB_URL}/storage/v1/object/public/bach_media/${fileName}`;
 }
+
 function compressImageToBlob(file, maxW = 1080) {
   return new Promise((resolve) => {
     const reader = new FileReader();
@@ -1977,19 +1981,30 @@ async function startCircleRec() {
     prev.srcObject = circleStream;
     document.getElementById('circle-rec-overlay').classList.remove('hidden');
     sendTypingStatus('circle');
-    circleRecorder = new MediaRecorder(circleStream);
+
+    const vMime = MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus')
+      ? 'video/webm;codecs=vp8,opus'
+      : (MediaRecorder.isTypeSupported('video/webm')
+        ? 'video/webm'
+        : (MediaRecorder.isTypeSupported('video/mp4') ? 'video/mp4' : ''));
+    const vExt = vMime.includes('mp4') ? 'mp4' : 'webm';
+
+    circleRecorder = vMime ? new MediaRecorder(circleStream, { mimeType: vMime }) : new MediaRecorder(circleStream);
     circleRecorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) circleChunks.push(e.data); };
     circleRecorder.onstop = async () => {
       if (circleStream) { circleStream.getTracks().forEach(t => t.stop()); circleStream = null; }
       document.getElementById('circle-rec-overlay').classList.add('hidden');
-      if (circleCanceled || !circleChunks.length) return;
-      const blob = new Blob(circleChunks, { type: 'video/webm' });
+      if (circleCanceled) return;
+      await new Promise(r => setTimeout(r, 150));
+      if (!circleChunks.length) return alert('Видеокружочек получился пустым. Запишите хотя бы 2 секунды.');
+      const finalType = (circleRecorder.mimeType || vMime || 'video/webm').split(';').at(0);
+      const blob = new Blob(circleChunks, { type: finalType });
       try {
-        const url = await uploadToStorage(blob, 'webm');
-        await pushMessage({ text: '', media: url, media_type: 'circle', file_name: 'circle.webm' });
+        const url = await uploadToStorage(blob, vExt);
+        await pushMessage({ text: '', media: url, media_type: 'circle', file_name: 'circle.' + vExt });
       } catch (err) { alert('Не удалось отправить кружочек: ' + err.message); }
     };
-    circleRecorder.start();
+    circleRecorder.start(250);
     let sec = 0;
     document.getElementById('circle-timer').textContent = '00:00';
     circleTimerInt = setInterval(() => {
@@ -2041,7 +2056,7 @@ async function startVoiceRec() {
         await pushMessage({ text: '', media: publicUrl, media_type: 'audio', file_name: 'voice.' + ext });
       } catch (err) { alert('Не удалось отправить голосовое: ' + err.message); }
     };
-    mediaRecorder.start();
+    mediaRecorder.start(250);
     isRecording = true;
     sendTypingStatus('voice');
     document.getElementById('msg-input').classList.add('hidden');
