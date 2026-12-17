@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Bach">
-<link rel="manifest" href="/bach/manifest.json?v=17">
+<link rel="manifest" href="/bach/manifest.json?v=18">
 <script>
   const osSdk = document.createElement('script');
   osSdk.src = 'https://' + 'cdn.' + 'onesignal' + '.com/sdks/web/v16/OneSignalSDK.page.js';
@@ -149,7 +149,9 @@
   .reply-quote { background: rgba(0,0,0,0.22); border-left: 3px solid #f472b6; padding: 5px 8px; border-radius: 8px; margin-bottom: 6px; font-size: 12px; }
   .reply-quote-author { font-weight: 700; color: #f472b6; font-size: 11px; margin-bottom: 2px; }
   .reply-preview-bar { background: var(--panel2); padding: 7px 14px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
-  .msg-ticks { color: #38bdf8; font-weight: 700; letter-spacing: -2px; margin-left: 2px; }
+  .msg-ticks { color: rgba(255,255,255,0.55); font-weight: 700; letter-spacing: -2px; margin-left: 3px; }
+  .msg-ticks.read { color: #38bdf8; }
+  .date-divider { align-self: center; background: var(--panel2); color: var(--muted); font-size: 11px; font-weight: 600; padding: 4px 12px; border-radius: 12px; border: 1px solid var(--border); margin: 6px 0; }
   #messages.wp-sunset { background: radial-gradient(circle at top right, rgba(236,72,153,0.22), transparent 55%), radial-gradient(circle at bottom left, rgba(139,92,246,0.25), transparent 55%); }
   #messages.wp-stars { background-image: radial-gradient(rgba(255,255,255,0.16) 1px, transparent 1px), radial-gradient(rgba(236,72,153,0.2) 1px, transparent 1px); background-size: 28px 28px; background-position: 0 0, 14px 14px; }
   #messages.wp-aurora { background: linear-gradient(160deg, rgba(16,185,129,0.14), rgba(139,92,246,0.18), rgba(236,72,153,0.15)); }
@@ -264,7 +266,6 @@
   <button class="tab" onclick="setTab('channels', this)">Каналы</button>
 </div>
 <div id="chat-list"></div>
-
 <div id="chat-view" class="hidden">
   <header>
     <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
@@ -294,7 +295,6 @@
   </div>
   <div id="pinned-bar" class="pinned-bar hidden" style="cursor:pointer;" onclick="scrollToPinnedMsg()"><span id="pinned-text">📌 Закреплённое сообщение</span><button onclick="event.stopPropagation();unpinMsg()" style="font-size:12px;color:#ec4899;padding:2px 6px;">✕</button></div>
   <div id="messages"></div>
-
   <div id="sticker-drawer" class="sticker-drawer hidden">
     <div class="sticker-tabs">
       <button class="sticker-tab active" onclick="selectStickerPack('emoji', this)">😀 Эмодзи</button>
@@ -765,6 +765,7 @@ async function sbAuthFetch(endpoint, bodyObj) {
   if (!res.ok) throw new Error(data.msg || data.error_description || 'Ошибка авторизации');
   return data;
 }
+
 function normPhone10(val) {
   const digits = String(val || '').replace(/\D/g, '');
   return digits.length >= 10 ? digits.slice(-10) : digits;
@@ -818,6 +819,7 @@ function openBlacklistModal() {
   }
   openModal('blacklist-modal');
 }
+
 let phonebookContacts = JSON.parse(localStorage.getItem('bach_pb') || '[]');
 let activeTab = 'all', currentChat = null, selectedMsg = null, tempAuthAvatar = '', tempSetAvatar = '';
 const EMOJI_LIST = new Array(
@@ -843,6 +845,7 @@ const SVG_STICKERS = {
     { id: 'b7', svg: '<svg viewBox="0 0 100 100"><g class="anim-float"><path d="M55 18 A32 32 0 1 0 82 68 A26 26 0 1 1 55 18 Z" fill="#fde047"/><circle cx="72" cy="30" r="4" fill="#f472b6"/></g></svg>' },
     { id: 'b8', svg: '<svg viewBox="0 0 100 100"><g class="anim-pulse"><polygon points="50,15 82,42 50,88 18,42" fill="#38bdf8"/><polygon points="50,15 66,42 50,88 34,42" fill="#bae6fd" opacity="0.6"/></g></svg>' }
   ),
+
   love: new Array(
     { id: 'l1', svg: '<svg viewBox="0 0 100 100"><g class="anim-pulse"><path d="M50 86 C15 62, 10 34, 30 22 C42 15, 50 28, 50 34 C50 28, 58 15, 70 22 C90 34, 85 62, 50 86 Z" fill="#ec4899"/><path d="M50 74 C28 58, 25 40, 37 33 C44 29, 50 37, 50 41 C50 37, 56 29, 63 33 C75 40, 72 58, 50 74 Z" fill="#fbcfe8"/></g></svg>' },
     { id: 'l2', svg: '<svg viewBox="0 0 100 100"><g class="anim-wiggle"><circle cx="50" cy="50" r="38" fill="#fb7185"/><path d="M30 42 C30 35, 38 35, 38 42 C38 35, 46 35, 46 42 C46 48, 38 54, 38 54 C38 54, 30 48, 30 42 Z" fill="#fff"/><path d="M54 42 C54 35, 62 35, 62 42 C62 35, 70 35, 70 42 C70 48, 62 54, 62 54 C62 54, 54 48, 54 42 Z" fill="#fff"/><path d="M36 64 Q50 76 64 64" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></g></svg>' },
@@ -859,6 +862,7 @@ const SVG_STICKERS = {
     { id: 'f5', svg: '<svg viewBox="0 0 100 100"><g class="anim-float"><circle cx="50" cy="42" r="24" fill="#ef4444"/><path d="M50 66 Q46 78 52 88" stroke="#fff" stroke-width="3" fill="none"/></g></svg>' },
     { id: 'f6', svg: '<svg viewBox="0 0 100 100"><g class="anim-pulse"><rect x="18" y="32" width="64" height="40" rx="14" fill="#22c55e"/><text x="50" y="59" font-size="22" font-weight="bold" fill="#fff" text-anchor="middle">OK!</text></g></svg>' }
   ),
+
   pets: new Array(
     { id: 'p1', svg: '<svg viewBox="0 0 100 100"><g class="anim-wiggle"><circle cx="50" cy="56" r="30" fill="#fb923c"/><polygon points="24,44 22,18 42,32" fill="#fb923c"/><polygon points="76,44 78,18 58,32" fill="#fb923c"/><circle cx="40" cy="52" r="4" fill="#1e1b4b"/><circle cx="60" cy="52" r="4" fill="#1e1b4b"/><polygon points="46,60 54,60 50,65" fill="#ec4899"/></g></svg>' },
     { id: 'p2', svg: '<svg viewBox="0 0 100 100"><g class="anim-float"><circle cx="50" cy="58" r="28" fill="#f8fafc"/><ellipse cx="38" cy="26" rx="7" ry="18" fill="#f8fafc"/><ellipse cx="62" cy="26" rx="7" ry="18" fill="#f8fafc"/><ellipse cx="38" cy="26" rx="3" ry="12" fill="#f472b6"/><ellipse cx="62" cy="26" rx="3" ry="12" fill="#f472b6"/><circle cx="41" cy="54" r="4" fill="#1e1b4b"/><circle cx="59" cy="54" r="4" fill="#1e1b4b"/></g></svg>' },
@@ -876,6 +880,7 @@ const SVG_STICKERS = {
     { id: 'm6', svg: '<svg viewBox="0 0 100 100"><g class="anim-float"><polygon points="50,14 84,50 50,86 16,50" fill="#a855f7"/><polygon points="50,28 70,50 50,72 30,50" fill="#f0abfc"/></g></svg>' }
   )
 };
+
 function getStickerSvg(id) {
   for (const pack of Object.values(SVG_STICKERS)) {
     const found = pack.find(s => s.id === id);
@@ -906,6 +911,7 @@ function fileToBase64(file, maxW = 240) {
     reader.readAsDataURL(file);
   });
 }
+
 async function uploadToStorage(blobOrFile, ext = 'bin') {
   const fileName = `${me.id}/${Date.now()}_${Math.random().toString(36).slice(2, 7)}.${ext}`;
   const cleanMime = (blobOrFile.type || 'application/octet-stream').split(';').at(0).trim() || 'application/octet-stream';
@@ -925,7 +931,6 @@ async function uploadToStorage(blobOrFile, ext = 'bin') {
   }
   return `${SB_URL}/storage/v1/object/public/bach_media/${fileName}`;
 }
-
 function compressImageToBlob(file, maxW = 1080) {
   return new Promise((resolve) => {
     const reader = new FileReader();
@@ -1657,14 +1662,47 @@ function cycleAudioSpeed(e, btn) {
   btn.textContent = next + 'x';
 }
 
+function formatMsgDateLabel(ts) {
+  if (!ts) return '';
+  const d = new Date(Number(ts));
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const msgDay = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  if (msgDay === today) return 'Сегодня';
+  if (msgDay === today - 86400000) return 'Вчера';
+  return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+}
+
+async function markIncomingMessagesAsRead(list) {
+  if (!me || !currentChat || currentChat.type !== 'private') return;
+  const unread = list.filter(m => m.sender_id !== me.id && !(m.reactions && m.reactions._read));
+  for (const m of unread) {
+    const nextReacts = { ...(m.reactions || {}), _read: true };
+    m.reactions = nextReacts;
+    sbFetch('bach_messages?id=eq.' + encodeURIComponent(m.id), {
+      method: 'PATCH',
+      body: JSON.stringify({ reactions: nextReacts })
+    }).catch(() => {});
+  }
+}
+
 function renderMessages() {
   if (!currentChat) return;
   markChatRead(currentChat.id);
   const box = document.getElementById('messages');
   const searchQ = (document.getElementById('chat-search-input').value || '').trim().toLowerCase();
   const list = messages.filter(m => m.chat_id === currentChat.id && !hiddenMsgIds.includes(m.id) && (!searchQ || (m.text || '').toLowerCase().includes(searchQ)));
+  markIncomingMessagesAsRead(list);
 
+  let lastDateStr = '';
   box.innerHTML = list.map(m => {
+    const dateLabel = formatMsgDateLabel(m.created_at);
+    let dateDividerHtml = '';
+    if (dateLabel && dateLabel !== lastDateStr) {
+      lastDateStr = dateLabel;
+      dateDividerHtml = `<div class="date-divider">${esc(dateLabel)}</div>`;
+    }
+
     const isMe = me && m.sender_id === me.id;
     const isSticker = m.media_type === 'sticker';
     const isCircle = m.media_type === 'circle';
@@ -1684,8 +1722,10 @@ function renderMessages() {
         mediaHtml = `<a class="msg-file" href="${m.media}" download="${esc(m.file_name || 'file')}" onclick="event.stopPropagation()">📎 ${esc(m.file_name || 'Скачать файл')}</a>`;
       }
     }
-    const reacts = (m.media_type !== 'poll' && m.media_type !== 'ttt' && m.reactions && typeof m.reactions === 'object') ? Object.entries(m.reactions).filter(([k,c]) => k !== '_ttl' && c > 0) : new Array();
-    const reactHtml = reacts.length ? `<div class="reactions-row">${reacts.map(([e,c]) => `<span class="reaction-pill" onclick='toggleReactionById(event, ${JSON.stringify(m.id)}, ${JSON.stringify(e)})'>${e} ${c}</span>`).join('')}</div>` : '';
+    const reacts = (m.media_type !== 'poll' && m.media_type !== 'ttt' && m.reactions && typeof m.reactions === 'object')
+      ? Object.entries(m.reactions).filter(([k, c]) => k !== '_ttl' && k !== '_read' && Number(c) > 0)
+      : new Array();
+    const reactHtml = reacts.length ? `<div class="reactions-row">${reacts.map(([e, c]) => `<span class="reaction-pill" onclick='toggleReactionById(event, ${JSON.stringify(m.id)}, ${JSON.stringify(e)})'>${e} ${c}</span>`).join('')}</div>` : '';
     let rawText = m.text || '';
     let quoteHtml = '';
     if (rawText.startsWith('↩️ ') && rawText.includes('\n')) {
@@ -1718,9 +1758,10 @@ function renderMessages() {
       } catch (e) {}
     }
     const viewsCount = currentChat.type === 'channel' ? Math.max(1, getChannelSubCount(currentChat.id)) : 0;
+    const isRead = Boolean(m.reactions && m.reactions._read);
     const ticksHtml = currentChat.type === 'channel'
       ? `<span style="opacity:0.85;">👁 ${viewsCount}</span>`
-      : (isMe ? `<span class="msg-ticks">${(Date.now() - (m.created_at || 0)) > 4000 ? '✓✓' : '✓'}</span>` : '');
+      : (isMe ? `<span class="msg-ticks ${isRead ? 'read' : ''}">${isRead ? '✓✓' : '✓'}</span>` : '');
 
     let discussHtml = '';
     if (currentChat.type === 'channel') {
@@ -1732,7 +1773,7 @@ function renderMessages() {
     const ttlBadge = expTs ? `<span>⏱️</span>` : '';
     const stickerHtml = m.media ? `<img class="custom-sticker-msg" src="${m.media}">` : `<div class="sticker-svg-msg">${getStickerSvg(m.text)}</div>`;
     const bodyHtml = specialHtml || (isSticker ? stickerHtml : (isCircle ? '' : textHtml));
-    return `<div id="msg-el-${esc(m.id)}" class="msg ${isMe ? 'me' : ''} ${isSticker ? 'sticker-msg' : ''} ${isCircle ? 'circle-msg' : ''}" onclick='openMsgActions(${JSON.stringify(m.id)})' ondblclick='quickHeart(event, ${JSON.stringify(m.id)})'><div class="msg-sender">${esc(m.sender_name || 'Участник')}${senderCrown}</div>${quoteHtml}${bodyHtml}${mediaHtml}${reactHtml}${discussHtml}<div class="msg-meta">${ttlBadge}${m.edited ? '<span>изм.</span>' : ''}<span>${esc(m.time || '')}</span>${ticksHtml}</div></div>`;
+    return `${dateDividerHtml}<div id="msg-el-${esc(m.id)}" class="msg ${isMe ? 'me' : ''} ${isSticker ? 'sticker-msg' : ''} ${isCircle ? 'circle-msg' : ''}" onclick='openMsgActions(${JSON.stringify(m.id)})' ondblclick='quickHeart(event, ${JSON.stringify(m.id)})'><div class="msg-sender">${esc(m.sender_name || 'Участник')}${senderCrown}</div>${quoteHtml}${bodyHtml}${mediaHtml}${reactHtml}${discussHtml}<div class="msg-meta">${ttlBadge}${m.edited ? '<span>изм.</span>' : ''}<span>${esc(m.time || '')}</span>${ticksHtml}</div></div>`;
   }).join('');
   box.scrollTop = box.scrollHeight;
 }
@@ -1982,29 +2023,36 @@ async function startCircleRec() {
     document.getElementById('circle-rec-overlay').classList.remove('hidden');
     sendTypingStatus('circle');
 
-    const vMime = MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus')
-      ? 'video/webm;codecs=vp8,opus'
-      : (MediaRecorder.isTypeSupported('video/webm')
-        ? 'video/webm'
-        : (MediaRecorder.isTypeSupported('video/mp4') ? 'video/mp4' : ''));
+    const vMime = (window.MediaRecorder && MediaRecorder.isTypeSupported)
+      ? (MediaRecorder.isTypeSupported('video/webm;codecs=vp8,opus') ? 'video/webm;codecs=vp8,opus'
+        : (MediaRecorder.isTypeSupported('video/webm') ? 'video/webm'
+          : (MediaRecorder.isTypeSupported('video/mp4') ? 'video/mp4' : '')))
+      : '';
     const vExt = vMime.includes('mp4') ? 'mp4' : 'webm';
 
     circleRecorder = vMime ? new MediaRecorder(circleStream, { mimeType: vMime }) : new MediaRecorder(circleStream);
     circleRecorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) circleChunks.push(e.data); };
     circleRecorder.onstop = async () => {
       if (circleStream) { circleStream.getTracks().forEach(t => t.stop()); circleStream = null; }
+      const timerEl = document.getElementById('circle-timer');
+      if (circleCanceled) {
+        document.getElementById('circle-rec-overlay').classList.add('hidden');
+        return;
+      }
+      if (timerEl) timerEl.textContent = '⏳ Отправка...';
+      await new Promise(r => setTimeout(r, 250));
       document.getElementById('circle-rec-overlay').classList.add('hidden');
-      if (circleCanceled) return;
-      await new Promise(r => setTimeout(r, 150));
-      if (!circleChunks.length) return alert('Видеокружочек получился пустым. Запишите хотя бы 2 секунды.');
+      if (!circleChunks.length) return alert('Не удалось записать кадры кружочка. Попробуйте записать 2–3 секунды.');
       const finalType = (circleRecorder.mimeType || vMime || 'video/webm').split(';').at(0);
       const blob = new Blob(circleChunks, { type: finalType });
       try {
         const url = await uploadToStorage(blob, vExt);
         await pushMessage({ text: '', media: url, media_type: 'circle', file_name: 'circle.' + vExt });
-      } catch (err) { alert('Не удалось отправить кружочек: ' + err.message); }
+      } catch (err) {
+        alert('Ошибка отправки кружочка: ' + err.message);
+      }
     };
-    circleRecorder.start(250);
+    circleRecorder.start(200);
     let sec = 0;
     document.getElementById('circle-timer').textContent = '00:00';
     circleTimerInt = setInterval(() => {
@@ -2020,7 +2068,12 @@ async function startCircleRec() {
 
 function stopAndSendCircle() {
   clearInterval(circleTimerInt);
-  if (circleRecorder && circleRecorder.state !== 'inactive') circleRecorder.stop();
+  if (circleRecorder && circleRecorder.state !== 'inactive') {
+    try { circleRecorder.requestData(); } catch (e) {}
+    setTimeout(() => {
+      if (circleRecorder && circleRecorder.state !== 'inactive') circleRecorder.stop();
+    }, 120);
+  }
 }
 
 function cancelCircleRec() {
@@ -2035,28 +2088,35 @@ async function startVoiceRec() {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     voiceCanceled = false;
     audioChunks = new Array();
-    const mimeType = MediaRecorder.isTypeSupported('audio/webm;codecs=opus')
-      ? 'audio/webm;codecs=opus'
-      : (MediaRecorder.isTypeSupported('audio/webm')
-        ? 'audio/webm'
-        : (MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : ''));
+    const mimeType = (window.MediaRecorder && MediaRecorder.isTypeSupported)
+      ? (MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus'
+        : (MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm'
+          : (MediaRecorder.isTypeSupported('audio/mp4') ? 'audio/mp4' : '')))
+      : '';
     const ext = mimeType.includes('mp4') ? 'm4a' : 'webm';
     mediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
     mediaRecorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) audioChunks.push(e.data); };
     mediaRecorder.onstop = async () => {
       stream.getTracks().forEach(t => t.stop());
       if (voiceCanceled) return;
-      await new Promise(r => setTimeout(r, 150));
-      if (!audioChunks.length) return alert('Запись получилась пустой. Говорите чуть дольше.');
-      const finalMime = (mediaRecorder.mimeType || mimeType || 'audio/webm').split(';').at(0);
-      const blob = new Blob(audioChunks, { type: finalMime });
-      if (blob.size < 600) return alert('Слишком короткая запись.');
+      const inp = document.getElementById('msg-input');
+      const oldPh = inp.placeholder;
+      inp.placeholder = '⏳ Отправка голосового...';
+      await new Promise(r => setTimeout(r, 250));
       try {
+        if (!audioChunks.length) return alert('Запись получилась пустой. Говорите чуть дольше.');
+        const finalMime = (mediaRecorder.mimeType || mimeType || 'audio/webm').split(';').at(0);
+        const blob = new Blob(audioChunks, { type: finalMime });
+        if (blob.size < 300) return alert('Слишком короткая запись.');
         const publicUrl = await uploadToStorage(blob, ext);
         await pushMessage({ text: '', media: publicUrl, media_type: 'audio', file_name: 'voice.' + ext });
-      } catch (err) { alert('Не удалось отправить голосовое: ' + err.message); }
+      } catch (err) {
+        alert('Ошибка отправки голосового: ' + err.message);
+      } finally {
+        inp.placeholder = oldPh;
+      }
     };
-    mediaRecorder.start(250);
+    mediaRecorder.start(200);
     isRecording = true;
     sendTypingStatus('voice');
     document.getElementById('msg-input').classList.add('hidden');
@@ -2083,11 +2143,14 @@ function stopAndSendVoice() {
   btn.classList.remove('recording'); updateActionBtn();
   if (mediaRecorder && mediaRecorder.state !== 'inactive') {
     try { mediaRecorder.requestData(); } catch (e) {}
-    mediaRecorder.stop();
+    setTimeout(() => {
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+    }, 120);
   }
 }
 
 function cancelVoiceRec() { if (!isRecording) return; voiceCanceled = true; stopAndSendVoice(); }
+
 async function sendText() {
   const inp = document.getElementById('msg-input');
   const text = inp.value.trim();
@@ -2120,6 +2183,7 @@ async function handleFileUpload(e) {
   } catch (err) { alert('Ошибка загрузки файла: ' + err.message); }
   finally { inp.placeholder = oldPlaceholder; inp.disabled = false; e.target.value = ''; }
 }
+
 let replyingToMsg = null, forwardingMsgObj = null;
 
 function startReplyMsg() {
@@ -2171,6 +2235,7 @@ async function confirmForwardTo(targetChatId, targetTitle) {
   await sbFetch('bach_messages', { method: 'POST', body: JSON.stringify(fwdMsg) });
   alert('Переслано в «' + targetTitle.replace(/^[^\s]+\s/, '') + '» ✅');
 }
+
 function sendMyLocation() {
   closeModal('games-modal');
   if (!currentChat || !navigator.geolocation) return alert('Геолокация не поддерживается вашим устройством.');
@@ -2218,6 +2283,7 @@ async function votePoll(e, msgId, optIdx) {
   renderMessages();
   await sbFetch('bach_messages?id=eq.' + encodeURIComponent(msgId), { method: 'PATCH', body: JSON.stringify({ reactions: r }) });
 }
+
 async function pushMessage(payload) {
   const now = new Date();
   const time = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
@@ -2245,7 +2311,11 @@ async function pushMessage(payload) {
     }, 500);
     return;
   }
-  try { await sbFetch('bach_messages', { method: 'POST', body: JSON.stringify(msg) }); } catch (e) {}
+  try {
+    await sbFetch('bach_messages', { method: 'POST', body: JSON.stringify(msg) });
+  } catch (e) {
+    if (payload.media_type !== 'call_signal') alert('Ошибка сохранения в базу: ' + e.message);
+  }
   if (payload.media_type !== 'call_signal' && currentChat && currentChat.type === 'private' && currentChat.peerId) {
     sendBackgroundPush(currentChat.peerId, me.name || 'Новое сообщение в Bach', payload.media_type === 'sticker' ? '🦋 Стикер' : (payload.media_type === 'poll' ? '📊 Опрос' : (payload.media_type === 'circle' ? '🎥 Видеокружочек' : (payload.media_type === 'ttt' ? '❌⭕ Крестики-нолики' : (payload.text || '📎 Вложение')))), false, currentChat.id);
   }
@@ -2281,6 +2351,7 @@ async function createStickerFromPhoto(e) {
     e.target.value = '';
   }
 }
+
 async function sendCustomSticker(url) {
   if (!currentChat) return;
   document.getElementById('sticker-drawer').classList.add('hidden');
@@ -2308,6 +2379,7 @@ function selectStickerPack(packKey, btnEl) {
     grid.innerHTML = list.map(s => `<button class="sticker-cell" onclick="sendSticker('${s.id}')">${s.svg}</button>`).join('');
   }
 }
+
 let peerConnection = null, localStream = null, activeCallId = null, activeCallChatId = null, activeCallPeerId = null, activeCallIsVideo = false, incomingOfferPayload = null, pendingIceCandidates = new Array(), callTimerInterval = null, isMuted = false, isCamOff = false, facingMode = 'user';
 
 const RTC_CONFIG = {
@@ -2355,6 +2427,7 @@ async function sendCallSignal(chatId, signalObj) {
     sbFetch('bach_messages', { method: 'POST', body: JSON.stringify(sigMsg) }).catch(() => {});
   }
 }
+
 let callWasConnected = false, callLogChatId = null, callLogIsVideo = false, isOutgoingCall = false;
 
 async function startCall(isVideo) {
@@ -2406,6 +2479,7 @@ function createPeerConnection() {
     else if (new Array('disconnected', 'failed', 'closed').includes(peerConnection.connectionState)) endCall(false);
   };
 }
+
 async function handleIncomingSignalData(chatId, data) {
   if (!me || !data) return;
   if (data.type === 'offer') {
@@ -2529,7 +2603,6 @@ async function flipCamera() {
     document.getElementById('local-video').srcObject = localStream;
   } catch (e) {}
 }
-
 async function endCall(notifyPeer) {
   stopRingSound();
   const savedChatId = callLogChatId || activeCallChatId;
@@ -2576,7 +2649,6 @@ async function endCall(notifyPeer) {
   activeCallId = null; activeCallChatId = null; activeCallPeerId = null; incomingOfferPayload = null; pendingIceCandidates = new Array();
   callWasConnected = false; isOutgoingCall = false; callLogChatId = null;
 }
-
 let myReactedMap = JSON.parse(localStorage.getItem('bach_my_reacted') || '{}');
 
 function openMsgActions(msgId) {
@@ -2664,7 +2736,6 @@ function updatePinnedBar() {
     bar.classList.remove('hidden');
   } else { bar.classList.add('hidden'); }
 }
-
 function openNewChatModal() { document.getElementById('modal-user-search').value = ''; openModal('newchat-modal'); loadAllData(); renderDirectory(); }
 
 async function importPhonebook() {
@@ -2737,7 +2808,6 @@ function renderDirectory() {
     box.innerHTML = '<p style="text-align:center;color:var(--muted);font-size:13px;padding:16px;">Никого не найдено. Введите номер телефона или пригласите друзей!</p>';
   }
 }
-
 function openDonateVip() {
   if (!me || !me.id) return alert('Сначала войдите в аккаунт Bach');
   if (me.is_vip) return alert('👑 У вас уже активирован статус Bach VIP! Все привилегии открыты.');
@@ -2776,7 +2846,6 @@ async function createChannel() {
   renderChatList();
   await sbFetch('bach_channels', { method: 'POST', body: JSON.stringify(ch) });
 }
-
 function configureAppPin() {
   const cur = localStorage.getItem('bach_app_pin') || '';
   if (cur) {
@@ -2824,7 +2893,6 @@ function openSettingsModal() {
   bindOneSignalUser();
   checkReferralProgress();
 }
-
 async function saveSettings() {
   const name = document.getElementById('set-name').value.trim();
   const phone = document.getElementById('set-phone').value.trim();
@@ -2859,7 +2927,6 @@ async function installPWA() {
     alert('Чтобы установить Bach на экран:\n• На iPhone (Safari): нажмите «Поделиться» → «На экран „Домой“».\n• На Android (Chrome): нажмите три точки ⋮ справа вверху → «Установить приложение».');
   }
 }
-
 function updatePushStatusLabel(isOk) {
   const lbl = document.getElementById('push-status-lbl');
   if (!lbl) return;
@@ -2970,7 +3037,6 @@ function showSysNotification(title, body, chatId = '') {
     n.onclick = openTargetChat;
   }
 }
-
 (async function init() {
   const loggedFromEmail = await handleAuthCallback();
   const sess = JSON.parse(localStorage.getItem('bach_session') || 'null');
