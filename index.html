@@ -907,7 +907,9 @@ function fileToBase64(file, maxW = 240) {
 async function uploadToStorage(blobOrFile, ext = 'bin') {
   const fileName = `${me.id}/${Date.now()}_${Math.random().toString(36).slice(2, 7)}.${ext}`;
   const cleanMime = (blobOrFile.type || 'application/octet-stream').split(';').at(0).trim() || 'application/octet-stream';
-  const res = await fetch(`${SB_URL}/storage/v1/object/bach_media/${fileName}`, {
+  const arrayBuf = await blobOrFile.arrayBuffer();
+
+  let res = await fetch(`${SB_URL}/storage/v1/object/bach_media/${fileName}`, {
     method: 'POST',
     headers: {
       'apikey': SB_KEY,
@@ -915,8 +917,23 @@ async function uploadToStorage(blobOrFile, ext = 'bin') {
       'Content-Type': cleanMime,
       'x-upsert': 'true'
     },
-    body: blobOrFile
+    body: arrayBuf
   });
+
+  if (res.status === 401 || res.status === 403) {
+    await refreshSupabaseSession();
+    res = await fetch(`${SB_URL}/storage/v1/object/bach_media/${fileName}`, {
+      method: 'POST',
+      headers: {
+        'apikey': SB_KEY,
+        'Authorization': 'Bearer ' + getAuthToken(),
+        'Content-Type': cleanMime,
+        'x-upsert': 'true'
+      },
+      body: arrayBuf
+    });
+  }
+
   if (!res.ok) {
     const errTxt = await res.text();
     throw new Error('Storage (' + res.status + '): ' + errTxt);
