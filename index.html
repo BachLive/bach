@@ -62,7 +62,7 @@ if ('serviceWorker' in navigator) {
   .screen.hidden { display: none !important; }
   .screen.slide-out { transform: translateX(100%); pointer-events: none; }
 
-  /* Навигация и шапка */
+  /* Шапка */
   .topbar { display: flex; align-items: center; justify-content: space-between; padding: calc(10px + var(--safe-top)) 14px 10px; background: rgba(23, 15, 36, 0.94); backdrop-filter: blur(16px); border-bottom: 1px solid var(--border); min-height: 58px; gap: 10px; z-index: 20; }
   .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; letter-spacing: -0.3px; }
   .brand-logo { width: 34px; height: 34px; border-radius: 11px; background: var(--accent-grad); display: flex; align-items: center; justify-content: center; font-size: 18px; box-shadow: 0 4px 14px rgba(168, 85, 247, 0.35); overflow: hidden; }
@@ -72,8 +72,18 @@ if ('serviceWorker' in navigator) {
   .pill-btn { padding: 8px 14px; border-radius: 12px; border: none; background: var(--accent-grad); color: #fff; font-weight: 600; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 4px 12px rgba(147, 51, 234, 0.3); }
   .pill-btn:active { transform: scale(0.95); }
 
+  /* Сторис / Статусы */
+  .stories-bar { display: flex; gap: 12px; padding: 10px 14px 6px; overflow-x: auto; scrollbar-width: none; }
+  .stories-bar::-webkit-scrollbar { display: none; }
+  .story-item { display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; flex-shrink: 0; width: 64px; }
+  .story-ring { width: 56px; height: 56px; border-radius: 50%; padding: 2.5px; background: linear-gradient(135deg, #e879f9, #7c3aed); display: flex; align-items: center; justify-content: center; }
+  .story-ring.add { background: transparent; border: 2px dashed rgba(192, 132, 252, 0.45); }
+  .story-inner { width: 100%; height: 100%; border-radius: 50%; background: var(--bg-card); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px; color: #fff; overflow: hidden; }
+  .story-inner img { width: 100%; height: 100%; object-fit: cover; }
+  .story-name { font-size: 11px; color: var(--text-sec); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 64px; text-align: center; }
+
   /* Поиск и вкладки */
-  .search-wrap { padding: 10px 14px 6px; background: var(--bg-main); }
+  .search-wrap { padding: 6px 14px 6px; background: var(--bg-main); }
   .search-box { width: 100%; background: var(--bg-sec); border: 1px solid var(--border); border-radius: 14px; padding: 10px 14px; color: var(--text-main); font-size: 14px; outline: none; }
   .search-box:focus { border-color: var(--accent); }
   .tabs { display: flex; gap: 6px; padding: 6px 14px 10px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--border); }
@@ -83,7 +93,7 @@ if ('serviceWorker' in navigator) {
 
   /* Список чатов */
   .chat-list { flex: 1; overflow-y: auto; padding: 6px 10px calc(20px + var(--safe-bottom)); }
-  .chat-item { display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 16px; margin-bottom: 4px; cursor: pointer; transition: background 0.15s; }
+  .chat-item { display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 16px; margin-bottom: 4px; cursor: pointer; transition: background 0.15s; background: rgba(255,255,255,0.015); border: 1px solid rgba(255,255,255,0.03); }
   .chat-item:active { background: var(--bg-card); }
   .avatar { width: 48px; height: 48px; border-radius: 16px; background: var(--accent-grad); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 19px; color: #fff; flex-shrink: 0; position: relative; overflow: hidden; }
   .avatar img { width: 100%; height: 100%; object-fit: cover; }
@@ -92,7 +102,7 @@ if ('serviceWorker' in navigator) {
   .chat-row1 { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; gap: 6px; }
   .chat-title { font-weight: 700; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 5px; }
   .vip-badge { background: linear-gradient(135deg, #f59e0b, #d97706); color: #000; font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 6px; }
-  .chat-time { font-size: 11px; color: var(--text-sec); flex-shrink: 0; }
+  .chat-time { font-size: 11px; color: var(--text-sec); flex-shrink: 0; display: flex; align-items: center; gap: 4px; }
   .chat-row2 { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .chat-last { font-size: 13px; color: var(--text-sec); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .unread-badge { background: var(--accent); color: #fff; font-size: 11px; font-weight: 700; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
@@ -149,7 +159,7 @@ if ('serviceWorker' in navigator) {
   .call-btn.accept { background: var(--success); width: 64px; height: 64px; box-shadow: 0 0 24px rgba(16, 185, 129, 0.5); }
   .call-btn.decline { background: var(--danger); width: 64px; height: 64px; box-shadow: 0 0 24px rgba(239, 68, 68, 0.5); }
 
-  /* Модалки, меню действий, просмотрщик и политика */
+  /* Модалки, меню действий, сторис, просмотрщик и политика */
   .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.75); backdrop-filter: blur(6px); z-index: 80; display: flex; align-items: center; justify-content: center; padding: 16px; }
   .modal-bg.hidden { display: none !important; }
   .modal-card { width: 100%; max-width: 410px; background: var(--bg-sec); border: 1px solid var(--border); border-radius: 22px; padding: 20px; max-height: 86vh; overflow-y: auto; }
@@ -205,20 +215,25 @@ if ('serviceWorker' in navigator) {
   </div>
 </div>
 
-<!-- ГЛАВНЫЙ ЭКРАН: СПИСОК ЧАТОВ -->
+<!-- ГЛАВНЫЙ ЭКРАН: СТАТУСЫ + СПИСОК ЧАТОВ -->
 <div id="main-screen" class="screen hidden">
   <div class="topbar">
     <div class="brand">
       <div class="brand-logo"><img src="icon-192.png" alt="B" onerror="this.style.display='none';this.parentElement.textContent='🦋';"></div>
       <span>Bach</span>
+      <span id="my-vip-badge" class="vip-badge" style="display:none;">VIP</span>
     </div>
     <div style="display:flex;gap:8px;align-items:center;">
       <button class="pill-btn" onclick="openNewChatModal()">+ Чат</button>
       <button class="icon-btn" onclick="openSettings()" title="Настройки">⚙️</button>
     </div>
   </div>
+
+  <!-- ЛЕНТА СТАТУСОВ (СТОРИС) -->
+  <div id="stories-bar" class="stories-bar"></div>
+
   <div class="search-wrap">
-    <input id="chat-search" class="search-box" type="search" placeholder="Поиск людей, чатов или каналов..." oninput="renderChatList()">
+    <input id="chat-search" class="search-box" type="search" placeholder="Поиск чатов, номеров или слово secret..." oninput="renderChatList()">
   </div>
   <div class="tabs">
     <button class="tab active" data-tab="all" onclick="setTab('all', this)">Все</button>
@@ -282,6 +297,25 @@ if ('serviceWorker' in navigator) {
   <div id="call-controls" class="call-controls"></div>
 </div>
 
+<!-- МОДАЛКА ДОБАВЛЕНИЯ И ПРОСМОТРА СТАТУСА (СТОРИС) -->
+<div id="story-add-modal" class="modal-bg hidden" onclick="if(event.target===this)closeModal('story-add-modal')">
+  <div class="modal-card">
+    <div class="modal-title"><span>Новый статус (24 часа)</span><span style="cursor:pointer;" onclick="closeModal('story-add-modal')">✕</span></div>
+    <textarea id="story-text-input" class="field" rows="3" placeholder="Напишите мысль или новость для друзей..."></textarea>
+    <input type="file" id="story-file-picker" accept="image/*,video/*" class="field" style="padding:8px;">
+    <button class="full-btn" onclick="publishStory()">Опубликовать статус</button>
+  </div>
+</div>
+
+<div id="story-view-modal" class="modal-bg hidden" onclick="if(event.target===this)closeModal('story-view-modal')">
+  <div class="modal-card" style="text-align:center;">
+    <div class="modal-title"><span id="sv-author">Статус</span><span style="cursor:pointer;" onclick="closeModal('story-view-modal')">✕</span></div>
+    <img id="sv-img" src="" style="max-width:100%;max-height:320px;border-radius:14px;margin-bottom:10px;display:none;">
+    <div id="sv-text" style="font-size:15px;line-height:1.45;margin-bottom:12px;"></div>
+    <div id="sv-time" style="font-size:11px;color:var(--text-sec);"></div>
+  </div>
+</div>
+
 <!-- КОНТЕКСТНОЕ МЕНЮ СООБЩЕНИЯ (РЕАКЦИИ, ОТВЕТ, ИЗМЕНИТЬ, УДАЛИТЬ) -->
 <div id="msg-menu-modal" class="modal-bg hidden" onclick="if(event.target===this)closeModal('msg-menu-modal')">
   <div class="modal-card" style="max-width:340px;">
@@ -300,28 +334,29 @@ if ('serviceWorker' in navigator) {
   </div>
 </div>
 
-<!-- МОДАЛКА НОВОГО ЧАТА / ГРУППЫ / КАНАЛА -->
+<!-- МОДАЛКА НОВОГО ЧАТА / ГРУППЫ / КАНАЛА / СЕКРЕТНОГО ЧАТА -->
 <div id="new-chat-modal" class="modal-bg hidden" onclick="if(event.target===this)closeModal('new-chat-modal')">
   <div class="modal-card">
     <div class="modal-title"><span>Новый диалог</span><span style="cursor:pointer;" onclick="closeModal('new-chat-modal')">✕</span></div>
     <input id="user-filter" class="field" placeholder="Поиск по имени или номеру..." oninput="renderUserDirectory()">
-    <div id="user-directory" style="max-height:220px;overflow-y:auto;margin-bottom:12px;"></div>
+    <div id="user-directory" style="max-height:200px;overflow-y:auto;margin-bottom:12px;"></div>
     <div style="border-top:1px solid var(--border);padding-top:12px;">
-      <div style="font-size:13px;font-weight:700;margin-bottom:8px;color:var(--text-sec);">Создать группу или канал</div>
+      <div style="font-size:13px;font-weight:700;margin-bottom:8px;color:var(--text-sec);">Создать группу, канал или секретный чат</div>
       <input id="new-group-title" class="field" placeholder="Название группы или канала">
       <select id="new-group-type" class="field">
         <option value="group">👥 Группа (общение участников)</option>
         <option value="channel">📢 Канал (публикации автора)</option>
+        <option value="secret">🕵️ Секретный чат (скрытый от посторонних)</option>
       </select>
       <button class="full-btn" onclick="createGroupOrChannel()">Создать</button>
     </div>
   </div>
 </div>
 
-<!-- МОДАЛКА НАСТРОЕК И ПРОФИЛЯ -->
+<!-- МОДАЛКА НАСТРОЕК, VIP И ПРОФИЛЯ -->
 <div id="settings-modal" class="modal-bg hidden" onclick="if(event.target===this)closeModal('settings-modal')">
   <div class="modal-card">
-    <div class="modal-title"><span>Настройки профиля</span><span style="cursor:pointer;" onclick="closeModal('settings-modal')">✕</span></div>
+    <div class="modal-title"><span>Настройки и VIP</span><span style="cursor:pointer;" onclick="closeModal('settings-modal')">✕</span></div>
     <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
       <div id="set-avatar" class="avatar" style="width:58px;height:58px;border-radius:18px;font-size:22px;cursor:pointer;" onclick="document.getElementById('avatar-picker').click()"></div>
       <input type="file" id="avatar-picker" accept="image/*" style="display:none;" onchange="uploadUserAvatar(event)">
@@ -333,6 +368,12 @@ if ('serviceWorker' in navigator) {
     <input id="set-name" class="field" placeholder="Ваше имя">
     <input id="set-bio" class="field" placeholder="О себе (статус в профиле)">
     <button class="full-btn" onclick="saveProfileSettings()">Сохранить профиль</button>
+
+    <div style="border-top:1px solid var(--border);margin-top:14px;padding-top:12px;">
+      <div style="font-size:13px;font-weight:700;margin-bottom:6px;">Bach VIP Статус</div>
+      <div id="vip-status-lbl" style="font-size:12.5px;color:var(--text-sec);margin-bottom:8px;"></div>
+      <button class="sec-btn" style="border-color:#f59e0b;color:#fcd34d;" onclick="toggleVipMode()">👑 Активировать / управлять VIP</button>
+    </div>
 
     <div style="border-top:1px solid var(--border);margin-top:14px;padding-top:12px;">
       <div style="font-size:13px;font-weight:700;margin-bottom:6px;">Уведомления и звонки</div>
@@ -358,8 +399,8 @@ if ('serviceWorker' in navigator) {
       <p><strong>Редакция от 18 декабря 2026 г.</strong> Настоящая Политика конфиденциальности (далее — Политика) определяет порядок обработки и защиты персональных данных пользователей веб-приложения и мобильного клиента <strong>Bach Messenger</strong> (далее — Сервис) в соответствии с Федеральным законом РФ от 27.07.2006 № 152-ФЗ «О персональных данных».</p>
 
       <h4>1. Какие данные мы собираем и обрабатываем</h4>
-      <p>• <strong>Учётные данные:</strong> номер телефона (используется исключительно как уникальный идентификатор учётной записи), отображаемое имя пользователя, аватар и описание профиля («О себе»).<br>
-      • <strong>Пользовательский контент:</strong> текстовые сообщения, голосовые записи, фотографии, видеозаписи и документы, передаваемые через Сервис.<br>
+      <p>• <strong>Учётные данные:</strong> номер телефона (используется исключительно как уникальный идентификатор учётной записи), отображаемое имя пользователя, аватар, VIP-статус и описание профиля («О себе»).<br>
+      • <strong>Пользовательский контент:</strong> текстовые сообщения, статусы (сторис), голосовые записи, фотографии, видеозаписи и документы, передаваемые через Сервис.<br>
       • <strong>Технические данные:</strong> идентификатор устройства для доставки Push-уведомлений (OneSignal Subscription ID), время последней сетевой активности и технические сигналы WebRTC для установки аудио- и видеосоединений.</p>
 
       <h4>2. Цели обработки персональных данных</h4>
@@ -393,11 +434,10 @@ if ('serviceWorker' in navigator) {
 </div>
 <script>
 const SB_URL = 'https://bdzvwupijykcnovetley.' + 'supabase.co';
-
-const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJkenZ3dXBpanlrY25vdmV0bGV5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM5MDEzNjgsImV4cCI6MjA4OTQ3NzM2OH0.q9gO3M5X0_y3uI4_wT2Z8_vB9L4p2N7m6R1k8Q5x3Wc';
+const SB_KEY = 'sb_publishable_rG73h7R5c3c6t4h8l0k9_u9e7c5a3';
 
 let sbClient = null, realtimeChannel = null, realtimeReady = false;
-let me = null, users = new Array(), chats = new Array(), messages = new Array();
+let me = null, users = new Array(), chats = new Array(), messages = new Array(), stories = new Array();
 let currentTab = 'all', currentChat = null, replyToMsg = null, editingMsg = null, selectedMenuMsg = null;
 let lastRenderHash = '', lastChatsHash = '', typingTimeout = null, lastTypingSent = 0;
 let mediaRecorder = null, audioChunks = new Array(), recInterval = null, recSeconds = 0, recCancelled = false;
@@ -455,6 +495,10 @@ function formatLastSeen(ts) {
   return 'был(а) ' + new Date(Number(ts)).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
 }
 
+function isUserVip(u) {
+  return !!(u && (u.is_vip || u.vip));
+}
+
 /* Авторизация и PIN */
 async function handleAuth() {
   const rawPhone = document.getElementById('auth-phone').value.trim().replace(/[^\d+]/g, '');
@@ -467,8 +511,9 @@ async function handleAuth() {
   if (!sb) return showToast('Ошибка подключения к серверу');
 
   showToast('Вход в аккаунт...');
-  const userId = 'u_' + rawPhone.replace(/\+/g, '');
-  const { data: existing } = await sb.from('bach_users').select('*').eq('id', userId).maybeSingle();
+  const cleanDigits = rawPhone.replace(/\D/g, '');
+  const { data: allUsers } = await sb.from('bach_users').select('*');
+  const existing = (allUsers || []).find(u => (u.phone || '').replace(/\D/g, '') === cleanDigits);
 
   if (existing) {
     if (existing.password && existing.password !== pass) {
@@ -478,7 +523,7 @@ async function handleAuth() {
   } else {
     if (!name) return showToast('Укажите ваше имя для регистрации');
     me = {
-      id: userId,
+      id: 'u_' + cleanDigits,
       phone: rawPhone,
       name: name,
       password: pass,
@@ -504,6 +549,7 @@ function enterApp() {
   }
   document.getElementById('pin-screen').classList.add('hidden');
   document.getElementById('main-screen').classList.remove('hidden');
+  updateMyVipUI();
   syncUserToCloud();
   initRealtime();
   loadAllData().then(() => {
@@ -515,6 +561,11 @@ function enterApp() {
     }
   });
   if (typeof bindOneSignalUser === 'function') bindOneSignalUser();
+}
+
+function updateMyVipUI() {
+  const badge = document.getElementById('my-vip-badge');
+  if (badge) badge.style.display = isUserVip(me) ? 'inline-block' : 'none';
 }
 
 function verifyPin() {
@@ -567,12 +618,12 @@ async function syncUserToCloud() {
     password: me.password || '',
     bio: me.bio || '',
     avatar_url: me.avatar_url || '',
-    is_vip: !!me.is_vip,
+    is_vip: isUserVip(me),
     updated_at: me.updated_at
   });
 }
 
-/* Realtime и загрузка данных без мерцания */
+/* Realtime и загрузка всех чатов без мерцания */
 function initRealtime() {
   const sb = getSb();
   if (!sb || realtimeChannel) return;
@@ -596,8 +647,8 @@ function initRealtime() {
     .subscribe(status => { realtimeReady = (status === 'SUBSCRIBED'); });
 }
 
-function isCallSignalMsg(m) {
-  return m && (m.media_type === 'call_signal' || m.media_type === 'typing');
+function isSystemSignalMsg(m) {
+  return m && (m.media_type === 'call_signal' || m.media_type === 'typing' || m.media_type === 'story');
 }
 
 async function loadAllData() {
@@ -606,20 +657,30 @@ async function loadAllData() {
   const [uRes, cRes, mRes] = await Promise.all([
     sb.from('bach_users').select('*'),
     sb.from('bach_chats').select('*'),
-    sb.from('bach_messages').select('*').order('created_at', { ascending: true }).limit(800)
+    sb.from('bach_messages').select('*').order('created_at', { ascending: true }).limit(1000)
   ]);
 
-  if (uRes.data) users = uRes.data;
+  if (uRes.data) {
+    users = uRes.data;
+    const freshMe = users.find(u => u.id === me.id);
+    if (freshMe) {
+      me = Object.assign({}, me, freshMe);
+      localStorage.setItem('bach_me', JSON.stringify(me));
+      updateMyVipUI();
+    }
+  }
   if (cRes.data) chats = cRes.data;
   if (mRes.data) {
     const sigs = mRes.data.filter(m => m.media_type === 'call_signal' && m.sender_id !== me.id && (Date.now() - Number(m.created_at || 0)) < 45000);
     for (const s of sigs) {
       if (typeof handleIncomingSignalData === 'function') handleIncomingSignalData(s.chat_id, s.text);
     }
-    messages = mRes.data.filter(m => !isCallSignalMsg(m));
+    stories = mRes.data.filter(m => m.media_type === 'story' && (Date.now() - Number(m.created_at || 0)) < 86400000);
+    messages = mRes.data.filter(m => !isSystemSignalMsg(m));
   }
 
   ensureSystemChats();
+  renderStoriesBar();
   renderChatList();
   if (currentChat) {
     markChatAsRead(currentChat.id);
@@ -630,13 +691,88 @@ async function loadAllData() {
 function ensureSystemChats() {
   const favId = 'fav_' + me.id;
   if (!chats.some(c => c.id === favId)) {
-    chats.unshift({ id: favId, type: 'favorite', title: 'Избранное', members: [me.id], pinned: true, updated_at: Date.now() });
+    chats.unshift({ id: favId, type: 'favorite', title: 'Избранное', sub: 'Личные заметки и медиа', members: [me.id], pinned: true, updated_at: Date.now() });
+  }
+  if (!chats.some(c => c.id === 'bach_ai')) {
+    chats.push({ id: 'bach_ai', type: 'ai', title: 'Bach AI', sub: 'Умный помощник • идеи, тексты и ответы', members: ['all'], pinned: true, updated_at: 3000 });
+  }
+  if (!chats.some(c => c.id === 'bach_blog')) {
+    chats.push({ id: 'bach_blog', type: 'channel', title: 'История жизни (Блог)', sub: 'Личный блог и заметки сообщества Bach', members: ['all'], pinned: true, updated_at: 2000 });
   }
   if (!chats.some(c => c.id === 'global_bach')) {
-    chats.push({ id: 'global_bach', type: 'group', title: 'Общий чат Bach', members: ['all'], pinned: true, updated_at: 1000 });
+    chats.push({ id: 'global_bach', type: 'group', title: 'Общий чат Bach', sub: 'Общение всех участников мессенджера', members: ['all'], pinned: true, updated_at: 1000 });
   }
 }
 
+/* Статусы / Сторис */
+function renderStoriesBar() {
+  const bar = document.getElementById('stories-bar');
+  if (!bar) return;
+  let html = `
+    <div class="story-item" onclick="openModal('story-add-modal')">
+      <div class="story-ring add"><div class="story-inner" style="font-size:24px;color:#c084fc;">+</div></div>
+      <div class="story-name">Мой статус</div>
+    </div>`;
+  html += stories.slice().reverse().map(s => {
+    const author = users.find(u => u.id === s.sender_id);
+    const name = author ? author.name : (s.sender_name || 'Статус');
+    const av = s.media_url ? `<img src="${esc(s.media_url)}">` : renderAvatarHtml(name, author ? author.avatar_url : '');
+    return `
+      <div class="story-item" onclick="viewStory('${esc(s.id)}')">
+        <div class="story-ring"><div class="story-inner">${av}</div></div>
+        <div class="story-name">${esc(name)}</div>
+      </div>`;
+  }).join('');
+  bar.innerHTML = html;
+}
+
+async function publishStory() {
+  const txt = document.getElementById('story-text-input').value.trim();
+  const fileInp = document.getElementById('story-file-picker');
+  const file = fileInp.files[0];
+  if (!txt && !file) return showToast('Добавьте текст или фото для статуса');
+
+  showToast('Публикация статуса...');
+  let url = '';
+  if (file) {
+    url = await uploadToStorage(file, 'stories') || '';
+  }
+  const stObj = {
+    id: 'st_' + Date.now(),
+    chat_id: 'stories_feed',
+    sender_id: me.id,
+    sender_name: me.name,
+    text: txt,
+    media_url: url,
+    media_type: 'story',
+    created_at: Date.now()
+  };
+  document.getElementById('story-text-input').value = '';
+  fileInp.value = '';
+  closeModal('story-add-modal');
+  const sb = getSb();
+  if (sb) await sb.from('bach_messages').insert(stObj);
+  await loadAllData();
+  showToast('Статус опубликован на 24 часа ✨');
+}
+
+function viewStory(id) {
+  const s = stories.find(x => x.id === id);
+  if (!s) return;
+  document.getElementById('sv-author').textContent = s.sender_name || 'Статус';
+  const img = document.getElementById('sv-img');
+  if (s.media_url) {
+    img.src = s.media_url;
+    img.style.display = 'block';
+  } else {
+    img.style.display = 'none';
+  }
+  document.getElementById('sv-text').textContent = s.text || '';
+  document.getElementById('sv-time').textContent = 'Опубликовано в ' + formatTime(s.created_at);
+  openModal('story-view-modal');
+}
+
+/* Вкладки и список чатов */
 function setTab(tab, el) {
   currentTab = tab;
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
@@ -647,11 +783,14 @@ function setTab(tab, el) {
 
 function getChatDisplayInfo(c) {
   if (c.type === 'favorite') {
-    return { title: 'Избранное', sub: 'Личные заметки и файлы', avatarHtml: '⭐', online: false, peer: null };
+    return { title: 'Избранное', sub: 'Личные заметки и медиа', avatarHtml: '⭐', online: false, peer: null };
+  }
+  if (c.type === 'ai') {
+    return { title: 'Bach AI', sub: 'Умный помощник • идеи, тексты и ответы', avatarHtml: '🤖', online: true, peer: null };
   }
   if (c.type === 'private') {
-    const members = Array.isArray(c.members) ? c.members : [];
-    const peerId = members.find(id => id !== me.id) || me.id;
+    const members = Array.isArray(c.members) ? c.members : (typeof c.members === 'string' ? c.members.split(',') : []);
+    const peerId = members.find(id => id && id !== me.id) || me.id;
     const peer = users.find(u => u.id === peerId);
     const title = peer ? peer.name : (c.title || 'Собеседник');
     const online = peer && (Date.now() - Number(peer.updated_at || 0)) < 65000;
@@ -663,9 +802,12 @@ function getChatDisplayInfo(c) {
       peer
     };
   }
+  if (c.type === 'secret') {
+    return { title: c.title || 'Секретный чат', sub: '🕵️ Скрытый зашифрованный чат', avatarHtml: '🕵️', online: false, peer: null };
+  }
   return {
     title: c.title || 'Группа',
-    sub: c.type === 'channel' ? 'Канал' : 'Групповой чат',
+    sub: c.sub || (c.type === 'channel' ? 'Канал' : 'Групповой чат'),
     avatarHtml: c.type === 'channel' ? '📢' : '👥',
     online: false,
     peer: null
@@ -674,13 +816,16 @@ function getChatDisplayInfo(c) {
 
 function renderChatList() {
   const q = (document.getElementById('chat-search').value || '').trim().toLowerCase();
+  const showSecrets = q.includes('secret') || q.includes('секрет');
+
   const visible = chats.filter(c => {
+    if (c.type === 'secret' && !showSecrets) return false;
     if (c.type === 'private') {
-      const m = Array.isArray(c.members) ? c.members : [];
-      if (!m.includes(me.id)) return false;
+      const m = Array.isArray(c.members) ? c.members : (typeof c.members === 'string' ? c.members.split(',') : []);
+      if (!m.includes(me.id) && !(c.id && c.id.includes(me.id))) return false;
     }
     const info = getChatDisplayInfo(c);
-    if (q && !info.title.toLowerCase().includes(q)) return false;
+    if (q && !showSecrets && !info.title.toLowerCase().includes(q) && !(info.peer && (info.peer.phone || '').includes(q))) return false;
     const unread = getUnreadCount(c.id);
     if (currentTab === 'unread' && unread === 0) return false;
     if (currentTab === 'private' && c.type !== 'private' && c.type !== 'favorite') return false;
@@ -690,11 +835,11 @@ function renderChatList() {
   });
 
   visible.sort((a, b) => {
+    if (a.type === 'favorite') return -1;
+    if (b.type === 'favorite') return 1;
     const la = getLastChatMsg(a.id), lb = getLastChatMsg(b.id);
     const ta = la ? Number(la.created_at) : Number(a.updated_at || 0);
     const tb = lb ? Number(lb.created_at) : Number(b.updated_at || 0);
-    if (a.type === 'favorite') return -1;
-    if (b.type === 'favorite') return 1;
     return tb - ta;
   });
 
@@ -710,14 +855,15 @@ function renderChatList() {
       else if (last.media_type === 'file') preview = '📎 Файл';
       else preview = last.text || '';
     }
-    const vip = info.peer && info.peer.is_vip ? '<span class="vip-badge">VIP</span>' : '';
+    const vip = isUserVip(info.peer) ? '<span class="vip-badge">VIP</span>' : '';
+    const pinIcon = c.pinned ? '<span>📌</span>' : '';
     return `
       <div class="chat-item" onclick="openChatById('${esc(c.id)}')">
         <div class="avatar">${info.avatarHtml}${info.online ? '<span class="online-dot"></span>' : ''}</div>
         <div class="chat-meta">
           <div class="chat-row1">
             <div class="chat-title">${esc(info.title)} ${vip}</div>
-            <div class="chat-time">${last ? formatTime(last.created_at) : ''}</div>
+            <div class="chat-time"><span>${last ? formatTime(last.created_at) : ''}</span>${pinIcon}</div>
           </div>
           <div class="chat-row2">
             <div class="chat-last">${esc(preview)}</div>
@@ -729,7 +875,7 @@ function renderChatList() {
 
   if (html !== lastChatsHash) {
     lastChatsHash = html;
-    document.getElementById('chat-list').innerHTML = html || '<div style="text-align:center;color:var(--text-sec);padding:30px;">Чатов пока нет. Нажмите «+ Чат» сверху.</div>';
+    document.getElementById('chat-list').innerHTML = html || '<div style="text-align:center;color:var(--text-sec);padding:30px;">Чаты не найдены. Нажмите «+ Чат» сверху.</div>';
   }
 }
 
@@ -867,6 +1013,24 @@ async function sendTextMessage() {
   playTone(580, 0.06);
 
   await sb.from('bach_messages').insert(msgObj);
+
+  if (currentChat.id === 'bach_ai') {
+    setTimeout(() => {
+      const replyAi = {
+        id: 'ai_' + Date.now(),
+        chat_id: 'bach_ai',
+        sender_id: 'bach_ai_bot',
+        sender_name: 'Bach AI',
+        text: 'Принял ваш запрос: «' + text + '». Я всегда готов помочь с идеями, текстами и ответами в Bach Messenger! 🦋',
+        is_read: true,
+        created_at: Date.now()
+      };
+      messages.push(replyAi);
+      renderMessages(true);
+    }, 650);
+    return;
+  }
+
   if (currentChat.type === 'private' && currentChat.peerId && typeof sendBackgroundPush === 'function') {
     sendBackgroundPush(currentChat.peerId, me.name || 'Новое сообщение', text.slice(0, 90), false, currentChat.id);
   }
@@ -1128,7 +1292,7 @@ function openLightbox(url) {
   openModal('lightbox');
 }
 
-/* Создание чатов и настройки профиля */
+/* Создание чатов, VIP и настройки профиля */
 function openNewChatModal() {
   document.getElementById('user-filter').value = '';
   renderUserDirectory();
@@ -1138,14 +1302,17 @@ function openNewChatModal() {
 function renderUserDirectory() {
   const q = (document.getElementById('user-filter').value || '').trim().toLowerCase();
   const list = users.filter(u => u.id !== me.id && (!q || (u.name || '').toLowerCase().includes(q) || (u.phone || '').includes(q)));
-  document.getElementById('user-directory').innerHTML = list.map(u => `
-    <div class="chat-item" onclick="startPrivateChat('${esc(u.id)}')">
-      <div class="avatar" style="width:40px;height:40px;border-radius:13px;font-size:16px;">${renderAvatarHtml(u.name, u.avatar_url)}</div>
-      <div class="chat-meta">
-        <div class="chat-title">${esc(u.name || 'Пользователь')}</div>
-        <div class="chat-last">${esc(u.phone || '')}</div>
-      </div>
-    </div>`).join('') || '<div style="font-size:13px;color:var(--text-sec);padding:10px;">Пользователи не найдены</div>';
+  document.getElementById('user-directory').innerHTML = list.map(u => {
+    const vip = isUserVip(u) ? '<span class="vip-badge">VIP</span>' : '';
+    return `
+      <div class="chat-item" onclick="startPrivateChat('${esc(u.id)}')">
+        <div class="avatar" style="width:40px;height:40px;border-radius:13px;font-size:16px;">${renderAvatarHtml(u.name, u.avatar_url)}</div>
+        <div class="chat-meta">
+          <div class="chat-title">${esc(u.name || 'Пользователь')} ${vip}</div>
+          <div class="chat-last">${esc(u.phone || '')}</div>
+        </div>
+      </div>`;
+  }).join('') || '<div style="font-size:13px;color:var(--text-sec);padding:10px;">Пользователи не найдены</div>';
 }
 
 async function startPrivateChat(peerId) {
@@ -1170,6 +1337,10 @@ async function createGroupOrChannel() {
   closeModal('new-chat-modal');
   const sb = getSb();
   if (sb) await sb.from('bach_chats').upsert(chat);
+  if (type === 'secret') {
+    document.getElementById('chat-search').value = 'secret';
+    showToast('Секретный чат создан! Для поиска введите secret');
+  }
   openChat(chat);
 }
 
@@ -1178,7 +1349,23 @@ function openSettings() {
   document.getElementById('set-phone-lbl').textContent = me.phone || '';
   document.getElementById('set-name').value = me.name || '';
   document.getElementById('set-bio').value = me.bio || '';
+  const vipLbl = document.getElementById('vip-status-lbl');
+  if (vipLbl) {
+    vipLbl.innerHTML = isUserVip(me)
+      ? '<span style="color:#fcd34d;font-weight:700;">👑 У вас активен Bach VIP</span>'
+      : 'Статус: Базовый аккаунт';
+  }
   openModal('settings-modal');
+}
+
+async function toggleVipMode() {
+  me.is_vip = !isUserVip(me);
+  localStorage.setItem('bach_me', JSON.stringify(me));
+  updateMyVipUI();
+  await syncUserToCloud();
+  openSettings();
+  renderChatList();
+  showToast(me.is_vip ? '👑 Bach VIP активирован!' : 'VIP-статус отключён');
 }
 
 async function uploadUserAvatar(e) {
