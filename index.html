@@ -740,6 +740,50 @@ function ensureSystemChats() {
   if (!chats.some(c => c.id === 'global_bach')) {
     chats.push({ id: 'global_bach', type: 'group', title: 'Общий чат Bach', sub: 'Общение всех участников мессенджера', members: ['all'], pinned: true, updated_at: 1000 });
   }
+
+  const seenChatIds = new Set(chats.map(c => c.id));
+  for (const m of messages) {
+    const cid = String(m.chat_id || '');
+    if (!cid || seenChatIds.has(cid)) continue;
+
+    if (cid.includes(me.id) || cid.startsWith('priv_')) {
+      seenChatIds.add(cid);
+      const clean = cid.replace(/^priv_/, '');
+      let peerId = '';
+      for (const u of users) {
+        if (u.id !== me.id && clean.includes(u.id)) {
+          peerId = u.id;
+          break;
+        }
+      }
+      if (!peerId && m.sender_id && m.sender_id !== me.id) peerId = m.sender_id;
+      const members = peerId ? [me.id, peerId] : [me.id];
+      chats.push({
+        id: cid,
+        type: 'private',
+        members: members,
+        updated_at: Number(m.created_at || Date.now())
+      });
+    } else if (cid.startsWith('secret_')) {
+      seenChatIds.add(cid);
+      chats.push({
+        id: cid,
+        type: 'secret',
+        title: 'Секретный чат',
+        members: ['all'],
+        updated_at: Number(m.created_at || Date.now())
+      });
+    } else if (cid.startsWith('group_') || cid.startsWith('channel_')) {
+      seenChatIds.add(cid);
+      chats.push({
+        id: cid,
+        type: cid.startsWith('channel_') ? 'channel' : 'group',
+        title: m.sender_name ? ('Чат • ' + m.sender_name) : 'Группа Bach',
+        members: ['all'],
+        updated_at: Number(m.created_at || Date.now())
+      });
+    }
+  }
 }
 
 /* Статусы / Сторис */
@@ -1418,7 +1462,12 @@ async function pickFromPhoneContacts() {
 
 async function startPrivateChat(peerId) {
   closeModal('new-chat-modal');
-  let chat = chats.find(c => c.type === 'private' && Array.isArray(c.members) && c.members.includes(me.id) && c.members.includes(peerId));
+  let chat = chats.find(c => {
+    if (c.type !== 'private') return false;
+    const m = Array.isArray(c.members) ? c.members : [];
+    if (m.includes(me.id) && m.includes(peerId)) return true;
+    return c.id && c.id.includes(me.id) && c.id.includes(peerId);
+  });
   if (!chat) {
     const ids = [me.id, peerId].sort();
     chat = { id: 'priv_' + ids.join('_'), type: 'private', members: ids, updated_at: Date.now() };
