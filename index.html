@@ -1191,7 +1191,7 @@ async function loadAllData() {
       channels = Array.from(map.values());
     }
     if (Array.isArray(mData)) {
-      const freshSignals = mData.filter(m => isCallSignalMsg(m) && !knownMsgIds.has(m.id) && me && m.sender_id !== me.id && !isUserBlocked(m.sender_id) && m.chat_id && m.chat_id.includes(me.id) && (Date.now() - (m.created_at || 0)) < 30000);
+      const freshSignals = mData.filter(m => isCallSignalMsg(m) && !knownMsgIds.has(m.id) && me && m.sender_id !== me.id && !isUserBlocked(m.sender_id) && m.chat_id && m.chat_id.includes(me.id) && (Date.now() - (m.created_at || 0)) < 60000);
       freshSignals.forEach(s => {
         knownMsgIds.add(s.id);
         try { handleIncomingSignalData(s.chat_id, JSON.parse(s.text)); } catch (e) {}
@@ -2427,7 +2427,8 @@ function selectStickerPack(packKey, btnEl) {
     grid.innerHTML = list.map(s => `<button class="sticker-anim-cell" onclick="sendSticker('${s.id}')"><img src="${NOTO_BASE}${s.code}/512.webp" loading="lazy"></button>`).join('');
   }
 }
-let peerConnection = null, localStream = null, activeCallId = null, activeCallChatId = null, activeCallPeerId = null, activeCallIsVideo = false, incomingOfferPayload = null, pendingIceCandidates = new Array(), callTimerInterval = null, isMuted = false, isCamOff = false, facingMode = 'user';
+let peerConnection = null, localStream = null, activeCallId = null, activeCallChatId = null, activeCallPeerId = null, activeCallIsVideo = false, incomingOfferPayload = null, pendingIceCandidates = new Array(), callTimerInterval = null, offerRetryTimer = null, isMuted = false, isCamOff = false, facingMode = 'user';
+
 
 const RTC_CONFIG = {
   iceServers: new Array(
@@ -2475,15 +2476,17 @@ async function sendCallSignal(chatId, signalObj) {
   await sbFetch('bach_messages', { method: 'POST', body: JSON.stringify(sigMsg) });
 }
 let callWasConnected = false, callLogChatId = null, callLogIsVideo = false, isOutgoingCall = false;
-
 async function startCall(isVideo) {
   if (!currentChat || currentChat.type !== 'private') return;
-  initAudio();
+  initAudio();  const rv = document.getElementById('remote-video');
+  rv.muted = false;
+  rv.play().catch(() => {});
+
   facingMode = 'user';
   pendingIceCandidates = new Array();
   callWasConnected = false;
   isOutgoingCall = true;
-  await sendBackgroundPush(currentChat.peerId, isVideo ? '📹 Входящий видеозвонок Bach' : '📞 Входящий звонок Bach', (me.name || 'Собеседник') + ' вызывает вас — нажмите, чтобы ответить', true, currentChat.id);
+  sendBackgroundPush(currentChat.peerId, isVideo ? '📹 Входящий видеозвонок Bach' : '📞 Входящий звонок Bach', (me.name || 'Собеседник') + ' вызывает вас — нажмите, чтобы ответить', true, currentChat.id).catch(() => {});
   callLogChatId = currentChat.id;
   callLogIsVideo = isVideo;
   try {
@@ -2506,7 +2509,15 @@ async function startCall(isVideo) {
   localStream.getTracks().forEach(track => peerConnection.addTrack(track, localStream));
   const offer = await peerConnection.createOffer();
   await peerConnection.setLocalDescription(offer);
-  await sendCallSignal(activeCallChatId, { type: 'offer', callId: activeCallId, isVideo, sdp: offer, callerId: me.id, callerName: me.name, callerAvatar: me.avatar || '' });
+  const offerPayload = { type: 'offer', callId: activeCallId, isVideo, sdp: offer, callerId: me.id, callerName: me.name, callerAvatar: me.avatar || '' };
+  await sendCallSignal(activeCallChatId, offerPayload);
+   clearTimeout(offerRetryTimer);
+  offerRetryTimer = setTimeout(() => {
+    if (activeCallId === offerPayload.callId && !callWasConnected) {
+      sendCallSignal(activeCallChatId, offerPayload).catch(() => {});
+    }
+  }, 2500);
+
 }
 
 function createPeerConnection() {
@@ -2568,7 +2579,10 @@ async function handleIncomingSignalData(chatId, data) {
 
 async function acceptIncomingCall() {
   if (!incomingOfferPayload) return;
-  initAudio(); stopRingSound(); facingMode = 'user';
+  initAudio(); stopRingSound(); facingMode = 'user';  const rv = document.getElementById('remote-video');
+  rv.muted = false;
+  rv.play().catch(() => {});
+
   try {
     localStream = await navigator.mediaDevices.getUserMedia({
       audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
@@ -2701,6 +2715,8 @@ async function endCall(notifyPeer) {
   }
 
   clearInterval(callTimerInterval); callTimerInterval = null;
+  clearTimeout(offerRetryTimer); offerRetryTimer = null;
+
   if (peerConnection) { peerConnection.close(); peerConnection = null; }
   if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
   document.getElementById('remote-video').srcObject = null; document.getElementById('local-video').srcObject = null;
@@ -2965,7 +2981,6 @@ function logout() { localStorage.removeItem('bach_me'); localStorage.removeItem(
 function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
 function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 function esc(s) { const d = document.createElement('div'); d.textContent = String(s || ''); return d.innerHTML; }
-if ('serviceWorker' in navigator && !window.OneSignalDeferred) navigator.serviceWorker.register('/bach/sw.js').catch(() => {});
 let deferredPrompt = null;
 
 window.addEventListener('beforeinstallprompt', (e) => {
@@ -3000,13 +3015,15 @@ function bindOneSignalUser() {
   window.OneSignalDeferred = window.OneSignalDeferred || new Array();
   OneSignalDeferred.push(async function(OneSignal) {
     try {
-      await OneSignal.login(me.id);
       if (Notification.permission === 'granted') {
         await OneSignal.User.PushSubscription.optIn();
       }
-      const subId = OneSignal.User.PushSubscription.id;
-      const opted = OneSignal.User.PushSubscription.optedIn;
-      updatePushStatusLabel(Notification.permission === 'granted' && !!subId && opted !== false);
+      await OneSignal.login(String(me.id));
+      setTimeout(() => {
+        const subId = OneSignal.User.PushSubscription.id;
+        const opted = OneSignal.User.PushSubscription.optedIn;
+        updatePushStatusLabel(Notification.permission === 'granted' && !!subId && opted !== false);
+      }, 1000);
     } catch (e) {
       updatePushStatusLabel(false);
     }
@@ -3021,16 +3038,16 @@ async function sendBackgroundPush(targetUserId, title, body, isCall = false, cha
       headers: {
         'Content-Type': 'application/json',
         'apikey': SB_KEY,
-        'Authorization': 'Bearer ' + SB_KEY
+        'Authorization': 'Bearer ' + getAuthToken()
       },
-      body: JSON.stringify({ targetUserId, title, body, isCall, chatId })
+      body: JSON.stringify({ targetUserId: String(targetUserId), title, body, isCall, chatId })
     });
     const data = await res.json();
-    if (isCall && (!data || data.errors)) {
-      alert('Ошибка пуша: ' + JSON.stringify(data));
+    if (isCall && (!res.ok || !data || data.errors)) {
+      console.error('Ошибка пуша:', data);
     }
   } catch (e) {
-    if (isCall) alert('Сбой сети при отправке пуша: ' + e.message);
+    console.error('Сбой сети при отправке пуша:', e);
   }
 }
 
@@ -3055,9 +3072,10 @@ async function requestSysNotifications() {
   window.OneSignalDeferred = window.OneSignalDeferred || new Array();
   OneSignalDeferred.push(async function(OneSignal) {
     try {
-      await OneSignal.Notifications.requestPermission();
-      await OneSignal.User.PushSubscription.optIn();
-      if (me && me.id) await OneSignal.login(me.id);
+    await OneSignal.Notifications.requestPermission();
+   await OneSignal.User.PushSubscription.optIn();
+   if (me && me.id) await OneSignal.login(String(me.id));
+
       const subId = OneSignal.User.PushSubscription.id;
       if (subId) {
         updatePushStatusLabel(true);
@@ -3140,8 +3158,10 @@ function showSysNotification(title, body, chatId = '', isUrgent = false) {
       if (targetChat) openChat(targetChat);
     }
     let lastPing = Date.now();
-    setInterval(() => {
-      if (!realtimeReady) { sbClient = null; initRealtime(); }
+       setInterval(() => {
+      if (!realtimeReady && sbClient && realtimeChannel) {
+        realtimeChannel.subscribe((status) => { realtimeReady = (status === 'SUBSCRIBED'); });
+      }
       if (Date.now() - lastPing > 24000) {
         lastPing = Date.now();
         syncUserToCloud();
