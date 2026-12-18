@@ -126,6 +126,11 @@ if ('serviceWorker' in navigator) {
   .react-chip { background: rgba(255,255,255,0.1); border: 1px solid var(--border); border-radius: 10px; padding: 2px 6px; font-size: 11.5px; cursor: pointer; }
   .msg-media img, .msg-media video { max-width: 100%; max-height: 260px; border-radius: 12px; display: block; margin-bottom: 4px; }
   .msg-media audio { width: 225px; height: 36px; margin-bottom: 2px; }
+  .msg-media video.video-note { width: 210px; height: 210px; border-radius: 50%; object-fit: cover; border: 3px solid #c084fc; box-shadow: 0 6px 20px rgba(168, 85, 247, 0.35); }
+  .vnote-preview { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 230px; height: 230px; border-radius: 50%; overflow: hidden; border: 4px solid #ef4444; box-shadow: 0 0 0 9999px rgba(0,0,0,0.65), 0 12px 32px rgba(239,68,68,0.5); z-index: 95; display: none; background: #000; }
+  .vnote-preview.active { display: block; }
+  .vnote-preview video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+
   .file-card { display: flex; align-items: center; gap: 8px; background: rgba(0,0,0,0.25); padding: 8px 10px; border-radius: 10px; text-decoration: none; color: #fff; font-size: 13px; margin-bottom: 4px; }
 
   /* Панель ввода и контекстное меню */
@@ -272,6 +277,7 @@ if ('serviceWorker' in navigator) {
     </div>
     <button class="icon-btn" style="width:28px;height:28px;font-size:13px;" onclick="cancelReplyEdit()">✕</button>
   </div>
+  <div id="vnote-preview" class="vnote-preview"><video id="vnote-cam" autoplay muted playsinline></video></div>
 
   <div class="composer" id="composer-box">
     <input type="file" id="file-picker" style="display:none;" onchange="handleFileUpload(event)">
@@ -281,9 +287,11 @@ if ('serviceWorker' in navigator) {
       <span>🔴 Запись <span id="rec-timer">0:00</span></span>
       <span style="text-decoration:underline;cursor:pointer;" onclick="cancelVoiceRec()">Отмена</span>
     </div>
-    <button id="action-btn" class="send-btn" onclick="onActionBtnClick()" title="Голосовое / Отправить">🎤</button>
+    <button id="rec-mode-btn" class="icon-btn" onclick="switchRecMode()" title="Переключить: Голосовое / Видеокружок">🔄</button>
+    <button id="action-btn" class="send-btn" onclick="onActionBtnClick()" title="Запись / Отправить">🎤</button>
   </div>
-</div>
+
+ </div>
 
 <!-- ЭКРАН АУДИО- И ВИДЕОЗВОНКА -->
 <div id="call-overlay" class="call-overlay hidden">
@@ -654,11 +662,22 @@ function isSystemSignalMsg(m) {
 async function loadAllData() {
   const sb = getSb();
   if (!sb || !me) return;
-  const [uRes, cRes, mRes] = await Promise.all([
-    sb.from('bach_users').select('*'),
-    sb.from('bach_chats').select('*'),
-    sb.from('bach_messages').select('*').order('created_at', { ascending: true }).limit(1000)
-  ]);
+
+  const queries = [
+    sb.from('bach_users').select('id,phone,name,bio,avatar_url,is_vip,vip,updated_at').limit(1000),
+    sb.from('bach_chats').select('*').order('updated_at', { ascending: false }).limit(200),
+    sb.from('bach_messages').select('*').in('media_type', ['call_signal', 'story']).gte('created_at', Date.now() - 86400000),
+    sb.from('bach_messages').select('*').order('created_at', { ascending: false }).limit(250)
+  ];
+
+  if (currentChat) {
+    queries.push(
+      sb.from('bach_messages').select('*').eq('chat_id', currentChat.id).order('created_at', { ascending: false }).limit(120)
+    );
+  }
+
+  const results = await Promise.all(queries);
+  const [uRes, cRes, sysRes, recentRes, activeRes] = results;
 
   if (uRes.data) {
     users = uRes.data;
@@ -670,14 +689,26 @@ async function loadAllData() {
     }
   }
   if (cRes.data) chats = cRes.data;
-  if (mRes.data) {
-    const sigs = mRes.data.filter(m => m.media_type === 'call_signal' && m.sender_id !== me.id && (Date.now() - Number(m.created_at || 0)) < 45000);
+
+  if (sysRes.data) {
+    const sigs = sysRes.data.filter(m => m.media_type === 'call_signal' && m.sender_id !== me.id && (Date.now() - Number(m.created_at || 0)) < 45000);
     for (const s of sigs) {
       if (typeof handleIncomingSignalData === 'function') handleIncomingSignalData(s.chat_id, s.text);
     }
-    stories = mRes.data.filter(m => m.media_type === 'story' && (Date.now() - Number(m.created_at || 0)) < 86400000);
-    messages = mRes.data.filter(m => !isSystemSignalMsg(m));
+    stories = sysRes.data.filter(m => m.media_type === 'story');
   }
+
+  const msgMap = new Map();
+  const addChunk = (arr) => {
+    if (!arr) return;
+    for (const m of arr) {
+      if (!isSystemSignalMsg(m)) msgMap.set(m.id, m);
+    }
+  };
+  addChunk(recentRes.data);
+  if (activeRes && activeRes.data) addChunk(activeRes.data);
+
+  messages = Array.from(msgMap.values()).sort((a, b) => Number(a.created_at || 0) - Number(b.created_at || 0));
 
   ensureSystemChats();
   renderStoriesBar();
@@ -946,7 +977,8 @@ function onMsgInput() {
   inp.style.height = 'auto';
   inp.style.height = Math.min(inp.scrollHeight, 110) + 'px';
   const hasText = inp.value.trim().length > 0;
-  document.getElementById('action-btn').textContent = hasText ? '➤' : '🎤';
+  document.getElementById('action-btn').textContent = hasText ? '➤' : (isVideoNoteMode ? '📹' : '🎤');
+
 
   if (hasText && currentChat && currentChat.type === 'private' && Date.now() - lastTypingSent > 2500) {
     lastTypingSent = Date.now();
@@ -1051,8 +1083,9 @@ function renderMessages(forceBottom = false) {
     const sender = (!isOut && currentChat.type !== 'private') ? `<div class="msg-sender">${esc(m.sender_name || 'Участник')}</div>` : '';
     const reply = m.reply_to ? `<div class="msg-reply-box"><strong>${esc(m.reply_to.name)}</strong><br>${esc(m.reply_to.text)}</div>` : '';
     let mediaHtml = '';
-    if (m.media_url) {
+        if (m.media_url) {
       if (m.media_type === 'image') mediaHtml = `<div class="msg-media"><img src="${esc(m.media_url)}" onclick="event.stopPropagation();openLightbox('${esc(m.media_url)}')"></div>`;
+      else if (m.media_type === 'video_note') mediaHtml = `<div class="msg-media"><video class="video-note" src="${esc(m.media_url)}" playsinline onclick="event.stopPropagation();this.paused?this.play():this.pause()"></video></div>`;
       else if (m.media_type === 'video') mediaHtml = `<div class="msg-media"><video src="${esc(m.media_url)}" controls playsinline onclick="event.stopPropagation()"></video></div>`;
       else if (m.media_type === 'audio') mediaHtml = `<div class="msg-media"><audio src="${esc(m.media_url)}" controls onclick="event.stopPropagation()"></audio></div>`;
       else mediaHtml = `<a class="file-card" href="${esc(m.media_url)}" target="_blank" onclick="event.stopPropagation()">📎 ${esc(m.text || 'Скачать файл')}</a>`;
@@ -1216,32 +1249,58 @@ async function handleFileUpload(e) {
   }
 }
 
+let isVideoNoteMode = false;
+
+function switchRecMode() {
+  if (mediaRecorder && mediaRecorder.state === 'recording') return;
+  isVideoNoteMode = !isVideoNoteMode;
+  const btn = document.getElementById('action-btn');
+  if (!document.getElementById('msg-input').value.trim()) {
+    btn.textContent = isVideoNoteMode ? '📹' : '🎤';
+  }
+  showToast(isVideoNoteMode ? 'Режим: Видеокружок 📹' : 'Режим: Голосовое сообщение 🎤', 1600);
+}
+
 async function toggleVoiceRec() {
   if (mediaRecorder && mediaRecorder.state === 'recording') {
     recCancelled = false;
     mediaRecorder.stop();
     return;
   }
+  const vMode = isVideoNoteMode;
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio: true,
+      video: vMode ? { facingMode: 'user', width: { ideal: 360 }, height: { ideal: 360 } } : false
+    });
     audioChunks = new Array();
     recCancelled = false;
     recSeconds = 0;
+
+    if (vMode) {
+      document.getElementById('vnote-cam').srcObject = stream;
+      document.getElementById('vnote-preview').classList.add('active');
+    }
+
     mediaRecorder = new MediaRecorder(stream);
     mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
     mediaRecorder.onstop = async () => {
       clearInterval(recInterval);
       stream.getTracks().forEach(t => t.stop());
+      document.getElementById('vnote-preview').classList.remove('active');
+      document.getElementById('vnote-cam').srcObject = null;
       document.getElementById('rec-panel').classList.remove('active');
       document.getElementById('msg-input').style.display = 'block';
       document.getElementById('action-btn').classList.remove('recording');
-      document.getElementById('action-btn').textContent = '🎤';
+      document.getElementById('action-btn').textContent = isVideoNoteMode ? '📹' : '🎤';
       if (recCancelled || audioChunks.length === 0) return;
 
-      const blob = new Blob(audioChunks, { type: 'audio/webm' });
-      const file = new File([blob], 'voice.webm', { type: 'audio/webm' });
-      showToast('Отправка голосового...');
-      const url = await uploadToStorage(file, 'voices');
+      const mime = vMode ? 'video/webm' : 'audio/webm';
+      const ext = vMode ? 'vnote.webm' : 'voice.webm';
+      const blob = new Blob(audioChunks, { type: mime });
+      const file = new File([blob], ext, { type: mime });
+      showToast(vMode ? 'Отправка видеокружка...' : 'Отправка голосового...');
+      const url = await uploadToStorage(file, vMode ? 'video_notes' : 'voices');
       if (!url || !currentChat) return;
 
       const msgObj = {
@@ -1249,9 +1308,9 @@ async function toggleVoiceRec() {
         chat_id: currentChat.id,
         sender_id: me.id,
         sender_name: me.name,
-        text: 'Голосовое сообщение',
+        text: vMode ? 'Видеосообщение' : 'Голосовое сообщение',
         media_url: url,
-        media_type: 'audio',
+        media_type: vMode ? 'video_note' : 'audio',
         is_read: false,
         created_at: Date.now()
       };
@@ -1260,7 +1319,7 @@ async function toggleVoiceRec() {
       const sb = getSb();
       if (sb) await sb.from('bach_messages').insert(msgObj);
       if (currentChat.type === 'private' && currentChat.peerId && typeof sendBackgroundPush === 'function') {
-        sendBackgroundPush(currentChat.peerId, me.name || 'Bach', '🎤 Голосовое сообщение', false, currentChat.id);
+        sendBackgroundPush(currentChat.peerId, me.name || 'Bach', vMode ? '📹 Видеокружок' : '🎤 Голосовое сообщение', false, currentChat.id);
       }
     };
 
@@ -1277,7 +1336,7 @@ async function toggleVoiceRec() {
       document.getElementById('rec-timer').textContent = `${m}:${s}`;
     }, 1000);
   } catch (e) {
-    showToast('Нет доступа к микрофону');
+    showToast('Нет доступа к микрофону' + (vMode ? ' или камере' : ''));
   }
 }
 
@@ -1285,7 +1344,7 @@ function cancelVoiceRec() {
   recCancelled = true;
   if (mediaRecorder && mediaRecorder.state === 'recording') mediaRecorder.stop();
 }
-
+  
 function openLightbox(url) {
   document.getElementById('lightbox-img').src = url;
   document.getElementById('lightbox-dl').href = url;
@@ -1945,8 +2004,10 @@ window.addEventListener('DOMContentLoaded', () => {
     }
   } catch (e) {}
 
+    let pollTick = 0;
   setInterval(() => {
     if (!me || !me.id) return;
+    pollTick++;
     if (!realtimeReady && sbClient && realtimeChannel) {
       realtimeChannel.subscribe(status => { realtimeReady = (status === 'SUBSCRIBED'); });
     }
@@ -1954,7 +2015,9 @@ window.addEventListener('DOMContentLoaded', () => {
       lastPing = Date.now();
       syncUserToCloud();
     }
-    loadAllData();
+    if (!realtimeReady || pollTick % 5 === 0) {
+      loadAllData();
+    }
     if (currentChat && currentChat.type === 'private' && currentChat.peerId) {
       const peer = users.find(u => u.id === currentChat.peerId);
       if (peer) {
