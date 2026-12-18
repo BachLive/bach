@@ -1466,17 +1466,26 @@ const RTC_CONFIG = {
   iceCandidatePoolSize: 6,
   iceServers: new Array(
     { urls: 'stun:stun.l.' + 'google.com:19302' },
-    { urls: 'stun:stun1.l.' + 'google.com:19302' },
-    { urls: 'stun:stun.cloudflare.' + 'com:3478' },
+    { urls: 'stun:stun.relay.' + 'metered.ca:80' },
     {
-      urls: 'turn:standard.relay.' + 'metered.ca:80',
-      username: 'e8dd65b92f6dde4315e51133',
-      credential: 'uWdWNmkhvyqTEAcO'
+      urls: 'turn:global.relay.' + 'metered.ca:80',
+      username: '479c8e2ef60f14c1cfb0ebcd',
+      credential: 'Q1lWM7QnrNhHKusw'
     },
     {
-      urls: 'turn:standard.relay.' + 'metered.ca:443?transport=tcp',
-      username: 'e8dd65b92f6dde4315e51133',
-      credential: 'uWdWNmkhvyqTEAcO'
+      urls: 'turn:global.relay.' + 'metered.ca:80?transport=tcp',
+      username: '479c8e2ef60f14c1cfb0ebcd',
+      credential: 'Q1lWM7QnrNhHKusw'
+    },
+    {
+      urls: 'turn:global.relay.' + 'metered.ca:443',
+      username: '479c8e2ef60f14c1cfb0ebcd',
+      credential: 'Q1lWM7QnrNhHKusw'
+    },
+    {
+      urls: 'turns:global.relay.' + 'metered.ca:443?transport=tcp',
+      username: '479c8e2ef60f14c1cfb0ebcd',
+      credential: 'Q1lWM7QnrNhHKusw'
     }
   )
 };
