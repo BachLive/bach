@@ -130,7 +130,6 @@ if ('serviceWorker' in navigator) {
   .vnote-preview { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 230px; height: 230px; border-radius: 50%; overflow: hidden; border: 4px solid #ef4444; box-shadow: 0 0 0 9999px rgba(0,0,0,0.65), 0 12px 32px rgba(239,68,68,0.5); z-index: 95; display: none; background: #000; }
   .vnote-preview.active { display: block; }
   .vnote-preview video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
-
   .file-card { display: flex; align-items: center; gap: 8px; background: rgba(0,0,0,0.25); padding: 8px 10px; border-radius: 10px; text-decoration: none; color: #fff; font-size: 13px; margin-bottom: 4px; }
 
   /* Панель ввода и контекстное меню */
@@ -277,6 +276,7 @@ if ('serviceWorker' in navigator) {
     </div>
     <button class="icon-btn" style="width:28px;height:28px;font-size:13px;" onclick="cancelReplyEdit()">✕</button>
   </div>
+
   <div id="vnote-preview" class="vnote-preview"><video id="vnote-cam" autoplay muted playsinline></video></div>
 
   <div class="composer" id="composer-box">
@@ -290,8 +290,7 @@ if ('serviceWorker' in navigator) {
     <button id="rec-mode-btn" class="icon-btn" onclick="switchRecMode()" title="Переключить: Голосовое / Видеокружок">🔄</button>
     <button id="action-btn" class="send-btn" onclick="onActionBtnClick()" title="Запись / Отправить">🎤</button>
   </div>
-
- </div>
+</div>
 
 <!-- ЭКРАН АУДИО- И ВИДЕОЗВОНКА -->
 <div id="call-overlay" class="call-overlay hidden">
@@ -342,11 +341,12 @@ if ('serviceWorker' in navigator) {
   </div>
 </div>
 
-<!-- МОДАЛКА НОВОГО ЧАТА / ГРУППЫ / КАНАЛА / СЕКРЕТНОГО ЧАТА -->
+<!-- МОДАЛКА НОВОГО ЧАТА / КОНТАКТОВ / ГРУППЫ / КАНАЛА -->
 <div id="new-chat-modal" class="modal-bg hidden" onclick="if(event.target===this)closeModal('new-chat-modal')">
   <div class="modal-card">
     <div class="modal-title"><span>Новый диалог</span><span style="cursor:pointer;" onclick="closeModal('new-chat-modal')">✕</span></div>
     <input id="user-filter" class="field" placeholder="Поиск по имени или номеру..." oninput="renderUserDirectory()">
+    <button class="sec-btn" style="margin-top:0;margin-bottom:10px;border-color:rgba(192,132,252,0.4);" onclick="pickFromPhoneContacts()">📒 Выбрать из телефонной книги</button>
     <div id="user-directory" style="max-height:200px;overflow-y:auto;margin-bottom:12px;"></div>
     <div style="border-top:1px solid var(--border);padding-top:12px;">
       <div style="font-size:13px;font-weight:700;margin-bottom:8px;color:var(--text-sec);">Создать группу, канал или секретный чат</div>
@@ -408,7 +408,7 @@ if ('serviceWorker' in navigator) {
 
       <h4>1. Какие данные мы собираем и обрабатываем</h4>
       <p>• <strong>Учётные данные:</strong> номер телефона (используется исключительно как уникальный идентификатор учётной записи), отображаемое имя пользователя, аватар, VIP-статус и описание профиля («О себе»).<br>
-      • <strong>Пользовательский контент:</strong> текстовые сообщения, статусы (сторис), голосовые записи, фотографии, видеозаписи и документы, передаваемые через Сервис.<br>
+      • <strong>Пользовательский контент:</strong> текстовые сообщения, статусы (сторис), видеокружки, голосовые записи, фотографии, видеозаписи и документы, передаваемые через Сервис.<br>
       • <strong>Технические данные:</strong> идентификатор устройства для доставки Push-уведомлений (OneSignal Subscription ID), время последней сетевой активности и технические сигналы WebRTC для установки аудио- и видеосоединений.</p>
 
       <h4>2. Цели обработки персональных данных</h4>
@@ -449,6 +449,7 @@ let me = null, users = new Array(), chats = new Array(), messages = new Array(),
 let currentTab = 'all', currentChat = null, replyToMsg = null, editingMsg = null, selectedMenuMsg = null;
 let lastRenderHash = '', lastChatsHash = '', typingTimeout = null, lastTypingSent = 0;
 let mediaRecorder = null, audioChunks = new Array(), recInterval = null, recSeconds = 0, recCancelled = false;
+let isVideoNoteMode = false;
 
 function getSb() {
   if (!sbClient && window.supabase) {
@@ -465,6 +466,12 @@ function esc(str) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+function normPhoneDigits(p) {
+  const d = String(p || '').replace(/\D/g, '');
+  if (d.length === 11 && (d.startsWith('7') || d.startsWith('8'))) return d.slice(1);
+  return d;
 }
 
 function showToast(text, ms = 2600) {
@@ -519,9 +526,9 @@ async function handleAuth() {
   if (!sb) return showToast('Ошибка подключения к серверу');
 
   showToast('Вход в аккаунт...');
-  const cleanDigits = rawPhone.replace(/\D/g, '');
+  const cleanDigits = normPhoneDigits(rawPhone);
   const { data: allUsers } = await sb.from('bach_users').select('*');
-  const existing = (allUsers || []).find(u => (u.phone || '').replace(/\D/g, '') === cleanDigits);
+  const existing = (allUsers || []).find(u => normPhoneDigits(u.phone) === cleanDigits);
 
   if (existing) {
     if (existing.password && existing.password !== pass) {
@@ -531,7 +538,7 @@ async function handleAuth() {
   } else {
     if (!name) return showToast('Укажите ваше имя для регистрации');
     me = {
-      id: 'u_' + cleanDigits,
+      id: 'u_' + rawPhone.replace(/\D/g, ''),
       phone: rawPhone,
       name: name,
       password: pass,
@@ -631,7 +638,7 @@ async function syncUserToCloud() {
   });
 }
 
-/* Realtime и загрузка всех чатов без мерцания */
+/* Realtime и оптимизированная загрузка данных */
 function initRealtime() {
   const sb = getSb();
   if (!sb || realtimeChannel) return;
@@ -664,7 +671,7 @@ async function loadAllData() {
   if (!sb || !me) return;
 
   const queries = [
-    sb.from('bach_users').select('id,phone,name,bio,avatar_url,is_vip,vip,updated_at').limit(1000),
+    sb.from('bach_users').select('*').limit(1000),
     sb.from('bach_chats').select('*').order('updated_at', { ascending: false }).limit(200),
     sb.from('bach_messages').select('*').in('media_type', ['call_signal', 'story']).gte('created_at', Date.now() - 86400000),
     sb.from('bach_messages').select('*').order('created_at', { ascending: false }).limit(250)
@@ -847,6 +854,7 @@ function getChatDisplayInfo(c) {
 
 function renderChatList() {
   const q = (document.getElementById('chat-search').value || '').trim().toLowerCase();
+  const qDigits = normPhoneDigits(q);
   const showSecrets = q.includes('secret') || q.includes('секрет');
 
   const visible = chats.filter(c => {
@@ -856,7 +864,11 @@ function renderChatList() {
       if (!m.includes(me.id) && !(c.id && c.id.includes(me.id))) return false;
     }
     const info = getChatDisplayInfo(c);
-    if (q && !showSecrets && !info.title.toLowerCase().includes(q) && !(info.peer && (info.peer.phone || '').includes(q))) return false;
+    if (q && !showSecrets) {
+      const matchTitle = info.title.toLowerCase().includes(q);
+      const matchPhone = info.peer && ((info.peer.phone || '').includes(q) || (qDigits.length >= 4 && normPhoneDigits(info.peer.phone).includes(qDigits)));
+      if (!matchTitle && !matchPhone) return false;
+    }
     const unread = getUnreadCount(c.id);
     if (currentTab === 'unread' && unread === 0) return false;
     if (currentTab === 'private' && c.type !== 'private' && c.type !== 'favorite') return false;
@@ -881,6 +893,7 @@ function renderChatList() {
     let preview = info.sub;
     if (last) {
       if (last.media_type === 'image') preview = '🖼️ Фотография';
+      else if (last.media_type === 'video_note') preview = '📹 Видеокружок';
       else if (last.media_type === 'video') preview = '🎬 Видеозапись';
       else if (last.media_type === 'audio') preview = '🎤 Голосовое сообщение';
       else if (last.media_type === 'file') preview = '📎 Файл';
@@ -979,7 +992,6 @@ function onMsgInput() {
   const hasText = inp.value.trim().length > 0;
   document.getElementById('action-btn').textContent = hasText ? '➤' : (isVideoNoteMode ? '📹' : '🎤');
 
-
   if (hasText && currentChat && currentChat.type === 'private' && Date.now() - lastTypingSent > 2500) {
     lastTypingSent = Date.now();
     const sb = getSb();
@@ -1018,7 +1030,7 @@ async function sendTextMessage() {
 
   inp.value = '';
   inp.style.height = 'auto';
-  document.getElementById('action-btn').textContent = '🎤';
+  document.getElementById('action-btn').textContent = isVideoNoteMode ? '📹' : '🎤';
 
   if (editingMsg) {
     const id = editingMsg.id;
@@ -1083,7 +1095,7 @@ function renderMessages(forceBottom = false) {
     const sender = (!isOut && currentChat.type !== 'private') ? `<div class="msg-sender">${esc(m.sender_name || 'Участник')}</div>` : '';
     const reply = m.reply_to ? `<div class="msg-reply-box"><strong>${esc(m.reply_to.name)}</strong><br>${esc(m.reply_to.text)}</div>` : '';
     let mediaHtml = '';
-        if (m.media_url) {
+    if (m.media_url) {
       if (m.media_type === 'image') mediaHtml = `<div class="msg-media"><img src="${esc(m.media_url)}" onclick="event.stopPropagation();openLightbox('${esc(m.media_url)}')"></div>`;
       else if (m.media_type === 'video_note') mediaHtml = `<div class="msg-media"><video class="video-note" src="${esc(m.media_url)}" playsinline onclick="event.stopPropagation();this.paused?this.play():this.pause()"></video></div>`;
       else if (m.media_type === 'video') mediaHtml = `<div class="msg-media"><video src="${esc(m.media_url)}" controls playsinline onclick="event.stopPropagation()"></video></div>`;
@@ -1201,7 +1213,7 @@ async function menuDeleteMsg() {
   if (sb) await sb.from('bach_messages').delete().eq('id', id);
 }
 
-/* Загрузка медиафайлов, аватаров и голосовых */
+/* Загрузка медиафайлов, аватаров, голосовых и видеокружков */
 async function uploadToStorage(file, folder) {
   const sb = getSb();
   if (!sb) return null;
@@ -1248,8 +1260,6 @@ async function handleFileUpload(e) {
     sendBackgroundPush(currentChat.peerId, me.name || 'Bach', '📎 Отправил(а) медиафайл', false, currentChat.id);
   }
 }
-
-let isVideoNoteMode = false;
 
 function switchRecMode() {
   if (mediaRecorder && mediaRecorder.state === 'recording') return;
@@ -1344,14 +1354,14 @@ function cancelVoiceRec() {
   recCancelled = true;
   if (mediaRecorder && mediaRecorder.state === 'recording') mediaRecorder.stop();
 }
-  
+
 function openLightbox(url) {
   document.getElementById('lightbox-img').src = url;
   document.getElementById('lightbox-dl').href = url;
   openModal('lightbox');
 }
 
-/* Создание чатов, VIP и настройки профиля */
+/* Контакты, телефонная книга, чаты, VIP и настройки */
 function openNewChatModal() {
   document.getElementById('user-filter').value = '';
   renderUserDirectory();
@@ -1359,8 +1369,18 @@ function openNewChatModal() {
 }
 
 function renderUserDirectory() {
-  const q = (document.getElementById('user-filter').value || '').trim().toLowerCase();
-  const list = users.filter(u => u.id !== me.id && (!q || (u.name || '').toLowerCase().includes(q) || (u.phone || '').includes(q)));
+  const rawQ = (document.getElementById('user-filter').value || '').trim();
+  const q = rawQ.toLowerCase();
+  const qDigits = normPhoneDigits(rawQ);
+
+  const list = users.filter(u => {
+    if (u.id === me.id) return false;
+    if (!q) return true;
+    const nameMatch = (u.name || '').toLowerCase().includes(q);
+    const phoneMatch = (u.phone || '').includes(q) || (qDigits.length >= 4 && normPhoneDigits(u.phone).includes(qDigits));
+    return nameMatch || phoneMatch;
+  });
+
   document.getElementById('user-directory').innerHTML = list.map(u => {
     const vip = isUserVip(u) ? '<span class="vip-badge">VIP</span>' : '';
     return `
@@ -1372,6 +1392,28 @@ function renderUserDirectory() {
         </div>
       </div>`;
   }).join('') || '<div style="font-size:13px;color:var(--text-sec);padding:10px;">Пользователи не найдены</div>';
+}
+
+async function pickFromPhoneContacts() {
+  if (!('contacts' in navigator) || !('select' in navigator.contacts)) {
+    return showToast('На этом устройстве выбор из телефонной книги не поддерживается — введите номер вручную');
+  }
+  try {
+    const picked = await navigator.contacts.select(['name', 'tel'], { multiple: false });
+    if (!picked || !picked.length || !picked[0].tel || !picked[0].tel.length) return;
+    const rawTel = picked[0].tel[0];
+    const pName = (picked[0].name && picked[0].name[0]) ? picked[0].name[0] : 'Контакт';
+    document.getElementById('user-filter').value = rawTel;
+    renderUserDirectory();
+
+    const targetDigits = normPhoneDigits(rawTel);
+    const foundUser = users.find(u => u.id !== me.id && normPhoneDigits(u.phone) === targetDigits);
+    if (foundUser) {
+      startPrivateChat(foundUser.id);
+    } else {
+      showToast(`${pName} (${rawTel}) ещё не зарегистрирован в Bach`);
+    }
+  } catch (e) {}
 }
 
 async function startPrivateChat(peerId) {
@@ -2013,7 +2055,7 @@ window.addEventListener('DOMContentLoaded', () => {
     }
   } catch (e) {}
 
-    let pollTick = 0;
+  let pollTick = 0;
   setInterval(() => {
     if (!me || !me.id) return;
     pollTick++;
