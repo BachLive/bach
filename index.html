@@ -2525,15 +2525,15 @@ function createPeerConnection() {
   peerConnection.onicecandidate = (e) => {
     if (e.candidate && activeCallChatId) sendCallSignal(activeCallChatId, { type: 'ice', callId: activeCallId, candidate: e.candidate });
   };
-  peerConnection.ontrack = (e) => {
+    peerConnection.ontrack = (e) => {
     const rv = document.getElementById('remote-video');
-    const remoteStream = e.streams.item(0) || new MediaStream(new Array(e.track));
-    if (rv.srcObject !== remoteStream) {
-      rv.srcObject = remoteStream;
-      rv.muted = false;
-      rv.onloadedmetadata = () => { rv.play().catch(() => {}); };
-      rv.play().catch(() => {});
+    if (!rv.srcObject) rv.srcObject = new MediaStream();
+    const stream = rv.srcObject;
+    if (!stream.getTracks().some(t => t.id === e.track.id)) {
+      stream.addTrack(e.track);
     }
+    rv.muted = false;
+    rv.play().catch(() => {});
     if (activeCallIsVideo) {
       document.getElementById('call-top-box').classList.add('video-active');
     }
@@ -3042,9 +3042,9 @@ async function sendBackgroundPush(targetUserId, title, body, isCall = false, cha
       },
       body: JSON.stringify({ targetUserId: String(targetUserId), title, body, isCall, chatId })
     });
-    const data = await res.json();
-    if (isCall && (!res.ok || !data || data.errors)) {
-      console.error('Ошибка пуша:', data);
+       const data = await res.json();
+    if (isCall && (!res.ok || !data || data.errors || (data.recipients !== undefined && data.recipients === 0))) {
+      alert('Статус пуша (' + res.status + '): ' + JSON.stringify(data));
     }
   } catch (e) {
     console.error('Сбой сети при отправке пуша:', e);
