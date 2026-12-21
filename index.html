@@ -62,10 +62,17 @@
     --bubble-me: linear-gradient(135deg, #ec4899, #8b5cf6);
     --bubble-other: #ffffff;
   }
-  body.bubble-gold { --bubble-me: linear-gradient(135deg, #d97706, #b45309); }
-  body.bubble-emerald { --bubble-me: linear-gradient(135deg, #059669, #047857); }
-  body.bubble-neon { --bubble-me: linear-gradient(135deg, #0284c7, #4f46e5); }
-  body.bubble-ruby { --bubble-me: linear-gradient(135deg, #e11d48, #9f1239); }
+   body.bubble-gold .msg.me { background: linear-gradient(135deg, #f59e0b, #b45309) !important; }
+  body.bubble-emerald .msg.me { background: linear-gradient(135deg, #10b981, #047857) !important; }
+  body.bubble-neon .msg.me { background: linear-gradient(135deg, #0ea5e9, #4f46e5) !important; }
+  body.bubble-ruby .msg.me { background: linear-gradient(135deg, #f43f5e, #9f1239) !important; }
+  body.font-sm .msg { font-size: 12px !important; }
+  body.font-lg .msg { font-size: 19px !important; }
+  #messages.wp-gold { background: radial-gradient(circle at top left, rgba(245,158,11,0.42), transparent 60%), radial-gradient(circle at bottom right, rgba(236,72,153,0.38), transparent 60%) !important; }
+  #messages.wp-sunset { background: radial-gradient(circle at top right, rgba(236,72,153,0.42), transparent 60%), radial-gradient(circle at bottom left, rgba(139,92,246,0.42), transparent 60%) !important; }
+  #messages.wp-aurora { background: linear-gradient(160deg, rgba(16,185,129,0.32), rgba(139,92,246,0.35), rgba(236,72,153,0.32)) !important; }
+  #messages.wp-lavender { background: radial-gradient(circle at 20% 20%, rgba(168,85,247,0.42), transparent 55%), radial-gradient(circle at 80% 80%, rgba(56,189,248,0.35), transparent 55%) !important; }
+
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
   body { background: var(--bg); color: var(--text); height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
   button { cursor: pointer; border: none; background: none; color: inherit; font-size: 14px; }
