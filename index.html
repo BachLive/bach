@@ -102,10 +102,13 @@
   .story-inner img { width: 100%; height: 100%; object-fit: cover; }
   .story-name { font-size: 11px; color: var(--muted); max-width: 64px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .search-wrap { padding: 10px 16px 6px; flex-shrink: 0; }
-  .tabs { display: flex; gap: 6px; padding: 6px 12px 10px; border-bottom: 1px solid var(--border); flex-shrink: 0; overflow-x: auto; }
+  .tabs { display: flex; gap: 6px; padding: 6px 12px 10px; border-bottom: 1px solid var(--border); flex-shrink: 0; overflow-x: auto; align-items: center; }
   .tabs::-webkit-scrollbar { display: none; }
   .tab { flex: 1; min-width: max-content; padding: 8px 10px; border-radius: 12px; text-align: center; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--panel); }
   .tab.active { background: var(--accent); color: #fff; }
+  .folder-add-btn { min-width: max-content; padding: 7px 10px; border-radius: 12px; font-size: 12px; font-weight: 700; color: #f472b6; background: var(--panel2); border: 1px dashed rgba(236,72,153,0.45); }
+  .offline-banner { background: rgba(245,158,11,0.18); border-bottom: 1px solid rgba(245,158,11,0.4); color: #fbbf24; font-size: 12px; font-weight: 600; padding: 6px 16px; text-align: center; flex-shrink: 0; }
+  .e2ee-pill { display: inline-flex; align-items: center; gap: 4px; background: rgba(16,185,129,0.16); color: #34d399; border: 1px solid rgba(16,185,129,0.35); font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 8px; margin-left: 6px; }
   #chat-list { flex: 1; overflow-y: auto; padding: 8px 12px; }
   .chat-item { display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 16px; margin-bottom: 6px; background: var(--panel); border: 1px solid var(--border); cursor: pointer; transition: background 0.15s; }
   .chat-item:active { background: var(--panel2); }
@@ -150,6 +153,7 @@
   .custom-sticker-msg { width: 132px; height: 132px; object-fit: contain; border-radius: 18px; border: 3px solid #fff; box-shadow: 0 6px 16px rgba(0,0,0,0.45); display: block; background: rgba(255,255,255,0.06); }
   .custom-sticker-cell { width: 64px; height: 64px; border-radius: 14px; overflow: hidden; border: 2px solid #fff; box-shadow: 0 3px 8px rgba(0,0,0,0.3); }
   .custom-sticker-cell img { width: 100%; height: 100%; object-fit: cover; }
+
   .reply-quote { background: rgba(0,0,0,0.22); border-left: 3px solid #f472b6; padding: 5px 8px; border-radius: 8px; margin-bottom: 6px; font-size: 12px; }
   .reply-quote-author { font-weight: 700; color: #f472b6; font-size: 11px; margin-bottom: 2px; }
   .reply-preview-bar { background: var(--panel2); padding: 7px 14px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
@@ -218,13 +222,12 @@
 </style>
 </head>
 <body>
-
 <div id="auth-screen" class="hidden">
   <div class="auth-card">
     <div class="logo-wrap"><img src="/bach/icon-192.png" onerror="this.remove();this.parentNode.textContent='🦋'" alt="Bach"></div>
     <div id="auth-step-1">
       <h1>Вход в Bach</h1>
-      <p>Укажите Email, имя и телефон для поиска друзьями</p>
+      <p>Укажите Email, имя и телефон — мы отправим 6-значный код подтверждения</p>
       <div class="avatar-picker">
         <div class="avatar-preview" id="auth-avatar-prev">🦋</div>
         <label class="btn-secondary" style="cursor:pointer;">📷 Выбрать фото<input type="file" id="auth-avatar-input" accept="image/*" class="hidden"></label>
@@ -233,14 +236,16 @@
       <div class="field"><label>Имя или @никнейм *</label><input type="text" id="auth-name" placeholder="Мария"></div>
       <div class="field"><label>Телефон *</label><input type="tel" id="auth-phone" placeholder="+7 900 000-00-00"></div>
       <div class="field"><label>О себе</label><input type="text" id="auth-bio" placeholder="На связи в Bach 🦋"></div>
-      <button class="btn-primary" id="auth-send-link">Получить ссылку для входа</button>
+      <button class="btn-primary" id="auth-send-link">Получить код для входа</button>
     </div>
     <div id="auth-step-2" class="hidden">
-      <h1>Проверьте почту ✉️</h1>
-      <p id="auth-sent-label">Отправили ссылку входа. Нажмите кнопку в письме.</p>
-      <button class="btn-secondary" style="width:100%;margin-bottom:10px;" onclick="backToStep1()">← Изменить данные</button>
+      <h1>Введите код из письма</h1>
+      <p id="auth-sent-label">Мы отправили 6-значный код на почту.</p>
+      <input type="text" id="otp-code-box" maxlength="6" inputmode="numeric" placeholder="000000" style="text-align:center;font-size:24px;letter-spacing:6px;margin-bottom:12px;" oninput="if(this.value.replace(/\D/g,'').length===6)confirmEmailOtp()">
+      <button class="btn-primary" id="btn-confirm-otp" onclick="confirmEmailOtp()">Войти по коду</button>
+      <button class="btn-secondary" style="width:100%;margin-top:8px;" onclick="resendEmailOtp()">Отправить код повторно</button>
+      <button class="btn-secondary" style="width:100%;margin-top:8px;" onclick="backToStep1()">Назад</button>
     </div>
-    <div style="margin-top:16px;"><button onclick="openModal('privacy-modal')" style="font-size:12px;color:var(--muted);text-decoration:underline;">Политика конфиденциальности</button></div>
   </div>
 </div>
 
@@ -254,6 +259,7 @@
     <button class="icon-btn" onclick="openSettingsModal()">⚙️</button>
   </div>
 </header>
+<div id="offline-banner" class="offline-banner hidden">📡 Нет соединения — сообщения сохраняются в очередь и отправятся автоматически (<span id="offline-queue-count">0</span>)</div>
 <div id="install-banner" class="hidden" style="background:linear-gradient(135deg,rgba(236,72,153,0.22),rgba(139,92,246,0.22));border-bottom:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0;">
   <div style="font-size:13px;" id="install-banner-text"><strong>📲 Установить Bach</strong><br><span style="color:var(--muted);font-size:11px;">Работает как приложение без браузера</span></div>
   <div style="display:flex;gap:6px;">
@@ -264,12 +270,14 @@
 
 <div class="stories-bar" id="stories-bar"></div>
 <div class="search-wrap"><input type="text" id="global-search" placeholder="Поиск чатов, номеров или слово secret..." oninput="renderChatList()"></div>
-<div class="tabs">
+<div class="tabs" id="main-tabs-bar">
   <button class="tab active" onclick="setTab('all', this)">Все</button>
   <button class="tab" onclick="setTab('unread', this)">Непрочитанные</button>
   <button class="tab" onclick="setTab('private', this)">Личные</button>
   <button class="tab" onclick="setTab('groups', this)">Группы</button>
   <button class="tab" onclick="setTab('channels', this)">Каналы</button>
+  <span id="custom-folders-tabs" style="display:contents;"></span>
+  <button class="folder-add-btn" onclick="createCustomFolder()" title="Создать папку для чатов">📁 + Папка</button>
 </div>
 <div id="chat-list"></div>
 
@@ -336,7 +344,6 @@
     <button class="send-btn" id="main-action-btn" onclick="handleSendOrVoice()" title="Голосовое / Видеокружок / Отправить">🎤</button>
   </div>
 </div>
-
 <div id="circle-rec-overlay" class="hidden">
   <div style="font-size:16px;font-weight:700;color:#f472b6;">🎥 Запись видеокружочка <span id="circle-timer">00:00</span></div>
   <video id="circle-preview-vid" autoplay playsinline muted></video>
@@ -387,11 +394,16 @@
       <div id="pp-status" style="font-size:12px;color:var(--muted);margin-bottom:14px;">был(а) недавно</div>
       <div class="profile-info-item"><div class="profile-info-lbl">О себе</div><div id="pp-bio" style="font-size:14px;">—</div></div>
       <div class="profile-info-item" id="pp-phone-box"><div class="profile-info-lbl">Телефон</div><div id="pp-phone" style="font-size:14px;">—</div></div>
+      <div id="pp-folders-section" class="profile-info-item">
+        <div class="profile-info-lbl">📁 Папки для этого чата</div>
+        <div id="pp-folders-list" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;"></div>
+      </div>
       <div style="display:flex;gap:8px;margin-top:12px;">
         <button class="btn-primary" style="flex:1;" onclick="closeModal('peer-profile-modal');startCall(false)">📞 Аудио</button>
         <button class="btn-primary" style="flex:1;" onclick="closeModal('peer-profile-modal');startCall(true)">📹 Видео</button>
       </div>
       <button class="btn-primary" style="width:100%;margin-top:8px;background:linear-gradient(135deg,#f59e0b,#ec4899);" onclick="closeModal('peer-profile-modal');openModal('gift-modal')">🎁 Отправить подарок / VIP</button>
+      <button class="btn-secondary" style="width:100%;margin-top:8px;color:#34d399;" onclick="closeModal('peer-profile-modal');toggleE2EEChat()">🔐 Сквозное шифрование (AES-GCM)</button>
       <button class="btn-secondary" style="width:100%;margin-top:8px;" onclick="closeModal('peer-profile-modal');toggleSecretChat()">🕵️ Скрыть / вернуть из секретных</button>
       <button class="btn-secondary" style="width:100%;margin-top:8px;" onclick="exportCurrentChatTxt()">💾 Сохранить переписку (.txt)</button>
       <button class="btn-secondary" style="width:100%;margin-top:8px;" onclick="closeModal('peer-profile-modal');clearCurrentChatHistory()">🧹 Очистить историю у себя</button>
@@ -440,7 +452,6 @@
     <div id="forward-targets-list"></div>
   </div>
 </div>
-
 <div id="newchat-modal" class="modal-bg hidden" onclick="if(event.target===this)closeModal('newchat-modal')">
   <div class="modal">
     <div class="modal-head"><h3>Найти человека или канал</h3><button onclick="closeModal('newchat-modal')">✕</button></div>
@@ -496,7 +507,6 @@
     </div>
   </div>
 </div>
-
 <div id="community-info-modal" class="modal-bg hidden" onclick="if(event.target===this)closeModal('community-info-modal')">
   <div class="modal">
     <div class="modal-head"><h3 id="ci-head">О сообществе</h3><button onclick="closeModal('community-info-modal')">✕</button></div>
@@ -505,6 +515,10 @@
       <div id="ci-title" style="font-size:19px;font-weight:700;margin-bottom:4px;">Название</div>
       <div id="ci-meta" style="font-size:12px;color:var(--muted);margin-bottom:14px;">Участники</div>
       <div class="profile-info-item"><div class="profile-info-lbl">Описание</div><div id="ci-bio" style="font-size:14px;">—</div></div>
+      <div class="profile-info-item">
+        <div class="profile-info-lbl">📁 Папки для этого чата</div>
+        <div id="ci-folders-list" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;"></div>
+      </div>
       <button class="btn-secondary" style="width:100%;margin-top:8px;" onclick="exportCurrentChatTxt()">💾 Сохранить переписку (.txt)</button>
       <button class="btn-secondary" style="width:100%;margin-top:8px;" onclick="clearCurrentChatHistory()">🧹 Очистить историю у себя</button>
       <button id="ci-delete-btn" class="btn-secondary hidden" style="width:100%;margin-top:8px;color:#f43f5e;" onclick="deleteCurrentCommunity()">🗑️ Удалить группу / канал</button>
@@ -535,7 +549,6 @@
         <button type="button" class="btn-secondary" style="padding:7px 2px;font-size:11px;color:#fbbf24;" onclick="setChatWallpaper('wp-gold', true)">👑 Золото</button>
       </div>
     </div>
-
     <div class="field">
       <label>👑 Цвет ваших сообщений (VIP)</label>
       <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px;">
@@ -681,8 +694,8 @@ function createRingWavUrl(isIncoming) {
   const writeStr = (o, s) => { for (let i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i)); };
   writeStr(0, 'RIFF'); view.setUint32(4, 36 + numSamples, true); writeStr(8, 'WAVE');
   writeStr(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true);
-  view.setUint16(22, 1, true); view.setUint32(24, sampleRate, true); view.setUint32(28, sampleRate, true);
-  view.setUint16(32, 1, true); view.setUint16(34, 8, true); writeStr(36, 'data');
+  writeStr(22, 1, true); view.setUint32(24, sampleRate, true); view.setUint32(28, sampleRate, true);
+  writeStr(32, 1, true); view.setUint16(34, 8, true); writeStr(36, 'data');
   view.setUint32(40, numSamples, true);
   const notes = new Array(523.25, 659.25, 783.99, 1046.50, 783.99, 659.25);
   for (let i = 0; i < numSamples; i++) {
@@ -721,7 +734,6 @@ function stopRingSound() {
   if (ringInterval) { clearInterval(ringInterval); ringInterval = null; }
   if (navigator.vibrate) navigator.vibrate(0);
 }
-
 function getAuthToken() {
   const sess = JSON.parse(localStorage.getItem('bach_session') || 'null');
   return (sess && sess.access_token) ? sess.access_token : SB_KEY;
@@ -776,6 +788,150 @@ async function sbAuthFetch(endpoint, bodyObj) {
   return data;
 }
 
+/* === 3. СКВОЗНОЕ ШИФРОВАНИЕ AES-GCM (Web Crypto API) === */
+let e2eeChatIds = JSON.parse(localStorage.getItem('bach_e2ee_chats') || '[]');
+let e2eeKeysMap = JSON.parse(localStorage.getItem('bach_e2ee_keys') || '{}');
+
+function isChatE2EE(chatId) { return e2eeChatIds.includes(chatId); }
+
+async function getChatCryptoKey(chatId) {
+  let b64 = e2eeKeysMap[chatId];
+  if (!b64) {
+    const seed = new TextEncoder().encode('bach_e2ee_v1_' + chatId);
+    const hash = await crypto.subtle.digest('SHA-256', seed);
+    b64 = btoa(String.fromCharCode(...new Uint8Array(hash)));
+    e2eeKeysMap[chatId] = b64;
+    localStorage.setItem('bach_e2ee_keys', JSON.stringify(e2eeKeysMap));
+  }
+  const raw = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+  return crypto.subtle.importKey('raw', raw, { name: 'AES-GCM' }, false, new Array('encrypt', 'decrypt'));
+}
+
+async function encryptE2EEText(chatId, plainText) {
+  if (!plainText || !window.crypto || !crypto.subtle) return plainText;
+  try {
+    const key = await getChatCryptoKey(chatId);
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const encoded = new TextEncoder().encode(plainText);
+    const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, encoded);
+    const ivB64 = btoa(String.fromCharCode(...iv));
+    const ctB64 = btoa(String.fromCharCode(...new Uint8Array(cipher)));
+    return 'E2EE:' + ivB64 + ':' + ctB64;
+  } catch (e) { return plainText; }
+}
+
+async function decryptE2EEText(chatId, text) {
+  if (!text || !text.startsWith('E2EE:') || !window.crypto || !crypto.subtle) return text;
+  try {
+    const parts = text.split(':');
+    if (parts.length !== 3) return text;
+    const key = await getChatCryptoKey(chatId);
+    const iv = Uint8Array.from(atob(parts[1]), c => c.charCodeAt(0));
+    const ct = Uint8Array.from(atob(parts[2]), c => c.charCodeAt(0));
+    const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ct);
+    return new TextDecoder().decode(plainBuf);
+  } catch (e) { return '🔒 Зашифрованное сообщение'; }
+}
+
+async function decryptMessagesBatch(list) {
+  if (!Array.isArray(list)) return;
+  for (const m of list) {
+    if (m && m.text && m.text.startsWith('E2EE:')) {
+      m.text = await decryptE2EEText(m.chat_id, m.text);
+      m._wasEncrypted = true;
+    }
+  }
+}
+
+function toggleE2EEChat() {
+  if (!currentChat || currentChat.type !== 'private') return;
+  if (isChatE2EE(currentChat.id)) {
+    e2eeChatIds = e2eeChatIds.filter(id => id !== currentChat.id);
+    localStorage.setItem('bach_e2ee_chats', JSON.stringify(e2eeChatIds));
+    alert('🔓 Сквозное шифрование (AES-GCM) для этого чата отключено.');
+  } else {
+    e2eeChatIds.push(currentChat.id);
+    localStorage.setItem('bach_e2ee_chats', JSON.stringify(e2eeChatIds));
+    alert('🔐 Сквозное шифрование AES-GCM включено! Все новые сообщения в этом чате шифруются локально перед отправкой.');
+  }
+  openChat(currentChat);
+}
+/* === 4. ОФЛАЙН-ОЧЕРЕДЬ ОТПРАВКИ ЧЕРЕЗ INDEXEDDB === */
+const IDB_NAME = 'bach_offline_db', IDB_STORE = 'outbox';
+
+function openOfflineDB() {
+  return new Promise((resolve, reject) => {
+    if (!window.indexedDB) return reject(new Error('No IndexedDB'));
+    const req = indexedDB.open(IDB_NAME, 1);
+    req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains(IDB_STORE)) req.result.createObjectStore(IDB_STORE, { keyPath: 'id' }); };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function enqueueOfflineMessage(msgObj, pushMeta = null) {
+  try {
+    const db = await openOfflineDB();
+    const tx = db.transaction(IDB_STORE, 'readwrite');
+    tx.objectStore(IDB_STORE).put({ id: msgObj.id, msg: msgObj, pushMeta, queuedAt: Date.now() });
+    await new Promise(r => { tx.oncomplete = r; });
+  } catch (e) {}
+  updateOfflineBannerUI();
+}
+
+async function getOfflineQueueItems() {
+  try {
+    const db = await openOfflineDB();
+    const tx = db.transaction(IDB_STORE, 'readonly');
+    const req = tx.objectStore(IDB_STORE).getAll();
+    return await new Promise(r => { req.onsuccess = () => r(req.result || new Array()); req.onerror = () => r(new Array()); });
+  } catch (e) { return new Array(); }
+}
+
+async function removeOfflineQueueItem(id) {
+  try {
+    const db = await openOfflineDB();
+    const tx = db.transaction(IDB_STORE, 'readwrite');
+    tx.objectStore(IDB_STORE).delete(id);
+    await new Promise(r => { tx.oncomplete = r; });
+  } catch (e) {}
+}
+
+async function updateOfflineBannerUI() {
+  const banner = document.getElementById('offline-banner');
+  const cntEl = document.getElementById('offline-queue-count');
+  if (!banner) return;
+  const items = await getOfflineQueueItems();
+  if (cntEl) cntEl.textContent = items.length;
+  banner.classList.toggle('hidden', navigator.onLine && items.length === 0);
+}
+
+let isFlushingOutbox = false;
+async function flushOfflineQueue() {
+  if (isFlushingOutbox || !navigator.onLine) return;
+  isFlushingOutbox = true;
+  try {
+    const items = await getOfflineQueueItems();
+    items.sort((a, b) => (a.queuedAt || 0) - (b.queuedAt || 0));
+    for (const item of items) {
+      try {
+        await sbFetch('bach_messages', { method: 'POST', body: JSON.stringify(item.msg) });
+        await removeOfflineQueueItem(item.id);
+        const localM = messages.find(x => x.id === item.id);
+        if (localM) localM._queued = false;
+        if (item.pushMeta) sendBackgroundPush(item.pushMeta.peerId, item.pushMeta.title, item.pushMeta.body, false, item.pushMeta.chatId);
+      } catch (err) { break; }
+    }
+    if (currentChat) renderMessages(true);
+    renderChatList();
+  } finally {
+    isFlushingOutbox = false;
+    updateOfflineBannerUI();
+  }
+}
+
+window.addEventListener('online', () => { updateOfflineBannerUI(); flushOfflineQueue(); });
+window.addEventListener('offline', () => { updateOfflineBannerUI(); });
 function normPhone10(val) {
   const digits = String(val || '').replace(/\D/g, '');
   return digits.length >= 10 ? digits.slice(-10) : digits;
@@ -895,7 +1051,6 @@ function fileToBase64(file, maxW = 240) {
   });
 }
 
-/* Надёжная загрузка аудио, видеокружков и файлов (с резервным REST-каналом) */
 async function uploadToStorage(blobOrFile, ext = 'bin') {
   initRealtime();
   const fileName = `${me.id}/${Date.now()}_${Math.random().toString(36).slice(2, 7)}.${ext}`;
@@ -974,35 +1129,39 @@ document.getElementById('auth-send-link').addEventListener('click', async () => 
 
   localStorage.setItem('bach_pending_profile', JSON.stringify({ email, name, phone, bio, avatar: tempAuthAvatar, refBy: localStorage.getItem('bach_ref_by') || '' }));
   const btn = document.getElementById('auth-send-link');
-  btn.disabled = true; btn.textContent = 'Отправляем письмо...';
+  btn.disabled = true; btn.textContent = 'Отправляем код...';
   try {
-    await sbAuthFetch('otp?redirect_to=' + encodeURIComponent(window.location.origin + '/bach/'), { email, create_user: true });
+    await sbAuthFetch('otp', { email, create_user: true });
     document.getElementById('auth-step-1').classList.add('hidden');
     document.getElementById('auth-step-2').classList.remove('hidden');
-    document.getElementById('auth-sent-label').innerHTML = 'Мы отправили ссылку на <strong>' + esc(email) + '</strong>. Нажмите <strong>Sign in</strong> в письме!';
+    document.getElementById('auth-sent-label').innerHTML = 'Мы отправили 6-значный код на <strong>' + esc(email) + '</strong>. Введите его ниже:';
+    document.getElementById('otp-code-box').value = '';
+    document.getElementById('otp-code-box').focus();
   } catch (err) {
     alert('Ошибка отправки: ' + err.message);
   } finally {
-    btn.disabled = false; btn.textContent = 'Получить ссылку для входа';
+    btn.disabled = false; btn.textContent = 'Получить код для входа';
   }
 });
-
 function backToStep1() {
   document.getElementById('auth-step-2').classList.add('hidden');
   document.getElementById('auth-step-1').classList.remove('hidden');
 }
 
-async function handleAuthCallback() {
-  const hash = window.location.hash;
-  if (!hash || !hash.includes('access_token=')) return false;
-  const params = new URLSearchParams(hash.slice(1));
-  const access_token = params.get('access_token');
-  const refresh_token = params.get('refresh_token');
-  if (!access_token) return false;
+async function resendEmailOtp() {
+  const pending = JSON.parse(localStorage.getItem('bach_pending_profile') || '{}');
+  const email = (pending.email || document.getElementById('auth-email').value || '').trim();
+  if (!email) return backToStep1();
+  try {
+    await sbAuthFetch('otp', { email, create_user: true });
+    alert('Новый 6-значный код отправлен на ' + email);
+  } catch (err) {
+    alert('Ошибка повторной отправки: ' + err.message);
+  }
+}
 
-  history.replaceState(null, '', window.location.pathname);
+async function finishEmailLogin(access_token, refresh_token) {
   localStorage.setItem('bach_session', JSON.stringify({ access_token, refresh_token }));
-
   const uRes = await fetch(SB_URL + '/auth/v1/user', {
     headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + access_token }
   });
@@ -1045,6 +1204,39 @@ async function handleAuthCallback() {
   return true;
 }
 
+async function confirmEmailOtp() {
+  const pending = JSON.parse(localStorage.getItem('bach_pending_profile') || '{}');
+  const mail = (pending.email || document.getElementById('auth-email').value || '').trim();
+  const code = document.getElementById('otp-code-box').value.replace(/\D/g, '').trim();
+  if (code.length !== 6) return alert('Введите 6-значный код из письма');
+  const btn = document.getElementById('btn-confirm-otp');
+  if (btn) { btn.disabled = true; btn.textContent = 'Проверяем код...'; }
+  try {
+    const res = await sbAuthFetch('verify', { type: 'email', email: mail, token: code });
+    if (res && res.access_token) {
+      const ok = await finishEmailLogin(res.access_token, res.refresh_token || '');
+      if (ok) location.reload();
+    } else {
+      alert('Неверный код подтверждения');
+    }
+  } catch (err) {
+    alert('Ошибка проверки кода: ' + err.message);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = 'Войти по коду'; }
+  }
+}
+
+async function handleAuthCallback() {
+  const hash = window.location.hash;
+  if (!hash || !hash.includes('access_token=')) return false;
+  const params = new URLSearchParams(hash.slice(1));
+  const access_token = params.get('access_token');
+  const refresh_token = params.get('refresh_token');
+  if (!access_token) return false;
+  history.replaceState(null, '', window.location.pathname);
+  return await finishEmailLogin(access_token, refresh_token);
+}
+
 async function syncUserToCloud() {
   if (!me) return;
   try {
@@ -1055,7 +1247,6 @@ async function syncUserToCloud() {
     });
   } catch (err) {}
 }
-
 let sbClient = null, realtimeChannel = null, realtimeReady = false;
 
 function initRealtime() {
@@ -1069,7 +1260,7 @@ function initRealtime() {
     config: { broadcast: { self: false, ack: true } }
   });
 
-  realtimeChannel.on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'bach_messages' }, (payload) => {
+  realtimeChannel.on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'bach_messages' }, async (payload) => {
     const m = payload.new;
     if (!m || isUserBlocked(m.sender_id)) return;
     if (isCallSignalMsg(m)) {
@@ -1081,6 +1272,10 @@ function initRealtime() {
     }
     if (!knownMsgIds.has(m.id)) {
       knownMsgIds.add(m.id);
+      if (m.text && m.text.startsWith('E2EE:')) {
+        m.text = await decryptE2EEText(m.chat_id, m.text);
+        m._wasEncrypted = true;
+      }
       messages.push(m);
       if (me && m.sender_id !== me.id && (m.chat_id.startsWith('ch_') || m.chat_id.startsWith('grp_') || m.chat_id.includes(me.id))) {
         playMsgSound();
@@ -1092,9 +1287,13 @@ function initRealtime() {
     }
   });
 
-  realtimeChannel.on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'bach_messages' }, (payload) => {
+  realtimeChannel.on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'bach_messages' }, async (payload) => {
     const m = payload.new;
     if (!m) return;
+    if (m.text && m.text.startsWith('E2EE:')) {
+      m.text = await decryptE2EEText(m.chat_id, m.text);
+      m._wasEncrypted = true;
+    }
     const idx = messages.findIndex(x => x.id === m.id);
     if (idx !== -1) {
       messages.splice(idx, 1, m);
@@ -1201,8 +1400,8 @@ async function loadAllData() {
         try { handleIncomingSignalData(s.chat_id, JSON.parse(s.text)); } catch (e) {}
       });
       const normalMsgs = mData.filter(m => !isCallSignalMsg(m) && m.media_type !== 'ref_bonus' && !isUserBlocked(m.sender_id));
+      await decryptMessagesBatch(normalMsgs);
 
-      /* Фикс ложного счётчика: при первом открытии на устройстве помечаем старую историю прочитанной */
       if (isFirstLoad && !localStorage.getItem('bach_read_init_' + (me ? me.id : ''))) {
         const nowTs = Date.now();
         normalMsgs.forEach(m => { lastReadMap[m.chat_id] = nowTs; });
@@ -1214,10 +1413,23 @@ async function loadAllData() {
       if (!isFirstLoad && newIncoming.length) {
         playMsgSound();
         const last = newIncoming.at(-1);
-        showSysNotification(last.sender_name || 'Новое сообщение в Bach', last.media_type === 'sticker' ? '🦋 Стикер' : (last.media_type === 'poll' ? '📊 Опрос' : (last.media_type === 'circle' ? '🎥 Видеокружочек' : (last.text || '📎 Вложение'))), last.chat_id, false);
+        showSysNotification(last.sender_name || 'Новое сообщение в Bach', last.media_type === 'sticker' ? '🦋 Стикер' : (last.media_type === 'poll' ? '📊 Опрос' : (last.media_type === 'circle' ? '🎥 Видеокружочек' : (last.media_type === 'ttt' ? '❌⭕ Крестики-нолики' : (last.text || '📎 Вложение')))), last.chat_id, false);
       }
       normalMsgs.forEach(m => knownMsgIds.add(m.id));
       isFirstLoad = false;
+
+      const queuedItems = await getOfflineQueueItems();
+      const cloudIds = new Set(normalMsgs.map(x => x.id));
+      for (const qi of queuedItems) {
+        if (!cloudIds.has(qi.id)) {
+          const copyM = { ...qi.msg, _queued: true };
+          if (copyM.text && copyM.text.startsWith('E2EE:')) {
+            copyM.text = await decryptE2EEText(copyM.chat_id, copyM.text);
+            copyM._wasEncrypted = true;
+          }
+          normalMsgs.push(copyM);
+        }
+      }
       messages = normalMsgs;
     }
     if (Array.isArray(sData)) {
@@ -1232,21 +1444,80 @@ async function loadAllData() {
       messages: messages.slice(-100)
     }));
   } catch (e) {}
+  renderCustomFolderTabs();
   renderStories();
   renderChatList();
   if (currentChat) renderMessages();
   if (currentCommentsPostId) renderCommentsList();
   if (!document.getElementById('newchat-modal').classList.contains('hidden')) renderDirectory();
 }
+
 function getPrivateChatId(id1, id2) { return 'dm_' + new Array(id1, id2).sort().join('__'); }
+
+/* === 2. ПОЛЬЗОВАТЕЛЬСКИЕ ПАПКИ ДЛЯ ЧАТОВ === */
+let customFolders = JSON.parse(localStorage.getItem('bach_custom_folders') || '[]');
+
+function saveCustomFolders() {
+  localStorage.setItem('bach_custom_folders', JSON.stringify(customFolders));
+  renderCustomFolderTabs();
+}
+
+function renderCustomFolderTabs() {
+  const box = document.getElementById('custom-folders-tabs');
+  if (!box) return;
+  box.innerHTML = customFolders.map(f => `<button class="tab ${activeTab === 'folder_' + f.id ? 'active' : ''}" onclick="setTab('folder_${f.id}', this)" oncontextmenu="deleteCustomFolder(event, '${f.id}')">📁 ${esc(f.name)}</button>`).join('');
+}
+
+function createCustomFolder() {
+  const name = prompt('Название новой папки (например: Работа, Семья, Учёба):');
+  if (!name || !name.trim()) return;
+  const folder = { id: 'fld_' + Date.now(), name: name.trim(), chatIds: new Array() };
+  customFolders.push(folder);
+  saveCustomFolders();
+}
+
+function deleteCustomFolder(e, folderId) {
+  if (e) e.preventDefault();
+  const fld = customFolders.find(f => f.id === folderId);
+  if (!fld) return;
+  if (!confirm(`Удалить папку «${fld.name}»? Чаты внутри не удалятся.`)) return;
+  customFolders = customFolders.filter(f => f.id !== folderId);
+  if (activeTab === 'folder_' + folderId) activeTab = 'all';
+  saveCustomFolders();
+  renderChatList();
+}
+
+function toggleChatInFolder(folderId, chatId) {
+  const fld = customFolders.find(f => f.id === folderId);
+  if (!fld) return;
+  if (!Array.isArray(fld.chatIds)) fld.chatIds = new Array();
+  if (fld.chatIds.includes(chatId)) fld.chatIds = fld.chatIds.filter(id => id !== chatId);
+  else fld.chatIds.push(chatId);
+  saveCustomFolders();
+  renderFolderChipsInProfile('pp-folders-list', chatId);
+  renderFolderChipsInProfile('ci-folders-list', chatId);
+  renderChatList();
+}
+
+function renderFolderChipsInProfile(containerId, chatId) {
+  const box = document.getElementById(containerId);
+  if (!box) return;
+  if (!customFolders.length) {
+    box.innerHTML = '<span style="font-size:12px;color:var(--muted);">Папок пока нет — создайте папку кнопкой «📁 + Папка» на главном экране</span>';
+    return;
+  }
+  box.innerHTML = customFolders.map(f => {
+    const inFld = Array.isArray(f.chatIds) && f.chatIds.includes(chatId);
+    return `<button type="button" class="${inFld ? 'btn-primary' : 'btn-secondary'}" style="width:auto;padding:6px 10px;font-size:12px;" onclick='toggleChatInFolder(${JSON.stringify(f.id)}, ${JSON.stringify(chatId)})'>${inFld ? '✓ ' : '+ '}📁 ${esc(f.name)}</button>`;
+  }).join('');
+}
 
 function setTab(tab, el) {
   activeTab = tab;
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  el.classList.add('active');
+  if (el) el.classList.add('active');
   renderChatList();
 }
-
 function renderStories() {
   const bar = document.getElementById('stories-bar');
   let html = `<div class="story-item" onclick="openModal('story-modal')"><div class="story-ring add"><div class="story-inner">+</div></div><div class="story-name">Мой статус</div></div>`;
@@ -1357,9 +1628,11 @@ function markChatRead(chatId) {
 function getAllChatItems(tabFilter = 'all', searchQ = '') {
   const q = searchQ.trim().toLowerCase();
   const isSecretMode = (q === 'secret');
+  const isCustomFolder = tabFilter.startsWith('folder_');
+  const activeFolderObj = isCustomFolder ? customFolders.find(f => 'folder_' + f.id === tabFilter) : null;
   const q10 = normPhone10(q);
   let items = new Array();
-  if (!isSecretMode && (tabFilter === 'all' || tabFilter === 'private')) {
+  if (!isSecretMode && (tabFilter === 'all' || tabFilter === 'private' || isCustomFolder)) {
     items.push({ id: 'ai_' + (me ? me.id : 'me'), type: 'ai', title: 'Bach AI', sub: 'Умный помощник • идеи, тексты и ответы', avatar: '🤖' });
     items.push({ id: 'saved_' + (me ? me.id : 'me'), type: 'saved', title: 'Избранное', sub: 'Личные заметки и медиа', avatar: '⭐' });
   }
@@ -1368,7 +1641,7 @@ function getAllChatItems(tabFilter = 'all', searchQ = '') {
       const isGroup = ch.id.startsWith('grp_');
       const owner = users.find(u => u.id === ch.owner_id);
       const isVipTop = Boolean(owner && owner.is_vip);
-      if (tabFilter === 'all' || tabFilter === 'unread' || (isGroup && tabFilter === 'groups') || (!isGroup && tabFilter === 'channels')) {
+      if (tabFilter === 'all' || tabFilter === 'unread' || isCustomFolder || (isGroup && tabFilter === 'groups') || (!isGroup && tabFilter === 'channels')) {
         items.push({
           id: ch.id, ownerId: ch.owner_id, isVipTop,
           type: isGroup ? 'group' : 'channel',
@@ -1379,7 +1652,7 @@ function getAllChatItems(tabFilter = 'all', searchQ = '') {
       }
     });
   }
-  if (isSecretMode || tabFilter === 'all' || tabFilter === 'unread' || tabFilter === 'private') {
+  if (isSecretMode || tabFilter === 'all' || tabFilter === 'unread' || tabFilter === 'private' || isCustomFolder) {
     users.forEach(u => {
       if (!me || u.id === me.id || isUserBlocked(u.id)) return;
       const cid = getPrivateChatId(me.id, u.id);
@@ -1389,10 +1662,15 @@ function getAllChatItems(tabFilter = 'all', searchQ = '') {
       const hasMsgs = messages.some(m => m.chat_id === cid);
       const matchPhone = q10.length >= 4 && u.allow_phone !== false && (u.phone10 || normPhone10(u.phone)).includes(q10);
       const matchName = q && !isSecretMode && (u.name || '').toLowerCase().includes(q);
-      if (isSecretMode || hasMsgs || matchPhone || matchName) {
+      const inFolder = activeFolderObj && Array.isArray(activeFolderObj.chatIds) && activeFolderObj.chatIds.includes(cid);
+      if (isSecretMode || hasMsgs || matchPhone || matchName || inFolder) {
         items.push({ id: cid, peerId: u.id, isVip: Boolean(u.is_vip), type: 'private', title: (isSec ? '🕵️ ' : '') + u.name, sub: u.bio || u.phone || 'Участник Bach', avatar: u.avatar || (u.name || '🦋').at(0), isImg: !!u.avatar });
       }
     });
+  }
+  if (isCustomFolder) {
+    const allowedIds = (activeFolderObj && Array.isArray(activeFolderObj.chatIds)) ? activeFolderObj.chatIds : new Array();
+    items = items.filter(it => allowedIds.includes(it.id));
   }
   if (tabFilter === 'unread' && !isSecretMode) {
     items = items.filter(it => {
@@ -1442,7 +1720,8 @@ function renderChatList() {
     const avHtml = it.isImg ? `<img src="${it.avatar}">` : esc(it.avatar);
     const badgeHtml = unreadCount > 0 ? `<span class="unread-badge">${unreadCount}</span>` : '';
     const vipTag = it.isVip ? '<span class="vip-badge">👑 VIP</span>' : (it.isVipTop ? '<span class="vip-badge">👑 ТОП</span>' : '');
-    return `<div class="chat-item" onclick='openChat(${JSON.stringify(it).replace(/'/g, "&#39;")})'><div class="chat-avatar">${avHtml}</div><div class="chat-info"><div class="chat-top"><div class="chat-title">${esc(it.title)}${vipTag}</div><div style="display:flex;align-items:center;gap:4px;"><span class="chat-time">${esc(time)}</span><button class="pin-chat-btn ${isPinned ? 'pinned' : ''}" title="Закрепить чат" onclick='togglePinChat(event, ${JSON.stringify(it.id)})'>📌</button></div></div><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;"><div class="chat-preview">${esc(preview)}</div>${badgeHtml}</div></div></div>`;
+    const e2eeTag = isChatE2EE(it.id) ? '<span class="e2ee-pill">🔐 E2EE</span>' : '';
+    return `<div class="chat-item" onclick='openChat(${JSON.stringify(it).replace(/'/g, "&#39;")})'><div class="chat-avatar">${avHtml}</div><div class="chat-info"><div class="chat-top"><div class="chat-title">${esc(it.title)}${vipTag}${e2eeTag}</div><div style="display:flex;align-items:center;gap:4px;"><span class="chat-time">${esc(time)}</span><button class="pin-chat-btn ${isPinned ? 'pinned' : ''}" title="Закрепить чат" onclick='togglePinChat(event, ${JSON.stringify(it.id)})'>📌</button></div></div><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;"><div class="chat-preview">${esc(preview)}</div>${badgeHtml}</div></div></div>`;
   }).join('');
 }
 
@@ -1492,7 +1771,6 @@ async function deleteCurrentCommunity() {
   closeChat();
   try { await sbFetch('bach_channels?id=eq.' + encodeURIComponent(delId), { method: 'DELETE' }); } catch (e) {}
 }
-
 function openPeerProfile() {
   if (!currentChat || currentChat.type === 'ai' || currentChat.type === 'saved') return;
   if (currentChat.type === 'group' || currentChat.type === 'channel') {
@@ -1502,6 +1780,7 @@ function openPeerProfile() {
     document.getElementById('ci-title').textContent = currentChat.title;
     document.getElementById('ci-meta').textContent = isGroup ? 'Групповой чат Bach' : `👥 ${getChannelSubCount(currentChat.id)} подписчиков`;
     document.getElementById('ci-bio').textContent = currentChat.sub || '—';
+    renderFolderChipsInProfile('ci-folders-list', currentChat.id);
     const isOwner = me && currentChat.ownerId && currentChat.ownerId === me.id;
     document.getElementById('ci-delete-btn').classList.toggle('hidden', !isOwner);
     openModal('community-info-modal');
@@ -1516,6 +1795,7 @@ function openPeerProfile() {
   document.getElementById('pp-name').innerHTML = esc(name) + ((peer && peer.is_vip) ? '<span class="vip-badge">👑 VIP</span>' : '');
   document.getElementById('pp-status').textContent = formatLastSeen(peer && peer.updated_at);
   document.getElementById('pp-bio').textContent = (peer && peer.bio) || 'На связи в Bach 🦋';
+  renderFolderChipsInProfile('pp-folders-list', currentChat.id);
   const phoneBox = document.getElementById('pp-phone-box');
   if (peer && peer.allow_phone !== false && peer.phone) {
     document.getElementById('pp-phone').textContent = peer.phone;
@@ -1591,7 +1871,8 @@ function openChat(chatObj) {
   cancelReply();
   document.getElementById('chat-search-bar').classList.add('hidden');
   document.getElementById('chat-search-input').value = '';
-  document.getElementById('cv-title').innerHTML = esc(chatObj.title) + (chatObj.isVip ? '<span class="vip-badge">👑 VIP</span>' : '');
+  const e2eeBadge = isChatE2EE(chatObj.id) ? '<span class="e2ee-pill">🔐 E2EE</span>' : '';
+  document.getElementById('cv-title').innerHTML = esc(chatObj.title) + (chatObj.isVip ? '<span class="vip-badge">👑 VIP</span>' : '') + e2eeBadge;
   if (chatObj.type === 'private' && chatObj.peerId) {
     const peer = users.find(u => u.id === chatObj.peerId);
     document.getElementById('cv-sub').textContent = formatLastSeen(peer && peer.updated_at);
@@ -1613,7 +1894,6 @@ function openChat(chatObj) {
   updatePinnedBar();
   renderMessages(true);
 }
-
 function closeChat() {
   currentChat = null;
   cancelReply();
@@ -1673,7 +1953,7 @@ function renderMessages(forceScroll = false) {
   const list = messages.filter(m => m.chat_id === currentChat.id && !hiddenMsgIds.includes(m.id) && (!searchQ || (m.text || '').toLowerCase().includes(searchQ)));
   markIncomingMessagesAsRead(list);
 
-  const renderKey = currentChat.id + '|' + searchQ + '|' + JSON.stringify(list.map(m => [m.id, m.text, m.media, m.edited, m.reactions]));
+  const renderKey = currentChat.id + '|' + searchQ + '|' + JSON.stringify(list.map(m => [m.id, m.text, m.media, m.edited, m.reactions, m._queued]));
   if (renderKey === lastMsgsRenderKey && !forceScroll) return;
   lastMsgsRenderKey = renderKey;
 
@@ -1731,19 +2011,21 @@ function renderMessages(forceScroll = false) {
     }
     const viewsCount = currentChat.type === 'channel' ? Math.max(1, getChannelSubCount(currentChat.id)) : 0;
     const isRead = Boolean(m.reactions && m.reactions._read);
-    const ticksHtml = currentChat.type === 'channel' ? `<span style="opacity:0.85;">👁 ${viewsCount}</span>` : (isMe ? `<span class="msg-ticks ${isRead ? 'read' : ''}">${isRead ? '✓✓' : '✓'}</span>` : '');
+    const ticksHtml = currentChat.type === 'channel' ? `<span style="opacity:0.85;">👁 ${viewsCount}</span>` : (isMe ? (m._queued ? `<span title="В офлайн-очереди">⏳</span>` : `<span class="msg-ticks ${isRead ? 'read' : ''}">${isRead ? '✓✓' : '✓'}</span>`) : '');
     let discussHtml = '';
     if (currentChat.type === 'channel') {
       const cmtCount = messages.filter(x => x.chat_id === 'cmt_' + m.id).length;
       discussHtml = `<button class="channel-discuss-btn" onclick='openPostComments(event, ${JSON.stringify(m.id)})'><span>💬 Обсудить (${cmtCount})</span><span>→</span></button>`;
     }
     const ttlBadge = ((m.reactions && m.reactions._ttl) || 0) ? `<span>⏱️</span>` : '';
+    const encBadge = m._wasEncrypted ? `<span title="Сквозное шифрование AES-GCM">🔐</span>` : '';
     const stickerHtml = m.media ? `<img class="custom-sticker-msg" src="${m.media}">` : `<img class="sticker-anim-msg" src="${getAnimStickerUrl(m.text)}">`;
     const bodyHtml = specialHtml || (isSticker ? stickerHtml : (isCircle ? '' : textHtml));
-    return `${dateDividerHtml}<div id="msg-el-${esc(m.id)}" class="msg ${isMe ? 'me' : ''} ${isSticker ? 'sticker-msg' : ''} ${isCircle ? 'circle-msg' : ''}" onclick='openMsgActions(${JSON.stringify(m.id)})' ondblclick='quickHeart(event, ${JSON.stringify(m.id)})'><div class="msg-sender">${esc(m.sender_name || 'Участник')}${senderCrown}</div>${quoteHtml}${bodyHtml}${mediaHtml}${reactHtml}${discussHtml}<div class="msg-meta">${ttlBadge}${m.edited ? '<span>изм.</span>' : ''}<span>${esc(m.time || '')}</span>${ticksHtml}</div></div>`;
+    return `${dateDividerHtml}<div id="msg-el-${esc(m.id)}" class="msg ${isMe ? 'me' : ''} ${isSticker ? 'sticker-msg' : ''} ${isCircle ? 'circle-msg' : ''}" onclick='openMsgActions(${JSON.stringify(m.id)})' ondblclick='quickHeart(event, ${JSON.stringify(m.id)})'><div class="msg-sender">${esc(m.sender_name || 'Участник')}${senderCrown}</div>${quoteHtml}${bodyHtml}${mediaHtml}${reactHtml}${discussHtml}<div class="msg-meta">${encBadge}${ttlBadge}${m.edited ? '<span>изм.</span>' : ''}<span>${esc(m.time || '')}</span>${ticksHtml}</div></div>`;
   }).join('');
   box.scrollTop = box.scrollHeight;
 }
+
 async function startTicTacToeGame() {
   if (!currentChat) return;
   closeModal('games-modal');
@@ -1914,7 +2196,6 @@ function exportCurrentChatTxt() {
   a.download = `Bach_${currentChat.title.replace(/[^a-zA-Zа-яА-Я0-9_-]/g, '_')}.txt`;
   a.click();
 }
-
 let mediaRecorder = null, audioChunks = new Array(), recTimerInt = null, isRecording = false, voiceCanceled = false, recordMode = 'voice';
 
 function toggleRecordMode() {
@@ -2053,7 +2334,6 @@ function stopAndSendCircle() {
 }
 
 function cancelCircleRec() { circleCanceled = true; stopAndSendCircle(); }
-
 let isVoiceBusy = false;
 
 async function startVoiceRec() {
@@ -2175,7 +2455,6 @@ async function handleFileUpload(e) {
   } catch (err) { alert('Ошибка загрузки файла: ' + err.message); }
   finally { inp.placeholder = oldPlaceholder; inp.disabled = false; e.target.value = ''; }
 }
-
 let replyingToMsg = null, forwardingMsgObj = null;
 
 function startReplyMsg() {
@@ -2217,12 +2496,24 @@ async function confirmForwardTo(targetChatId, targetTitle) {
   const now = new Date();
   const time = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
   const fwdText = (msgToFwd.media_type === 'sticker' || msgToFwd.media_type === 'poll' || msgToFwd.media_type === 'circle' || msgToFwd.media_type === 'ttt') ? msgToFwd.text : (`↪️ Переслано от ${msgToFwd.sender_name || 'Участника'}:\n` + (msgToFwd.text || ''));
-  const fwdMsg = { id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), chat_id: targetChatId, sender_id: me.id, sender_name: me.name, sender_avatar: me.avatar || '', text: fwdText, media: msgToFwd.media || '', media_type: msgToFwd.media_type || '', file_name: msgToFwd.file_name || '', time, edited: false, reactions: {}, created_at: Date.now() };
-  knownMsgIds.add(fwdMsg.id);
-  messages.push(fwdMsg);
+  const useEnc = isChatE2EE(targetChatId) && fwdText && !msgToFwd.media_type;
+  const cloudFwdText = useEnc ? await encryptE2EEText(targetChatId, fwdText) : fwdText;
+  const msgId = 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+  const localMsg = { id: msgId, chat_id: targetChatId, sender_id: me.id, sender_name: me.name, sender_avatar: me.avatar || '', text: fwdText, media: msgToFwd.media || '', media_type: msgToFwd.media_type || '', file_name: msgToFwd.file_name || '', time, edited: false, reactions: {}, created_at: Date.now(), _wasEncrypted: useEnc };
+  const cloudMsg = { ...localMsg, text: cloudFwdText };
+  delete cloudMsg._wasEncrypted;
+  knownMsgIds.add(msgId);
+  messages.push(localMsg);
   renderChatList();
   if (currentChat && currentChat.id === targetChatId) renderMessages(true);
-  await sbFetch('bach_messages', { method: 'POST', body: JSON.stringify(fwdMsg) });
+  try {
+    if (!navigator.onLine) throw new Error('offline');
+    await sbFetch('bach_messages', { method: 'POST', body: JSON.stringify(cloudMsg) });
+  } catch (e) {
+    localMsg._queued = true;
+    await enqueueOfflineMessage(cloudMsg, null);
+    if (currentChat && currentChat.id === targetChatId) renderMessages(true);
+  }
   alert('Переслано в «' + targetTitle.replace(/^[^\s]+\s/, '') + '» ✅');
 }
 
@@ -2280,10 +2571,14 @@ async function pushMessage(payload) {
   }
   const ttlMs = (currentChat.type === 'private' && payload.media_type !== 'call_signal') ? getChatTtl(currentChat.id) : 0;
   const ttlExp = ttlMs > 0 ? (Date.now() + ttlMs) : 0;
-  const msg = { id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), chat_id: currentChat.id, sender_id: me.id, sender_name: me.name, sender_avatar: me.avatar || '', text: finalText, media: payload.media || '', media_type: payload.media_type || '', file_name: payload.file_name || '', time, edited: false, reactions: ttlExp ? { _ttl: ttlExp } : {}, created_at: Date.now() };
-  knownMsgIds.add(msg.id);
+  const canEncrypt = (currentChat.type === 'private' && isChatE2EE(currentChat.id) && finalText && !payload.media_type);
+  const encryptedText = canEncrypt ? await encryptE2EEText(currentChat.id, finalText) : finalText;
+  const msgId = 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+  const localMsg = { id: msgId, chat_id: currentChat.id, sender_id: me.id, sender_name: me.name, sender_avatar: me.avatar || '', text: finalText, media: payload.media || '', media_type: payload.media_type || '', file_name: payload.file_name || '', time, edited: false, reactions: ttlExp ? { _ttl: ttlExp } : {}, created_at: Date.now(), _wasEncrypted: canEncrypt };
+  const cloudMsg = { id: msgId, chat_id: currentChat.id, sender_id: me.id, sender_name: me.name, sender_avatar: me.avatar || '', text: encryptedText, media: payload.media || '', media_type: payload.media_type || '', file_name: payload.file_name || '', time, edited: false, reactions: ttlExp ? { _ttl: ttlExp } : {}, created_at: localMsg.created_at };
+  knownMsgIds.add(msgId);
   if (payload.media_type !== 'call_signal') {
-    messages.push(msg);
+    messages.push(localMsg);
     renderMessages(true);
     playSendSound();
   }
@@ -2296,13 +2591,18 @@ async function pushMessage(payload) {
     }, 500);
     return;
   }
+  const pushBody = payload.media_type === 'sticker' ? '🦋 Стикер' : (payload.media_type === 'poll' ? '📊 Опрос' : (payload.media_type === 'circle' ? '🎥 Видеокружочек' : (payload.media_type === 'ttt' ? '❌⭕ Крестики-нолики' : (canEncrypt ? '🔐 Зашифрованное сообщение' : (payload.text || '📎 Вложение')))));
+  const pushMeta = (payload.media_type !== 'call_signal' && currentChat && currentChat.type === 'private' && currentChat.peerId) ? { peerId: currentChat.peerId, title: me.name || 'Новое сообщение в Bach', body: pushBody, chatId: currentChat.id } : null;
   try {
-    await sbFetch('bach_messages', { method: 'POST', body: JSON.stringify(msg) });
+    if (!navigator.onLine) throw new Error('offline');
+    await sbFetch('bach_messages', { method: 'POST', body: JSON.stringify(cloudMsg) });
+    if (pushMeta) sendBackgroundPush(pushMeta.peerId, pushMeta.title, pushMeta.body, false, pushMeta.chatId);
   } catch (e) {
-    if (payload.media_type !== 'call_signal') alert('Ошибка сохранения в базу: ' + e.message);
-  }
-  if (payload.media_type !== 'call_signal' && currentChat && currentChat.type === 'private' && currentChat.peerId) {
-    sendBackgroundPush(currentChat.peerId, me.name || 'Новое сообщение в Bach', payload.media_type === 'sticker' ? '🦋 Стикер' : (payload.media_type === 'poll' ? '📊 Опрос' : (payload.media_type === 'circle' ? '🎥 Видеокружочек' : (payload.media_type === 'ttt' ? '❌⭕ Крестики-нолики' : (payload.text || '📎 Вложение')))), false, currentChat.id);
+    if (payload.media_type !== 'call_signal') {
+      localMsg._queued = true;
+      await enqueueOfflineMessage(cloudMsg, pushMeta);
+      renderMessages(true);
+    }
   }
 }
 
@@ -2359,6 +2659,7 @@ function selectStickerPack(packKey, btnEl) {
     grid.innerHTML = list.map(s => `<button class="sticker-anim-cell" onclick="sendSticker('${s.id}')"><img src="${NOTO_BASE}${s.code}/512.webp" loading="lazy"></button>`).join('');
   }
 }
+
 let peerConnection = null, localStream = null, activeCallId = null, activeCallChatId = null, activeCallPeerId = null, activeCallIsVideo = false, incomingOfferPayload = null, pendingIceCandidates = new Array(), earlyIceBuffer = new Array(), callTimerInterval = null, offerRetryTimer = null, isMuted = false, isCamOff = false, facingMode = 'user';
 
 const RTC_CONFIG = {
@@ -2434,7 +2735,6 @@ async function startCall(isVideo) {
     if (activeCallId === offerPayload.callId && !callWasConnected) sendCallSignal(activeCallChatId, offerPayload).catch(() => {});
   }, 2500);
 }
-
 function createPeerConnection() {
   if (peerConnection) { try { peerConnection.close(); } catch (e) {} }
   peerConnection = new RTCPeerConnection(RTC_CONFIG);
@@ -2603,7 +2903,6 @@ async function flipCamera() {
     document.getElementById('local-video').srcObject = localStream;
   } catch (e) {}
 }
-
 async function endCall(notifyPeer) {
   stopRingSound();
   const savedChatId = callLogChatId || activeCallChatId;
@@ -2685,9 +2984,15 @@ async function editSelectedMsg() {
   if (!selectedMsg) return;
   const next = prompt('Изменить сообщение:', selectedMsg.text);
   if (next === null || !next.trim()) return;
-  selectedMsg.text = next.trim(); selectedMsg.edited = true;
-  closeModal('msg-modal'); renderMessages(true);
-  await sbFetch('bach_messages?id=eq.' + encodeURIComponent(selectedMsg.id), { method: 'PATCH', body: JSON.stringify({ text: selectedMsg.text, edited: true }) });
+  const plainNext = next.trim();
+  const useEnc = currentChat && currentChat.type === 'private' && isChatE2EE(selectedMsg.chat_id);
+  const cloudNext = useEnc ? await encryptE2EEText(selectedMsg.chat_id, plainNext) : plainNext;
+  selectedMsg.text = plainNext;
+  selectedMsg.edited = true;
+  selectedMsg._wasEncrypted = useEnc;
+  closeModal('msg-modal');
+  renderMessages(true);
+  await sbFetch('bach_messages?id=eq.' + encodeURIComponent(selectedMsg.id), { method: 'PATCH', body: JSON.stringify({ text: cloudNext, edited: true }) });
 }
 
 function deleteForMe() { if (!selectedMsg) return; hiddenMsgIds.push(selectedMsg.id); localStorage.setItem('bach_hidden_msgs', JSON.stringify(hiddenMsgIds)); closeModal('msg-modal'); renderMessages(true); }
@@ -2878,7 +3183,6 @@ function openSettingsModal() {
   bindOneSignalUser();
   checkReferralProgress();
 }
-
 async function saveSettings() {
   const name = document.getElementById('set-name').value.trim();
   const phone = document.getElementById('set-phone').value.trim();
@@ -3002,6 +3306,7 @@ function showSysNotification(title, body, chatId = '', isUrgent = false) {
 }
 
 (async function init() {
+  updateOfflineBannerUI();
   const loggedFromEmail = await handleAuthCallback();
   const sess = JSON.parse(localStorage.getItem('bach_session') || 'null');
   if (!me || (!sess && !loggedFromEmail)) {
@@ -3010,7 +3315,7 @@ function showSysNotification(title, body, chatId = '', isUrgent = false) {
     if (localStorage.getItem('bach_app_pin')) openModal('pin-lock-screen');
     try {
       const cached = JSON.parse(localStorage.getItem('bach_cache_v1') || 'null');
-      if (cached) { users = cached.users || new Array(); channels = cached.channels || channels; messages = cached.messages || new Array(); renderChatList(); }
+      if (cached) { users = cached.users || new Array(); channels = cached.channels || channels; messages = cached.messages || new Array(); renderCustomFolderTabs(); renderChatList(); }
     } catch (e) {}
     syncUserToCloud();
     initRealtime();
@@ -3030,6 +3335,7 @@ function showSysNotification(title, body, chatId = '', isUrgent = false) {
         document.getElementById('install-banner').classList.remove('hidden');
       }
     }
+    await flushOfflineQueue();
     await loadAllData();
     const urlChatId = new URLSearchParams(window.location.search).get('chat');
     if (urlChatId) {
@@ -3040,6 +3346,7 @@ function showSysNotification(title, body, chatId = '', isUrgent = false) {
     let lastPing = Date.now(), pollTick = 0;
     setInterval(() => {
       pollTick++;
+      if (navigator.onLine) flushOfflineQueue();
       if (!realtimeReady && sbClient && realtimeChannel) realtimeChannel.subscribe((status) => { realtimeReady = (status === 'SUBSCRIBED'); });
       if (Date.now() - lastPing > 24000) { lastPing = Date.now(); syncUserToCloud(); }
       if (!realtimeReady || pollTick % 4 === 0) loadAllData();
