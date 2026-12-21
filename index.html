@@ -119,6 +119,7 @@
   .chat-title { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .chat-time { font-size: 11px; color: var(--muted); }
   .chat-preview { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
   #chat-view { position: fixed; inset: 0; background: var(--bg); z-index: 50; display: flex; flex-direction: column; }
   .pinned-bar { background: var(--panel2); padding: 8px 14px; font-size: 12px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
   #messages { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
@@ -219,6 +220,7 @@
   .profile-card-box { text-align: center; padding: 8px 0 4px; }
   .profile-info-item { background: var(--panel2); border-radius: 12px; padding: 10px 14px; text-align: left; margin-bottom: 8px; }
   .profile-info-lbl { font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+  .opt-active { border-color: #ec4899 !important; box-shadow: 0 0 0 1px #ec4899 !important; }
 </style>
 </head>
 <body>
@@ -227,7 +229,7 @@
     <div class="logo-wrap"><img src="/bach/icon-192.png" onerror="this.remove();this.parentNode.textContent='🦋'" alt="Bach"></div>
     <div id="auth-step-1">
       <h1>Вход в Bach</h1>
-      <p>Укажите Email, имя и телефон — мы отправим 6-значный код подтверждения</p>
+      <p>Укажите Email, имя и телефон — мы отправим код подтверждения</p>
       <div class="avatar-picker">
         <div class="avatar-preview" id="auth-avatar-prev">🦋</div>
         <label class="btn-secondary" style="cursor:pointer;">📷 Выбрать фото<input type="file" id="auth-avatar-input" accept="image/*" class="hidden"></label>
@@ -240,8 +242,8 @@
     </div>
     <div id="auth-step-2" class="hidden">
       <h1>Введите код из письма</h1>
-      <p id="auth-sent-label">Мы отправили 6-значный код на почту.</p>
-      <input type="text" id="otp-code-box" maxlength="6" inputmode="numeric" placeholder="000000" style="text-align:center;font-size:24px;letter-spacing:6px;margin-bottom:12px;" oninput="if(this.value.replace(/\D/g,'').length===6)confirmEmailOtp()">
+      <p id="auth-sent-label">Мы отправили код подтверждения на почту.</p>
+      <input type="text" id="otp-code-box" maxlength="8" inputmode="numeric" placeholder="00000000" style="text-align:center;font-size:22px;letter-spacing:5px;margin-bottom:12px;" onkeydown="if(event.key==='Enter')confirmEmailOtp()">
       <button class="btn-primary" id="btn-confirm-otp" onclick="confirmEmailOtp()">Войти по коду</button>
       <button class="btn-secondary" style="width:100%;margin-top:8px;" onclick="resendEmailOtp()">Отправить код повторно</button>
       <button class="btn-secondary" style="width:100%;margin-top:8px;" onclick="backToStep1()">Назад</button>
@@ -267,7 +269,6 @@
     <button onclick="document.getElementById('install-banner').classList.add('hidden')" style="color:var(--muted);padding:4px 8px;">✕</button>
   </div>
 </div>
-
 <div class="stories-bar" id="stories-bar"></div>
 <div class="search-wrap"><input type="text" id="global-search" placeholder="Поиск чатов, номеров или слово secret..." oninput="renderChatList()"></div>
 <div class="tabs" id="main-tabs-bar">
@@ -344,6 +345,7 @@
     <button class="send-btn" id="main-action-btn" onclick="handleSendOrVoice()" title="Голосовое / Видеокружок / Отправить">🎤</button>
   </div>
 </div>
+
 <div id="circle-rec-overlay" class="hidden">
   <div style="font-size:16px;font-weight:700;color:#f472b6;">🎥 Запись видеокружочка <span id="circle-timer">00:00</span></div>
   <video id="circle-preview-vid" autoplay playsinline muted></video>
@@ -361,7 +363,6 @@
   <img id="lightbox-img" src="">
   <div style="height:20px;"></div>
 </div>
-
 <div id="call-overlay" class="hidden">
   <video id="remote-video" autoplay playsinline></video>
   <video id="local-video" autoplay playsinline muted class="hidden"></video>
@@ -452,6 +453,7 @@
     <div id="forward-targets-list"></div>
   </div>
 </div>
+
 <div id="newchat-modal" class="modal-bg hidden" onclick="if(event.target===this)closeModal('newchat-modal')">
   <div class="modal">
     <div class="modal-head"><h3>Найти человека или канал</h3><button onclick="closeModal('newchat-modal')">✕</button></div>
@@ -507,6 +509,7 @@
     </div>
   </div>
 </div>
+
 <div id="community-info-modal" class="modal-bg hidden" onclick="if(event.target===this)closeModal('community-info-modal')">
   <div class="modal">
     <div class="modal-head"><h3 id="ci-head">О сообществе</h3><button onclick="closeModal('community-info-modal')">✕</button></div>
@@ -540,31 +543,31 @@
     <div class="switch-row"><span>Светлая розовая тема</span><input type="checkbox" id="set-light-theme" style="width:20px;height:20px;" onchange="toggleTheme(this.checked)"></div>
     <div class="field">
       <label>Обои фона чатов</label>
-      <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:5px;">
-        <button type="button" class="btn-secondary" style="padding:7px 2px;font-size:11px;" onclick="setChatWallpaper('')">Классика</button>
-        <button type="button" class="btn-secondary" style="padding:7px 2px;font-size:11px;" onclick="setChatWallpaper('wp-sunset')">Закат</button>
-        <button type="button" class="btn-secondary" style="padding:7px 2px;font-size:11px;" onclick="setChatWallpaper('wp-stars')">Звёзды</button>
-        <button type="button" class="btn-secondary" style="padding:7px 2px;font-size:11px;" onclick="setChatWallpaper('wp-aurora')">Сияние</button>
-        <button type="button" class="btn-secondary" style="padding:7px 2px;font-size:11px;" onclick="setChatWallpaper('wp-lavender')">Лаванда</button>
-        <button type="button" class="btn-secondary" style="padding:7px 2px;font-size:11px;color:#fbbf24;" onclick="setChatWallpaper('wp-gold', true)">👑 Золото</button>
+      <div id="wp-btns" style="display:grid;grid-template-columns:repeat(6,1fr);gap:5px;">
+        <button type="button" data-val="" class="btn-secondary" style="padding:7px 2px;font-size:11px;" onclick="setChatWallpaper('', false, this)">Классика</button>
+        <button type="button" data-val="wp-sunset" class="btn-secondary" style="padding:7px 2px;font-size:11px;" onclick="setChatWallpaper('wp-sunset', false, this)">Закат</button>
+        <button type="button" data-val="wp-stars" class="btn-secondary" style="padding:7px 2px;font-size:11px;" onclick="setChatWallpaper('wp-stars', false, this)">Звёзды</button>
+        <button type="button" data-val="wp-aurora" class="btn-secondary" style="padding:7px 2px;font-size:11px;" onclick="setChatWallpaper('wp-aurora', false, this)">Сияние</button>
+        <button type="button" data-val="wp-lavender" class="btn-secondary" style="padding:7px 2px;font-size:11px;" onclick="setChatWallpaper('wp-lavender', false, this)">Лаванда</button>
+        <button type="button" data-val="wp-gold" class="btn-secondary" style="padding:7px 2px;font-size:11px;color:#fbbf24;" onclick="setChatWallpaper('wp-gold', true, this)">👑 Золото</button>
       </div>
     </div>
     <div class="field">
       <label>👑 Цвет ваших сообщений (VIP)</label>
-      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px;">
-        <button type="button" class="btn-secondary" style="padding:7px 2px;font-size:11px;" onclick="setBubbleColor('')">Стандарт</button>
-        <button type="button" class="btn-secondary" style="padding:7px 2px;font-size:11px;color:#fbbf24;" onclick="setBubbleColor('bubble-gold', true)">Золото</button>
-        <button type="button" class="btn-secondary" style="padding:7px 2px;font-size:11px;color:#34d399;" onclick="setBubbleColor('bubble-emerald', true)">Изумруд</button>
-        <button type="button" class="btn-secondary" style="padding:7px 2px;font-size:11px;color:#38bdf8;" onclick="setBubbleColor('bubble-neon', true)">Неон</button>
-        <button type="button" class="btn-secondary" style="padding:7px 2px;font-size:11px;color:#fb7185;" onclick="setBubbleColor('bubble-ruby', true)">Рубин</button>
+      <div id="bubble-btns" style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px;">
+        <button type="button" data-val="" class="btn-secondary" style="padding:7px 2px;font-size:11px;" onclick="setBubbleColor('', false, this)">Стандарт</button>
+        <button type="button" data-val="bubble-gold" class="btn-secondary" style="padding:7px 2px;font-size:11px;color:#fbbf24;" onclick="setBubbleColor('bubble-gold', true, this)">Золото</button>
+        <button type="button" data-val="bubble-emerald" class="btn-secondary" style="padding:7px 2px;font-size:11px;color:#34d399;" onclick="setBubbleColor('bubble-emerald', true, this)">Изумруд</button>
+        <button type="button" data-val="bubble-neon" class="btn-secondary" style="padding:7px 2px;font-size:11px;color:#38bdf8;" onclick="setBubbleColor('bubble-neon', true, this)">Неон</button>
+        <button type="button" data-val="bubble-ruby" class="btn-secondary" style="padding:7px 2px;font-size:11px;color:#fb7185;" onclick="setBubbleColor('bubble-ruby', true, this)">Рубин</button>
       </div>
     </div>
     <div class="field">
       <label>Размер текста сообщений</label>
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
-        <button type="button" class="btn-secondary" style="padding:7px 4px;font-size:12px;" onclick="setFontSize('font-sm')">Мелкий</button>
-        <button type="button" class="btn-secondary" style="padding:7px 4px;font-size:12px;" onclick="setFontSize('')">Обычный</button>
-        <button type="button" class="btn-secondary" style="padding:7px 4px;font-size:12px;" onclick="setFontSize('font-lg')">Крупный</button>
+      <div id="font-btns" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
+        <button type="button" data-val="font-sm" class="btn-secondary" style="padding:7px 4px;font-size:12px;" onclick="setFontSize('font-sm', this)">Мелкий</button>
+        <button type="button" data-val="" class="btn-secondary" style="padding:7px 4px;font-size:12px;" onclick="setFontSize('', this)">Обычный</button>
+        <button type="button" data-val="font-lg" class="btn-secondary" style="padding:7px 4px;font-size:12px;" onclick="setFontSize('font-lg', this)">Крупный</button>
       </div>
     </div>
     <button class="btn-primary" onclick="saveSettings()" style="margin-bottom:10px;">Сохранить</button>
@@ -576,6 +579,7 @@
         <button type="button" class="btn-secondary" style="flex:1;" onclick="inviteFriend()">🎁 Ссылка для друзей</button>
       </div>
     </div>
+
     <button class="btn-secondary" style="width:100%;margin-bottom:8px;" onclick="requestSysNotifications()">🔔 Уведомления: <span id="push-status-lbl">проверка...</span></button>
     <button class="btn-secondary" style="width:100%;margin-bottom:10px;" onclick="testSelfPush()">📲 Тест пуш-уведомления (проверить звук)</button>
     <button class="btn-secondary" style="width:100%;margin-bottom:10px;" onclick="configureAppPin()">🔒 PIN-код защиты (<span id="pin-status-lbl">Выкл</span>)</button>
@@ -788,7 +792,6 @@ async function sbAuthFetch(endpoint, bodyObj) {
   return data;
 }
 
-/* === 3. СКВОЗНОЕ ШИФРОВАНИЕ AES-GCM (Web Crypto API) === */
 let e2eeChatIds = JSON.parse(localStorage.getItem('bach_e2ee_chats') || '[]');
 let e2eeKeysMap = JSON.parse(localStorage.getItem('bach_e2ee_keys') || '{}');
 
@@ -856,7 +859,6 @@ function toggleE2EEChat() {
   }
   openChat(currentChat);
 }
-/* === 4. ОФЛАЙН-ОЧЕРЕДЬ ОТПРАВКИ ЧЕРЕЗ INDEXEDDB === */
 const IDB_NAME = 'bach_offline_db', IDB_STORE = 'outbox';
 
 function openOfflineDB() {
@@ -1027,7 +1029,6 @@ function getAnimStickerUrl(id) {
   }
   return NOTO_BASE + '1f98b/512.webp';
 }
-
 if (localStorage.getItem('bach_theme') === 'light') document.body.classList.add('light');
 if (localStorage.getItem('bach_bubble_color')) document.body.classList.add(localStorage.getItem('bach_bubble_color'));
 
@@ -1134,7 +1135,7 @@ document.getElementById('auth-send-link').addEventListener('click', async () => 
     await sbAuthFetch('otp', { email, create_user: true });
     document.getElementById('auth-step-1').classList.add('hidden');
     document.getElementById('auth-step-2').classList.remove('hidden');
-    document.getElementById('auth-sent-label').innerHTML = 'Мы отправили 6-значный код на <strong>' + esc(email) + '</strong>. Введите его ниже:';
+    document.getElementById('auth-sent-label').innerHTML = 'Мы отправили код подтверждения на <strong>' + esc(email) + '</strong>. Введите его ниже:';
     document.getElementById('otp-code-box').value = '';
     document.getElementById('otp-code-box').focus();
   } catch (err) {
@@ -1154,7 +1155,7 @@ async function resendEmailOtp() {
   if (!email) return backToStep1();
   try {
     await sbAuthFetch('otp', { email, create_user: true });
-    alert('Новый 6-значный код отправлен на ' + email);
+    alert('Новый код подтверждения отправлен на ' + email);
   } catch (err) {
     alert('Ошибка повторной отправки: ' + err.message);
   }
@@ -1208,7 +1209,7 @@ async function confirmEmailOtp() {
   const pending = JSON.parse(localStorage.getItem('bach_pending_profile') || '{}');
   const mail = (pending.email || document.getElementById('auth-email').value || '').trim();
   const code = document.getElementById('otp-code-box').value.replace(/\D/g, '').trim();
-  if (code.length !== 6) return alert('Введите 6-значный код из письма');
+  if (code.length < 6) return alert('Введите код из письма (6 или 8 цифр)');
   const btn = document.getElementById('btn-confirm-otp');
   if (btn) { btn.disabled = true; btn.textContent = 'Проверяем код...'; }
   try {
@@ -1247,6 +1248,7 @@ async function syncUserToCloud() {
     });
   } catch (err) {}
 }
+
 let sbClient = null, realtimeChannel = null, realtimeReady = false;
 
 function initRealtime() {
@@ -1454,7 +1456,6 @@ async function loadAllData() {
 
 function getPrivateChatId(id1, id2) { return 'dm_' + new Array(id1, id2).sort().join('__'); }
 
-/* === 2. ПОЛЬЗОВАТЕЛЬСКИЕ ПАПКИ ДЛЯ ЧАТОВ === */
 let customFolders = JSON.parse(localStorage.getItem('bach_custom_folders') || '[]');
 
 function saveCustomFolders() {
@@ -1518,6 +1519,7 @@ function setTab(tab, el) {
   if (el) el.classList.add('active');
   renderChatList();
 }
+
 function renderStories() {
   const bar = document.getElementById('stories-bar');
   let html = `<div class="story-item" onclick="openModal('story-modal')"><div class="story-ring add"><div class="story-inner">+</div></div><div class="story-name">Мой статус</div></div>`;
@@ -1692,7 +1694,6 @@ function getAllChatItems(tabFilter = 'all', searchQ = '') {
   });
   return items;
 }
-
 function renderChatList() {
   const q = document.getElementById('global-search').value;
   const list = document.getElementById('chat-list');
@@ -1725,10 +1726,20 @@ function renderChatList() {
   }).join('');
 }
 
+function syncActiveSettingButtons() {
+  const wp = localStorage.getItem('bach_wallpaper') || '';
+  const bb = localStorage.getItem('bach_bubble_color') || '';
+  const fs = localStorage.getItem('bach_font_size') || '';
+  document.querySelectorAll('#wp-btns button').forEach(b => b.classList.toggle('opt-active', b.dataset.val === wp));
+  document.querySelectorAll('#bubble-btns button').forEach(b => b.classList.toggle('opt-active', b.dataset.val === bb));
+  document.querySelectorAll('#font-btns button').forEach(b => b.classList.toggle('opt-active', b.dataset.val === fs));
+}
+
 function setFontSize(cls) {
   document.body.classList.remove('font-sm', 'font-lg');
   if (cls) document.body.classList.add(cls);
   localStorage.setItem('bach_font_size', cls);
+  syncActiveSettingButtons();
 }
 if (localStorage.getItem('bach_font_size')) document.body.classList.add(localStorage.getItem('bach_font_size'));
 
@@ -1737,6 +1748,7 @@ function setBubbleColor(cls, vipOnly = false) {
   document.body.classList.remove('bubble-gold', 'bubble-emerald', 'bubble-neon', 'bubble-ruby');
   if (cls) document.body.classList.add(cls);
   localStorage.setItem('bach_bubble_color', cls);
+  syncActiveSettingButtons();
 }
 
 function openLightbox(url) {
@@ -1822,6 +1834,7 @@ function setChatWallpaper(wp, vipOnly = false) {
   localStorage.setItem('bach_wallpaper', wp);
   const box = document.getElementById('messages');
   if (box) box.className = wp;
+  syncActiveSettingButtons();
 }
 
 let subscribedChannelIds = JSON.parse(localStorage.getItem('bach_sub_channels') || '["ch_blog","ch_general"]');
@@ -2025,7 +2038,6 @@ function renderMessages(forceScroll = false) {
   }).join('');
   box.scrollTop = box.scrollHeight;
 }
-
 async function startTicTacToeGame() {
   if (!currentChat) return;
   closeModal('games-modal');
@@ -2422,7 +2434,6 @@ function stopAndSendVoice() {
 }
 
 function cancelVoiceRec() { if (!isRecording) return; voiceCanceled = true; stopAndSendVoice(); }
-
 async function sendText() {
   const inp = document.getElementById('msg-input');
   const text = inp.value.trim();
@@ -2455,6 +2466,7 @@ async function handleFileUpload(e) {
   } catch (err) { alert('Ошибка загрузки файла: ' + err.message); }
   finally { inp.placeholder = oldPlaceholder; inp.disabled = false; e.target.value = ''; }
 }
+
 let replyingToMsg = null, forwardingMsgObj = null;
 
 function startReplyMsg() {
@@ -2516,7 +2528,6 @@ async function confirmForwardTo(targetChatId, targetTitle) {
   }
   alert('Переслано в «' + targetTitle.replace(/^[^\s]+\s/, '') + '» ✅');
 }
-
 function sendMyLocation() {
   closeModal('games-modal');
   if (!currentChat || !navigator.geolocation) return alert('Геолокация не поддерживается вашим устройством.');
@@ -2605,7 +2616,6 @@ async function pushMessage(payload) {
     }
   }
 }
-
 function toggleStickers() {
   const drawer = document.getElementById('sticker-drawer');
   drawer.classList.toggle('hidden');
@@ -3179,10 +3189,12 @@ function openSettingsModal() {
   if (blEl) blEl.textContent = blockedUserIds.length;
   const pinLbl = document.getElementById('pin-status-lbl');
   if (pinLbl) pinLbl.textContent = localStorage.getItem('bach_app_pin') ? 'Вкл' : 'Выкл';
+  syncActiveSettingButtons();
   openModal('settings-modal');
   bindOneSignalUser();
   checkReferralProgress();
 }
+
 async function saveSettings() {
   const name = document.getElementById('set-name').value.trim();
   const phone = document.getElementById('set-phone').value.trim();
@@ -3191,7 +3203,6 @@ async function saveSettings() {
   localStorage.setItem('bach_me', JSON.stringify(me)); closeModal('settings-modal');
   await syncUserToCloud(); await loadAllData(); alert('Настройки сохранены!');
 }
-
 function toggleTheme(isLight) { document.body.classList.toggle('light', isLight); localStorage.setItem('bach_theme', isLight ? 'light' : 'dark'); }
 function logout() { localStorage.removeItem('bach_me'); localStorage.removeItem('bach_session'); location.reload(); }
 function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
